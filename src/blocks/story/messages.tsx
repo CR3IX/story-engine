@@ -112,9 +112,9 @@ export function EvidenceBlock({ entry, value, ctx }: StoryBlockProps) {
     <button className={`evcard ${st}`} onClick={() => ctx.openEvidence(ev.id)} disabled={st === 'locked'}>
       <span className="evthumb">{ev.thumb ? <Art src={ctx.art(ev.thumb)} /> : <span className="evglyph">?</span>}</span>
       <span className="evmeta">
-        <span className="kicker">{st === 'solved' ? 'Evidence · examined' : 'New evidence'}</span>
+        <span className="kicker">{st === 'solved' ? 'Evidence' : 'New evidence'}</span>
         <strong>{ev.title}</strong>
-        <span className={`evcta ${st}`}>{st === 'solved' ? 'Clue found ✓' : st === 'locked' ? 'Not yet' : 'Examine →'}</span>
+        <span className={`evcta ${st}`}>{st === 'solved' ? 'Look again' : st === 'locked' ? 'Not yet' : 'Examine →'}</span>
       </span>
     </button>
   );

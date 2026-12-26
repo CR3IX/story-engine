@@ -2,7 +2,7 @@
   "format": 2,
   "meta": {
     "id": "blue-hour",
-    "version": 1,
+    "version": 2,
     "title": "The Blue Hour",
     "blurb": "The night before it goes under the hammer, a famous painting turns out to be a copy. Everyone is hunting for the thief who carried it off. You're the only one who thinks it never left the building.",
     "minutes": [
@@ -74,48 +74,48 @@
   "clues": [
     {
       "id": "from_photo",
-      "title": "Painted from our photo",
-      "text": "The \"cloud\" and \"birds\" are the glare and sensor dust in Yuki's catalogue shot. The copyist never saw the painting, only our file, cut to the stretcher: 61 x 46 cm. Whatever hides the original must be at least 61 x 46 inside."
+      "title": "Painted from Yuki's photo",
+      "text": "Yuki's softbox glare became a pale cloud, the dust on her camera three dark dots. The copyist only had our file. The canvas: 61 x 46 cm."
     },
     {
       "id": "light_on",
       "title": "Kofi on the roof, studio lit",
-      "text": "Every night at 02:05 Kofi goes up to the roof to call his daughter, with the roof key and the ladder-chain key on his belt. On Thursday, at 02:25, the studio light was on. Whoever did it had twenty minutes, and no ladder: nothing in a high bin."
+      "text": "Thursday's grooves: 02:05 roof, 02:25 studio light on. The roof and ladder keys hang on the guard's belt, so whoever was in the studio had no ladder."
     },
     {
       "id": "store_key",
       "title": "Store key gone by 01:59",
-      "text": "The basement store key was off its hook before Kofi went up, and back by morning. Whoever did this went down to the store first. That's where it went."
+      "text": "In the spoon, at 01:59, the store key's hook is already empty. Someone went down to the basement store first."
     },
     {
       "id": "walked_out",
       "title": "Walked out backwards",
-      "text": "Chevron-soled handler's boots walked from the plaster by the lift to the yard door, backwards, to fake a break-in. Someone inside left and wanted us looking outside. Only handlers wear those boots, and a handler packs the lots he checked himself: it's in a lot a handler checked."
+      "text": "The chevron prints fade toward the yard door, but the toes point back at the lift. A handler, in handlers' boots, walked out backwards to fake a break-in."
     },
     {
       "id": "blind_bins",
       "title": "Blind bins",
-      "text": "The store camera can't see bins A1, A3, C3 and D3, and the annex across the yard has no camera at all. Someone spent hours in the store without a single frame of motion. It's hidden where no camera looks."
+      "text": "The store camera can't see bins A1, A3, C3 and D3, and the annex has no camera at all. A night of no motion means somewhere no camera looks."
     },
     {
       "id": "studio_tape",
       "title": "Ines's tape",
-      "text": "The scrap came off Ines's studio roll last night, the piece just before her 07:40 strip. Someone sealed something up with it: a paper backing, by hand. There was no time to unscrew a backboard."
+      "text": "The scrap fits Ines's 07:40 strip, and the strip fits her roll: torn from her roll last night. Someone sealed something up by hand with tape."
     },
     {
       "id": "stretcher",
       "title": "A 25 mm stretcher",
-      "text": "The copy's stretcher is 25.00 mm deep, cut to match ours. To hide the original behind another painting's canvas you need 25 mm of room: the frame's depth minus its own canvas."
+      "text": "The copy's stretcher, cut to match the original's, is 25.00 mm deep. That's how much room the original needs."
     },
     {
       "id": "parcel_in",
       "title": "In with a parcel, a bid at dawn",
-      "text": "At dusk a cap carried a flat parcel in through the bay. Hours later the cap crossed the yard facing the building. At dawn a red coat posted an envelope in the bids box, which only takes forms for Saturday's sale. It's going out under the hammer tomorrow: a lot in Saturday's sale."
+      "text": "Dusk: a cap carries a flat parcel in through the bay. Dawn, last: a red coat posts something in the bids box. It only takes bids for Saturday's sale."
     },
     {
       "id": "max_bid",
       "title": "Up to nine hundred",
-      "text": "R. Vey will bid by phone tomorrow, up to nine hundred. The lot that hides it has a top estimate of 900 or less, cheap enough to win without a fight."
+      "text": "Under the black marker, R. Vey's phone bid tops out at nine hundred."
     }
   ],
   "evidence": [
@@ -154,7 +154,7 @@
           },
           {
             "id": "speck3",
-            "label": "Small dark bird in the beam",
+            "label": "Small dark dot in the beam",
             "x": 162,
             "y": 24,
             "w": 40,
@@ -170,7 +170,7 @@
           },
           {
             "id": "speck1",
-            "label": "Small dark bird, left",
+            "label": "Small dark dot, left",
             "x": 58,
             "y": 76,
             "w": 40,
@@ -186,7 +186,7 @@
           },
           {
             "id": "speck2",
-            "label": "Small dark bird, middle",
+            "label": "Small dark dot, middle",
             "x": 162,
             "y": 76,
             "w": 40,
@@ -267,19 +267,26 @@
         "scene": "@art:logbook",
         "format": "_ _ _ _ _ _ / _ _ _ _ _ / _ _",
         "feedback": {
-          "ALLQUIET": "That's Wednesday's grooves.",
+          "STAIRSLIGHTON": "That's Wednesday's grooves.",
           "ROUNDOK": "That's the page he rewrote."
-        }
+        },
+        "sceneLabel": "Torch from the right",
+        "variants": [
+          {
+            "label": "Torch from the left",
+            "svg": "@art:logbook_left"
+          }
+        ]
       },
       "clues": [
         "light_on"
       ],
       "hints": [
-        "The right page is blank, but the torch shows grooves: a pen pressing through the page above.",
-        "Some grooves are deep, some faint. Two different nights.",
-        "Which night is which? Read the date at the top of each set.",
-        "Compare Thursday's deep grooves with his neat page. What did he leave out?",
-        "He went up at 02:05. Read the line after that."
+        "The right page looks blank, but the torch shows grooves: a pen pressing through from the page he tore out.",
+        "There are two sets of grooves, a little apart. Two different nights.",
+        "Move the torch to the left. Deep grooves keep their shadow; shallow ones fade.",
+        "Which set is Thursday? Read the date at the top of each set.",
+        "On Thursday he went up at 02:05. What did he write when he came back?"
       ],
       "answerHash": "98820ba71d26252a0b0e1df8be61aa6fdc55cdb118e33c0d56c0131c03fd9322"
     },
@@ -908,8 +915,8 @@
         "Take one clue at a time and strike every lot it rules out.",
         "Each clue rules out exactly one lot.",
         "Size: could a 61 x 46 canvas go in on its side?",
-        "Depth: it's the room behind the canvas that counts, not the frame.",
-        "The camera clue counts the annex as blind.",
+        "Depth: it's the room behind the canvas that counts, not the frame. Boots: whose initials are a handler's?",
+        "The annex has no camera, so it counts as blind.",
         "Only one portrait frame is left standing."
       ],
       "wrongFeedback": "Which clue does that one break?",

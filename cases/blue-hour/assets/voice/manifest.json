@@ -131,16 +131,6 @@
       "seconds": 2.75,
       "bytes": 17085
     },
-    "ines_vn_01": {
-      "hash": "fd1c8769dff15d9d",
-      "speaker": "Ines",
-      "voice": "af_nicole",
-      "speed": 1,
-      "phone": false,
-      "text": "The brushwork is right. The colours are right. But it's too perfect, like it was painted from a photograph. A painter looking at the real thing makes choices. This makes none.",
-      "seconds": 15.52,
-      "bytes": 93693
-    },
     "ines_vn_02": {
       "hash": "73a59f7f5f36ffb9",
       "speaker": "Ines",
@@ -181,16 +171,6 @@
       "seconds": 4.79,
       "bytes": 29325
     },
-    "kofi_call_02": {
-      "hash": "2fc6aae976931654",
-      "speaker": "Kofi",
-      "voice": "am_michael",
-      "speed": 1,
-      "phone": true,
-      "text": "Yes, I go up to the roof. Every night, five past two. There is no signal at the desk, and on the roof there is.",
-      "seconds": 7.18,
-      "bytes": 43725
-    },
     "kofi_call_03": {
       "hash": "42c2971202be8dc3",
       "speaker": "Kofi",
@@ -200,16 +180,6 @@
       "text": "My daughter Ama is studying far away. My two in the morning is her afternoon. Twenty minutes, then I come down. Twelve years, nothing ever happened.",
       "seconds": 9.83,
       "bytes": 59565
-    },
-    "kofi_call_04": {
-      "hash": "07bac06ea5357fb8",
-      "speaker": "Kofi",
-      "voice": "am_michael",
-      "speed": 1,
-      "phone": true,
-      "text": "Last night I came down the stairs and the studio window was bright across the light well. I thought: Ines left her lamp on again.",
-      "seconds": 8.18,
-      "bytes": 49629
     },
     "kofi_call_05": {
       "hash": "e81af11bd1f763d5",
@@ -272,24 +242,14 @@
       "bytes": 37389
     },
     "margit_call_03": {
-      "hash": "efaf009833dcd077",
+      "hash": "f4d00dabeea5a730",
       "speaker": "Margit",
       "voice": "bf_emma",
       "speed": 1,
       "phone": true,
-      "text": "Our restorer has just put it under her lamp.",
-      "seconds": 2.51,
-      "bytes": 15645
-    },
-    "margit_call_04": {
-      "hash": "464f51cb170efc5a",
-      "speaker": "Margit",
-      "voice": "bf_emma",
-      "speed": 1,
-      "phone": true,
-      "text": "It isn't it. It's a copy. A good one.",
-      "seconds": 2.22,
-      "bytes": 13917
+      "text": "Our restorer just put it under her lamp. It's a copy. A good one.",
+      "seconds": 3.63,
+      "bytes": 22413
     },
     "margit_call_05": {
       "hash": "d9cbcf3de27b8e36",
@@ -372,14 +332,14 @@
       "bytes": 15933
     },
     "theo_vn_01": {
-      "hash": "4791e4f3fe317e94",
+      "hash": "13f6d2f9222f1c36",
       "speaker": "Theo",
       "voice": "bm_lewis",
       "speed": 1,
       "phone": false,
-      "text": "That's my grandmother's hallway, nineteen seventy-eight. It hung there my whole childhood. I took it off that wall myself. Please. Find it.",
-      "seconds": 8.62,
-      "bytes": 52365
+      "text": "Theo Lindqvist, the seller. My grandmother's hallway, nineteen seventy-eight. The only photo of the real one. Please find it.",
+      "seconds": 8.17,
+      "bytes": 49629
     },
     "theo_vn_02": {
       "hash": "39972be77eb80b89",
@@ -392,14 +352,14 @@
       "bytes": 122781
     },
     "yuki_vn_01": {
-      "hash": "13c1cb7908976a2c",
+      "hash": "614b3da5266fa600",
       "speaker": "Yuki",
       "voice": "af_sky",
       "speed": 1,
       "phone": false,
-      "text": "Here's the catalogue shot. Full resolution. I'm so sorry about the reflection in the top corner, I always get one off the varnish.",
-      "seconds": 7.45,
-      "bytes": 45309
+      "text": "Here's my catalogue shot, three weeks ago. Sorry about the reflection. I always get one off the varnish.",
+      "seconds": 5.79,
+      "bytes": 35373
     },
     "yuki_vn_02": {
       "hash": "98ac929e41e8940f",

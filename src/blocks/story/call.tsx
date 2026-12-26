@@ -75,8 +75,7 @@ export function CallScreen({ entry, ctx, replay, close }: TakeoverProps) {
     if (at >= lines.length) {
       setPhase('ended');
       coreSounds.hangup();
-      const t = setTimeout(() => close('answered'), 900);
-      return () => clearTimeout(t);
+      return;
     }
     let alive = true;
     void player.play().then(() => {
@@ -88,10 +87,19 @@ export function CallScreen({ entry, ctx, replay, close }: TakeoverProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, at]);
 
+  // When the last line has played, close the call screen. Kept in its own effect so the phase
+  // change that triggers it can't cancel its own timer.
+  useEffect(() => {
+    if (phase !== 'ended') return;
+    const t = setTimeout(() => close('answered'), 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   const hangUp = () => {
     cancelled.current = true;
     player.stop();
-    coreSounds.hangup();
+    if (phase !== 'ended') coreSounds.hangup();
     close('answered');
   };
 
@@ -136,7 +144,7 @@ export function CallScreen({ entry, ctx, replay, close }: TakeoverProps) {
             </button>
           </>
         ) : (
-          <button className="round decline" onClick={hangUp} aria-label="End call" disabled={phase === 'ended'}>
+          <button className="round decline" onClick={hangUp} aria-label="End call">
             <svg viewBox="0 0 24 24"><path d="M3 15.5c5-4.7 13-4.7 18 0l-2.4 2.4c-.4.4-1 .4-1.4.1l-2.3-1.7c-.3-.2-.4-.5-.4-.9v-2a12 12 0 0 0-5 0v2c0 .4-.1.7-.4.9l-2.3 1.7c-.4.3-1 .3-1.4-.1z" /></svg>
             <span>End</span>
           </button>

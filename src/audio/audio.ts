@@ -24,6 +24,21 @@ const load = (): Settings => {
 };
 const num = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
+/** A tiny silent WAV used to bless the voice element during the unlocking tap. */
+const SILENT_WAV = (() => {
+  const n = 64;
+  const b = new Uint8Array(44 + n);
+  const v = new DataView(b.buffer);
+  const w = (o: number, t: string) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+  let bin = '';
+  b.forEach((x) => (bin += String.fromCharCode(x)));
+  return `data:audio/wav;base64,${typeof btoa === 'function' ? btoa(bin) : ''}`;
+})();
+
 class AudioEngine {
   settings: Settings = load();
   unlocked = false;
@@ -34,6 +49,9 @@ class AudioEngine {
   private track?: { url: string; src: AudioBufferSourceNode; gain: GainNode };
   private wantedTrack: string | null = null;
   private voiceEl?: HTMLAudioElement;
+  /** One <audio> element, "blessed" by a play() inside the unlocking tap, reused for every voice clip.
+   * iOS only lets an element play without a fresh tap once it has played from one. */
+  private voicePlayer?: HTMLAudioElement;
   private ducks = 0;
   private listeners = new Set<Listener>();
 
@@ -55,8 +73,22 @@ class AudioEngine {
       this.musicBus.connect(this.duckBus).connect(this.ctx.destination);
       this.applyVolumes();
       void this.ctx.resume();
+      // Wake the output with a silent buffer inside the gesture (iOS).
+      const b = this.ctx.createBuffer(1, 1, 22050);
+      const n = this.ctx.createBufferSource();
+      n.buffer = b;
+      n.connect(this.ctx.destination);
+      n.start(0);
     } catch {
       /* no Web Audio: music stays silent, voices still play through <audio> */
+    }
+    try {
+      const el = new Audio(SILENT_WAV);
+      el.setAttribute('playsinline', '');
+      void el.play().then(() => el.pause(), () => {});
+      this.voicePlayer = el;
+    } catch {
+      /* no <audio> */
     }
     this.unlocked = true;
     if (this.wantedTrack) void this.startTrack(this.wantedTrack);
@@ -162,7 +194,8 @@ class AudioEngine {
   playVoice(url: string | undefined, onTime?: (t: number, d: number) => void): { done: Promise<boolean>; stop: () => void } {
     this.stopVoice();
     if (!url) return { done: Promise.resolve(false), stop: () => {} };
-    const el = new Audio(url);
+    const el = this.voicePlayer ?? new Audio();
+    el.src = url;
     el.muted = this.settings.muted;
     el.volume = this.settings.voice;
     this.voiceEl = el;
@@ -205,6 +238,23 @@ class AudioEngine {
   playUrl(url: string, volume = 0.8, fallback?: () => void) {
     if (this.settings.muted) return;
     if (this.failed.has(url)) return fallback?.();
+    // Through Web Audio once unlocked: works from timers on iOS, unlike a new <audio> element.
+    if (this.ctx && this.unlocked) {
+      const ctx = this.ctx;
+      void this.buffer(url).then((buf) => {
+        if (!buf) {
+          this.failed.add(url);
+          return fallback?.();
+        }
+        const src = ctx.createBufferSource();
+        const g = ctx.createGain();
+        g.gain.value = volume;
+        src.buffer = buf;
+        src.connect(g).connect(ctx.destination);
+        src.start();
+      });
+      return;
+    }
     try {
       const el = new Audio(url);
       el.volume = volume;

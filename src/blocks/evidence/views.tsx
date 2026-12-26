@@ -326,7 +326,14 @@ const ScenePick: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, draft,
     <g className="regions">
       {regions.map((r) => {
         const on = sel.includes(r.id);
-        const [mx, my] = regionCenter(r);
+        // The pick number sits on the region's top-right corner, so it never hides what was picked.
+        const pts = regionPoints(r);
+        const [mx, my] =
+          r.r !== undefined
+            ? [(r.cx ?? 0) + r.r * 0.75, (r.cy ?? 0) - r.r * 0.75]
+            : pts.length
+              ? [Math.max(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1]))]
+              : [(r.x ?? 0) + (r.w ?? 0), r.y ?? 0];
         return (
           <g key={r.id} data-region={r.id} onClick={() => tap(r.id)} style={{ cursor: solved ? 'default' : 'pointer' }} role="button" aria-label={r.label ?? r.id} aria-pressed={on}>
             <Shape
@@ -338,8 +345,8 @@ const ScenePick: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, draft,
             />
             {on && (
               <g pointerEvents="none" transform={`translate(${mx},${my})`}>
-                <circle r={mark * 0.62} fill="#f4c24f" stroke="#241820" strokeWidth={mark / 7} />
-                <text y={mark * 0.24} textAnchor="middle" fontSize={mark * 0.7} fontWeight={800} fill="#241820" fontFamily="system-ui, sans-serif">
+                <circle r={mark * 0.5} fill="#f4c24f" stroke="#241820" strokeWidth={mark / 8} />
+                <text y={mark * 0.2} textAnchor="middle" fontSize={mark * 0.58} fontWeight={800} fill="#241820" fontFamily="system-ui, sans-serif">
                   {sel.indexOf(r.id) + 1}
                 </text>
               </g>

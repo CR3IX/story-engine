@@ -150,7 +150,11 @@ export class CaseSession {
     this.save.feed.push({ k: 'choice', text });
     this.save.delivered = Math.max(this.save.delivered, this.save.feed.length);
     this.collector = null;
-    this.absorb(this.story.choose(index));
+    const step = this.story.choose(index);
+    // Ink often repeats the chosen words as the detective's own line; the choice already shows them.
+    const first = step.beats[0];
+    if (first && 'me' in first.tags && first.text.trim() === text.trim()) step.beats.shift();
+    this.absorb(step);
     autoUnlock(this.def, this.save);
     this.changed();
   }

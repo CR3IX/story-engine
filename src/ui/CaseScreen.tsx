@@ -55,7 +55,19 @@ export function CaseScreen({ session, onExit, onReset }: Props) {
     },
     [reg],
   );
-  const cues: CueContext = useMemo(() => ({ playMusic, playSound }), [playMusic, playSound]);
+  // A solve is announced once, by the clue card in the evidence sheet (with its own sound), so the
+  // feed's copy of a clue the player just earned stays silent; clues the story gives still chime.
+  const cueSound = useCallback(
+    (id: string) => {
+      if (id === 'clue') {
+        const e = session.save.feed[session.save.delivered - 1];
+        if (e?.k === 'sys' && e.event === 'clue' && session.save.clues[e.id] === -1) return;
+      }
+      playSound(id);
+    },
+    [session, playSound],
+  );
+  const cues: CueContext = useMemo(() => ({ playMusic, playSound: cueSound }), [playMusic, cueSound]);
   const openTakeoverLive = useCallback((index: number) => setTakeover({ index, replay: false }), []);
 
   const active = (wide || tab === 'story') && pageVisible && !openId && !takeover && !viewer;
@@ -120,13 +132,15 @@ export function CaseScreen({ session, onExit, onReset }: Props) {
         </div>
       );
     if (e.k === 'sys') {
+      // Solving already showed its clue card; the feed doesn't repeat it ("Examined", "New clue").
+      if (e.event === 'solved') return null;
+      if (e.event === 'clue' && save.clues[e.id] === -1) return null;
       if (e.event === 'clue')
         return (
           <button key={i} className={`sys clue ${live ? 'live' : ''}`} onClick={() => setTab('clues')}>
             <span className="sysicon">✦</span> New clue on your sheet: <strong>{clueTitle(e.id)}</strong>
           </button>
         );
-      if (e.event === 'solved') return <p key={i} className="sys solved">Examined: {evTitle(e.id)}</p>;
       const st = status(def.evidence.find((x) => x.id === e.id)!, save);
       return (
         <button key={i} className={`sys unlock ${live ? 'live' : ''}`} onClick={() => setOpenId(e.id)} disabled={st === 'solved'}>

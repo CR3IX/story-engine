@@ -48,7 +48,11 @@ export function useDrip(session: CaseSession, active: boolean, cues: CueContext,
   }, [session, reg, cues, onTakeover]);
 
   useEffect(() => {
-    if (!active || holding !== null || save.delivered >= save.feed.length) {
+    // A call the player declined holds the story until they call back, so nothing said on it is skipped.
+    const callPending = save.feed
+      .slice(0, save.delivered)
+      .some((e, i) => e.k === 'beat' && !!e.block && !!reg.storyBlock(e.block)?.Takeover && save.takeovers[i] !== 'answered');
+    if (!active || holding !== null || callPending || save.delivered >= save.feed.length) {
       setIncoming(null);
       skipRef.current = () => {};
       return;
@@ -78,7 +82,7 @@ export function useDrip(session: CaseSession, active: boolean, cues: CueContext,
       clearTimeout(show);
       clearTimeout(t);
     };
-  }, [active, holding, save.delivered, save.feed, reg, session, deliverOne]);
+  }, [active, holding, save.delivered, save.feed, save.takeovers, reg, session, deliverOne]);
 
   // A held block that never reports back (e.g. audio blocked) releases itself.
   useEffect(() => {

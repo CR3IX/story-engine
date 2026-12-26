@@ -87,29 +87,45 @@ assert(`story: ${calls} incoming calls, each closed by #endcall`, calls >= 3 && 
   console.log('      glare: answer {cloud, speck1, speck2, speck3}');
 }
 
-/* ================================================================== 2. logbook (indented writing, two nights) */
+/* ================================================================== 2. logbook (indented writing, two nights, two lights) */
 {
-  type Line = { layer: 'deep' | 'faint'; time: string; text: string };
-  const deep: Line[] = ['22:00 LOCKED UP', '23:00 ROUND OK', '00:00 ROUND OK', '01:00 ROUND OK', '02:05 ROOF AMA', '02:25 STUDIO LIGHT ON', '03:00 ROUND OK', '05:00 ROUND OK']
-    .map((t) => ({ layer: 'deep', time: t.slice(0, 5), text: t.slice(6) }));
-  const faint: Line[] = ['22:00 LOCKED UP', '00:00 ROUND OK', '02:05 ROOF AMA', '02:20 ALL QUIET', '04:00 ROUND OK']
-    .map((t) => ({ layer: 'faint', time: t.slice(0, 5), text: t.slice(6) }));
+  // art: tools/art/blue-hour-logbook.py writes logbook.svg ("Torch from the right") and logbook_left.svg ("Torch from the left")
+  type Line = { layer: 'deep' | 'shallow'; time: string; text: string };
+  const mk = (layer: Line['layer'], ls: string[]) => ls.map((t) => ({ layer, time: t.slice(0, 5), text: t.slice(6).replace(' - ', ' ') }));
+  const deep = mk('deep', ['22:00 LOCKED UP', '23:00 ROUND OK', '00:00 ROUND OK', '01:00 ROUND OK', '02:05 ROOF - AMA', '02:25 STUDIO LIGHT ON', '03:00 ROUND OK', '05:00 ROUND OK']);
+  const shallow = mk('shallow', ['22:00 LOCKED UP', '23:00 ROUND OK', '00:00 ROUND OK', '01:00 ROUND OK', '02:05 ROOF - AMA', '02:25 STAIRS LIGHT ON', '03:00 ROUND OK', '05:00 ROUND OK']);
   const neat = ['22:00 LOCKED UP', '23:00 ROUND OK', '00:00 ROUND OK', '01:00 ROUND OK', '02:00 ROUND OK', '03:00 ROUND OK', '04:00 ROUND OK', '05:00 ROUND OK'];
-  const DATE = { deep: 'THU', faint: 'WED' };
+  const DATE = { deep: 'THU', shallow: 'WED' };
+  // how each layer looks in each light: the photo shows both alike; the left torch keeps only the deep grooves
+  const LOOK = { right: { deep: 'same', shallow: 'same' }, left: { deep: 'shadowed', shallow: 'gone' } } as const;
   const FORMAT = '_ _ _ _ _ _ / _ _ _ _ _ / _ _';
-  // deduction: Thursday is the deep layer (its date line is deep); the line he hid is the one after ROOF
-  assert('logbook: the deep layer is dated Thursday', DATE.deep === 'THU');
-  const hidden = deep.filter((l) => !neat.includes(`${l.time} ${l.text}`));
+  const fl = fmtLens(FORMAT);
+  // nothing stands out in the photo: both nights are drawn at the same weight
+  assert('logbook: in the photo (torch from the right) both nights look the same: the answer is not the boldest line', LOOK.right.deep === LOOK.right.shallow);
+  // the two nights differ in one line only, and both of those lines fit the boxes: reading alone cannot decide
+  const differ = deep.filter((l, i) => l.text !== shallow[i].text);
+  assert(`logbook: the two nights differ in exactly one line (${differ.map((l) => l.time).join()})`, differ.length === 1 && differ[0].time === '02:25');
+  const fitAll = [...deep, ...shallow].filter((l) => sameShape(shapeOf(l.text), fl)).map((l) => l.text);
+  assert(`logbook: two grooved lines fit 6/5/2 (${fitAll.join(' / ')}): the boxes alone don't decide`, fitAll.length === 2);
+  // deduction: Thursday is the deep layer (its date is deep, aligned with the deep rows; the left torch keeps it)
+  assert('logbook: the deep layer is dated Thursday, and only it survives the left torch', DATE.deep === 'THU' && LOOK.left.deep !== 'gone' && LOOK.left.shallow === 'gone');
+  const hidden = deep.filter((l) => !neat.includes(`${l.time} ${l.text}`) && !neat.includes(`${l.time} ${l.text.replace('ROOF AMA', 'ROOF - AMA')}`));
   assert(`logbook: two Thursday lines are missing from the neat page (${hidden.map((l) => l.time).join(', ')})`, hidden.length === 2);
   const back = hidden.find((l) => l.time > '02:05')!;
   assert(`logbook: what he saw coming back: ${back.text}`, back.text === 'STUDIO LIGHT ON');
-  const fl = fmtLens(FORMAT);
   assert('logbook: answer fits the format 6/5/2', sameShape(shapeOf(back.text), fl));
   assert('logbook: only one deep line fits the format', deep.filter((l) => sameShape(shapeOf(l.text), fl)).length === 1);
-  for (const [what, r] of [['Wednesday layer at 02:20', 'ALL QUIET'], ['the neat page', 'ROUND OK'], ['the roof line', 'ROOF AMA'], ['Wednesday and Thursday mixed', 'STUDIO QUIET']] as const)
+  // rushed: the Wednesday line fits the boxes but is ruled out by what's visible (its date, and the left torch)
+  const wed = shallow.find((l) => l.time === '02:25')!;
+  assert(`logbook: rushed (Wednesday's grooves) "${wed.text}" fits but is dated WED and vanishes under the left torch: stops`, wed.text === 'STAIRS LIGHT ON' && DATE.shallow === 'WED' && LOOK.left.shallow === 'gone');
+  for (const [what, r] of [['the neat page', 'ROUND OK'], ['the roof line', 'ROOF AMA'], ['the date lines', 'THU WED']] as const)
     assert(`logbook: rushed (${what}) "${r}" does not fit 6/5/2: impossible`, !sameShape(shapeOf(r), fl));
-  assert('logbook: every faint line is visibly offset (pad slipped 8 down, 6 right) from the deep grid', faint.every((l) => l.layer === 'faint'));
+  // the art matches this data
+  const svgR = readFileSync('cases/blue-hour/assets/art/logbook.svg', 'utf8'), svgL = readFileSync('cases/blue-hour/assets/art/logbook_left.svg', 'utf8');
+  assert('logbook: both lights of the art carry both nights\' grooves', ['STUDIO LIGHT ON', 'STAIRS LIGHT ON'].every((t) => svgR.includes(t) && svgL.includes(t)));
+  assert('logbook: the page prints the guard\'s belt keys (roof, ladder) for the light_on clue', /BELT KEYS/.test(svgR) && /ROOF · LADDER/.test(svgR));
   notInStory('logbook', 'STUDIO LIGHT ON');
+  notInStory('logbook', 'STAIRS LIGHT ON');
 }
 
 /* ================================================================== 3. spoon (concave = rotated 180) */
@@ -389,6 +405,25 @@ assert(`story: ${calls} incoming calls, each closed by #endcall`, calls >= 3 && 
   const combos = (k: number, start = 0, acc: number[] = []): number[][] => (acc.length === k ? [acc] : idx.slice(start).flatMap((i) => combos(k, i + 1, [...acc, i])));
   for (const cmb of combos(5)) worst = Math.max(worst, survivors(cmb.map((i) => CLUES[i])).length);
   assert(`caseboard: any five clues already narrow ten lots to ${worst} or fewer`, worst <= 5);
+}
+
+/* ================================================================== clue cards say only what the player has seen */
+{
+  // Each card appears the moment its evidence is solved, so every fact on it must be in that evidence's art
+  // or in the story before it. These are the facts the case board leans on.
+  const CASE = JSON.parse(readFileSync('cases/blue-hour/case.json', 'utf8'));
+  const card = (id: string) => CASE.clues.find((c: { id: string }) => c.id === id).text as string;
+  const art = (k: string) => readFileSync(`cases/blue-hour/assets/art/${k}.svg`, 'utf8');
+  const told = (id: string, phrase: RegExp) => phrase.test(storyBefore(id));
+  assert('cards: the copy\'s size (61 x 46) is printed on the copy in the evidence', /61 x 46/.test(card('from_photo')) && /61 × 46 cm/.test(art('glare')));
+  assert('cards: the copy shows dark dots, not birds', !/bird/i.test(card('from_photo')) && /dots/.test(card('from_photo')));
+  assert('cards: "no ladder" comes from the belt keys printed in the logbook', /ladder/.test(card('light_on')) && /ROOF · LADDER/.test(art('logbook')));
+  assert('cards: "handlers\' boots" comes from the sign in the bay', /handler/i.test(card('walked_out')) && /HANDLERS ONLY/.test(art('bootprints')) && /CHEVRON BOOTS/.test(art('bootprints')));
+  assert('cards: "the annex has no camera" is told before the store camera', /annex/.test(card('blind_bins')) && told('storecam', /ANNEX ACROSS THE YARD HAS NO CAMERA/));
+  assert('cards: "the bids box takes bids for Saturday\'s sale" is told before the yard stills', /Saturday/.test(card('parcel_in')) && told('yardcam', /BIDS BOX, WHERE PHONE BIDDERS DROP THEIR FORMS FOR SATURDAY'S SALE/));
+  assert('cards: R. Vey\'s phone bid is told before the form', told('bidform', /R\. VEY/) && told('bidform', /BY PHONE/));
+  assert('cards: the copyist matching the stretcher is told before the calliper', told('calliper', /MATCHED OUR STRETCHER/));
+  assert('cards: every card is 30 words or fewer', CASE.clues.every((c: { text: string }) => c.text.split(/\s+/).length <= 30));
 }
 
 console.log(failed ? '\nSOME CHECKS FAILED' : '\nALL CHECKS PASS');

@@ -14,7 +14,7 @@ Lead puzzle designer, Dec 26, 2026. Story: `docs/blue-hour-bible.md`. Proof: `np
 | # | id | kind | trick | twist (what a rusher gets) | answer | min |
 |---|---|---|---|---|---|---|
 | 1 | glare | pick 4 | the copy inherited the photo's flaws | the 1978 snapshot's own glare hides a real boat (5 taps) | cloud + 3 dust dots | 4 |
-| 2 | logbook | riddle | indented writing in raking light | two nights of grooves overlap; Wednesday says ALL QUIET | STUDIO LIGHT ON | 5 |
+| 2 | logbook | riddle | indented writing in raking light | two nights of grooves at the same weight; Wednesday's 02:25 line (STAIRS LIGHT ON) fits the boxes too | STUDIO LIGHT ON | 5 |
 | 3 | spoon | riddle | a spoon's bowl turns the world upside down | a mirror reading fills the belt hooks; as-seen gives STUDIO (6) | STORE | 5 |
 | 4 | bootprints | pick 1 | dust wears off a sole step by step | toes point in: they walked out backwards | the whitest print, by the lift | 4 |
 | 5 | storecam | pick 4 | sightlines from a camera on a plan | the still is narrower than the room; the pillar alone hides 2 | A1 A3 C3 D3 | 6 |
@@ -49,37 +49,29 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
   5. Tap the cloud and the three dots.
 - **The twist.** Absent from an old photo doesn't mean absent from the painting. A rusher who taps every difference from 1978 taps 5 and gets "Find 4".
 - **Shortcut checks (proved).** Copy vs catalogue shows no differences (0 taps). "Every small mark in the sky" gives 5 (the gulls too). The three dots are drawn alike, so with 4 allowed you can't keep the boat by dropping one dot on principle. No answer letters are involved.
-- **Clue** `from_photo` · **Painted from our photo** · "The 'cloud' and 'birds' are the glare and sensor dust in Yuki's catalogue shot. The copyist never saw the painting, only our file, cut to the stretcher: 61 x 46 cm. Whatever hides the original must be at least 61 x 46 inside."
+- **Clue** `from_photo` · **Painted from Yuki's photo** · "Yuki's softbox glare became a pale cloud, the dust on her camera three dark dots. The copyist only had our file. The canvas: 61 x 46 cm."
 - **wrongFeedback.** 5 taps: "Find 4." Boat 3 included: "Look above Theo's glare."
 - **Minutes.** 3-4.
 - **Config.** `{ kind: 'pick', scene: 'glare_scene', w: 300, h: 740, count: 4, targets: ['cloud','s1','s2','s3','gull1','gull2','moon','beam','b1','b2','b3','woman','vase','curtain'] }`.
 
 ## 2. `logbook`: "Kofi's Thursday" (Chapter 1)
 
-- **Story beat.** Felix: "Kofi's log is too neat. Look at it." Felix's photo, with his torch held low across the page.
-- **Kind.** `riddle`.
-- **Scene** `logbook_scene`, 300 x 480. An open logbook on the guard desk. Left page x 10-146, right page x 154-290, y 30-460, ruled every 40 units from y 80. A torn stub (zigzag) along the gutter shows a page was removed.
-  - **Left page (the neat rewrite)**, blue ink #2a4a9a, 13 units: "THU" at y 56. Then at y 80, 120 ... 360: "22:00 Locked up", "23:00 Round OK", "00:00 Round OK", "01:00 Round OK", "02:00 Round OK", "03:00 Round OK", "04:00 Round OK", "05:00 Round OK". Signed "K.M.".
-  - **Right page (blank, raking light from the right)**, paper #f4efe2 with a light gradient. Grooves are drawn as embossed strokes: a white line, plus a dark line (#8a8070) one unit down and right for the deep layer only.
-    - **Deep layer (Thursday)**, stroke 2, hand-printed capitals 14 units (panel fix: was 12), x 160: "THU" at y 56; then at y 80 + 40k: "22:00 LOCKED UP", "23:00 ROUND OK", "00:00 ROUND OK", "01:00 ROUND OK", "02:05 ROOF - AMA", "02:25 STUDIO LIGHT ON", "03:00 ROUND OK", "05:00 ROUND OK".
-    - **Faint layer (Wednesday)**, stroke 1, white only (no shadow), shifted 10 down and 8 right (the pad slipped; panel fix: was 8 and 6, so less overlap on a phone): "WED" at (168, 64); then at y 88 + 40k: "22:00 LOCKED UP", "00:00 ROUND OK", "02:05 ROOF - AMA", "02:20 ALL QUIET", "04:00 ROUND OK". The faint lines sit tangled through Thursday's first five.
-  - Herrings: a blue biro, a mug ("WORLD'S BEST DAD"), the torch.
-  - Zoom inset over the right page, lines 4-6, at 2.5x. A **torch toggle** (panel fix) swaps the raking light from the right to the left: deep grooves keep their shadow, faint ones vanish into the paper, so depth reads without squinting.
+Rebuilt after the 1/10 playtest (the answer used to be the boldest line on the page). Art: `tools/art/blue-hour-logbook.py` writes `logbook.svg` and `logbook_left.svg`.
+
+- **Story beat.** Felix: "Kofi's log is too neat." Felix's photo, with his torch held low across the page.
+- **Kind.** `riddle` with two scene variants: **Torch from the right** (Felix's photo, the default) and **Torch from the left**.
+- **Scene** 300 x 500. An open logbook. Left page: the neat rewrite in blue ("THU", then 22:00 Locked up and Round OK every hour to 05:00, signed K.M.), and a pre-printed box at the foot: "GUARD'S BELT KEYS: ROOF · LADDER". Right page: blank, a torn stub along the gutter, and the grooves of the torn-out pages.
+  - **Thursday (deep)**, x 160, rows every 40 from y 98, under "THU": 22:00 LOCKED UP, 23:00 ROUND OK, 00:00 ROUND OK, 01:00 ROUND OK, 02:05 ROOF - AMA, **02:25 STUDIO LIGHT ON**, 03:00 ROUND OK, 05:00 ROUND OK.
+  - **Wednesday (shallow)**, the pad slipped 16 down and 10 right, under "WED": the same eight lines, except **02:25 STAIRS LIGHT ON**.
+  - **Torch from the right:** both nights catch the light alike, same weight, one row of each in turn. Nothing stands out.
+  - **Torch from the left:** deep grooves keep their shadow; shallow ones fade into the paper.
 - **Player prompt.** "Kofi rewrote his Thursday. What did he see when he came back?"
 - **Answer format.** `_ _ _ _ _ _ / _ _ _ _ _ / _ _` -> **STUDIO LIGHT ON**.
-- **Hints.** (1) "The right page is blank, but the torch shows grooves: a pen pressing through the page above." (2) "Some grooves are deep, some faint. Two different nights." (3) "Which night is which? Read the date at the top of each set." (4) "Compare Thursday's deep grooves with his neat page. What did he leave out?" (5) "He went up at 02:05. Read the line after that."
-- **Solution.**
-  1. The grooves are the torn-out page, pressed through.
-  2. *Twist.* There are two sets: deep and faint, offset. The deep set is dated THU, the faint set WED.
-  3. Thursday's deep lines against the neat page: two lines are missing, "02:05 ROOF - AMA" and "02:25 STUDIO LIGHT ON".
-  4. He came back at 02:25 and saw **STUDIO LIGHT ON**.
-- **The twist.** Wednesday's faint layer has a 02:20 line too, "ALL QUIET". Reading the wrong night gives a reassuring line that doesn't fit the boxes.
-- **Rushed readings (proved).** Wednesday: ALL QUIET (3/5). The neat page: ROUND OK (5/2). The roof line: ROOF AMA (4/3). Mixed nights: STUDIO QUIET (6/5). None fits 6/5/2. Only one deep line fits the format.
-- **Shortcuts.** The answer isn't in the story before (proved; the story avoids "light" until after this item).
-- **Clue** `light_on` · **Kofi on the roof, studio lit** · "Every night at 02:05 Kofi goes up to the roof to call his daughter, with the roof key and the ladder-chain key on his belt. On Thursday, at 02:25, the studio light was on. Whoever did it had twenty minutes, and no ladder: nothing in a high bin."
-- **wrongFeedback.** ALLQUIET: "That's Wednesday's grooves." ROUNDOK: "That's the page he rewrote."
+- **Hints.** (1) The page looks blank, but the torch shows grooves from the page he tore out. (2) Two sets of grooves, a little apart: two nights. (3) Move the torch to the left: deep grooves keep their shadow, shallow ones fade. (4) Which set is Thursday? Read the date at the top of each set. (5) On Thursday he went up at 02:05. What did he write when he came back?
+- **Solution.** The grooves are two nights. They differ in one line, and both of those lines fit 6/5/2, so reading alone can't decide. The deep set is aligned with "THU" and is the only one the left torch keeps. Thursday, after ROOF at 02:05: **STUDIO LIGHT ON**.
+- **The twist.** Wednesday's 02:25 line, STAIRS LIGHT ON, fits the boxes. It is ruled out by its date (WED) and by the left torch. Feedback: "That's Wednesday's grooves." ROUND OK (the neat page): "That's the page he rewrote."
+- **Clue** `light_on` · **Kofi on the roof, studio lit** · "Thursday's grooves: 02:05 roof, 02:25 studio light on. The roof and ladder keys hang on the guard's belt, so whoever was in the studio had no ladder."
 - **Minutes.** 4-5.
-- **Config.** `{ kind: 'riddle', scene: 'logbook_scene', w: 300, h: 480, format: '_ _ _ _ _ _ / _ _ _ _ _ / _ _' }`.
 
 ## 3. `spoon`: "Noodles at 01:59" (Chapter 2)
 
@@ -102,7 +94,7 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
 - **The twist.** Everyone expects the studio key. And a spoon isn't a mirror.
 - **Rushed readings (proved).** As seen (no flip): ROOF, LADDER and STUDIO empty. That's consistent with the belt, but STUDIO has 6 letters for 5 boxes. Mirror (left-right flip): the belt hooks come out full (a contradiction) and three other keys go missing. Upside down only: the same contradiction.
 - **Shortcuts.** The format leaves three 5-letter labels (VAULT, ANNEX, STORE), so a guess is 1 in 3, and nothing before points at STORE. The story never says "store" before this item (proved).
-- **Clue** `store_key` · **Store key gone by 01:59** · "The basement store key was off its hook before Kofi went up, and back by morning. Whoever did this went down to the store first. That's where it went."
+- **Clue** `store_key` · **Store key gone by 01:59** · "In the spoon, at 01:59, the store key's hook is already empty. Someone went down to the basement store first."
 - **wrongFeedback.** STUDIO: "Count the boxes." VAULT or ANNEX: "Do the belt hooks come out empty?"
 - **Minutes.** 4-5.
 - **Config.** `{ kind: 'riddle', scene: 'spoon_scene', w: 300, h: 520, format: '_ _ _ _ _' }`.
@@ -126,7 +118,7 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
   4. *Twist.* The toes point the other way. They walked out backwards to fake a break-in. The first print is C1, at the plaster.
 - **The twist.** "Prints coming in" were made going out.
 - **Rushed readings (proved).** Following the toes: C9 at the yard door, which contradicts the fade (a walk from the yard would gain plaster, not lose it). Tapping the whitest print on the floor: K1, a flat sole, not the boot-walker. Kofi's trail fades with his toes, the boots' against.
-- **Clue** `walked_out` · **Walked out backwards** · "Chevron-soled handler's boots walked from the plaster by the lift to the yard door, backwards, to fake a break-in. Someone inside left and wanted us looking outside. Only handlers wear those boots, and a handler packs the lots he checked himself: it's in a lot a handler checked."
+- **Clue** `walked_out` · **Walked out backwards** · "The chevron prints fade toward the yard door, but the toes point back at the lift. A handler, in handlers' boots, walked out backwards to fake a break-in."
 - **wrongFeedback.** C9: "Where did the white come from?" Any K print: "Those are Kofi's flat soles."
 - **Minutes.** 3-4.
 - **Config.** `{ kind: 'pick', scene: 'bootprints_scene', w: 300, h: 380, count: 1, targets: ['c1'..'c9','k1'..'k6'] }`.
@@ -149,7 +141,7 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
   4. Hidden: **A1, A3, C3, D3**.
 - **The twist.** The obvious blind spot is the pillar, but it only hides two bins.
 - **Proved.** Every bin is wholly seen or wholly hidden, with all corners at least 2.5° from a view edge, so a finger-drawn line can't straddle a bin. Pillar only gives 2 bins and view edges only gives 2, both the wrong count.
-- **Clue** `blind_bins` · **Blind bins** · "The store camera can't see bins A1, A3, C3 and D3, and the annex across the yard has no camera at all. Someone spent hours in the store without a single frame of motion. It's hidden where no camera looks."
+- **Clue** `blind_bins` · **Blind bins** · "The store camera can't see bins A1, A3, C3 and D3, and the annex has no camera at all. A night of no motion means somewhere no camera looks."
 - **wrongFeedback.** Only C3 and D3: "Is the still as wide as the room?"
 - **Minutes.** 5-6.
 - **Config.** `{ kind: 'pick', scene: 'storecam_scene', w: 300, h: 560, count: 4, rays: { from: [16, 410], max: 4 }, targets: ['a1','a2','a3','b1','b2','b3','c1','c2','c3','d1','d2','d3'] }`.
@@ -187,7 +179,7 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
 - **The twist.** The tape chain runs through a later piece. Straight against the rolls, the nearest is DARA, one tooth off at the bottom edge (visible in the zoom).
 - **Rushed readings (proved).** Exactly two edge pairs match in the whole scene (scrap to strip, strip to INES). DARA is 1 tooth off the scrap, and every other roll is 3 or more off. The scrap's left end matches nothing: it was torn off a longer strip.
 - **Shortcuts.** The format leaves INES, DARA and YUKI (FELIX has 5 letters). DARA is the near-match trap, and YUKI's tape has no check print.
-- **Clue** `studio_tape` · **Ines's tape** · "The scrap came off Ines's studio roll last night, the piece just before her 07:40 strip. Someone sealed something up with it: a paper backing, by hand. There was no time to unscrew a backboard."
+- **Clue** `studio_tape` · **Ines's tape** · "The scrap fits Ines's 07:40 strip, and the strip fits her roll: torn from her roll last night. Someone sealed something up by hand with tape."
 - **wrongFeedback.** DARA: "Look at the last tooth." YUKI: "Is that the same tape?"
 - **Minutes.** 4-5.
 - **Config.** `{ kind: 'riddle', scene: 'tape_scene', w: 300, h: 460, format: '_ _ _ _' }`.
@@ -212,7 +204,7 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
   4. 25.88 - 0.88 = **25.00** mm.
 - **The twist.** Two faults: dead bars, and a calliper that was never zeroed.
 - **Rushed readings (proved).** Each digit has exactly one consistent reading. Reading a b d g as a 3 gives 35.88 or 35.00, ruled out by digit 1's shut reading (its lower-left bar is dead). Forgetting the offset gives 25.88, ruled out by the shut 00.88 and the block's 10.88.
-- **Clue** `stretcher` · **A 25 mm stretcher** · "The copy's stretcher is 25.00 mm deep, cut to match ours. To hide the original behind another painting's canvas you need 25 mm of room: the frame's depth minus its own canvas."
+- **Clue** `stretcher` · **A 25 mm stretcher** · "The copy's stretcher, cut to match the original's, is 25.00 mm deep. That's how much room the original needs."
 - **wrongFeedback.** 2588: "What does it read with nothing in its jaws?" 3500 or 3588: "Which bar can't digit 1 light?"
 - **Minutes.** 5-6.
 - **Config.** `{ kind: 'riddle', scene: 'calliper_scene', w: 300, h: 420, format: '_ _ . _ _ mm' }`.
@@ -242,7 +234,7 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
   4. The night reads: the parcel comes in at dusk; Margit leaves; a fox; the cap crosses the yard facing the building (walking backwards, again); an empty yard; at dawn a red coat posts something in the bids box.
 - **The twist.** The moon's height isn't one-way.
 - **Proved.** Puddle order equals true order, the moon's x agrees, every puddle step is at least 180 units² (visible), and ordering by moon height either way contradicts the puddle. Only the last still has a dawn sky.
-- **Clue** `parcel_in` · **In with a parcel, a bid at dawn** · "At dusk a cap carried a flat parcel in through the bay. Hours later the cap crossed the yard facing the building. At dawn a red coat posted an envelope in the bids box, which only takes forms for Saturday's sale. It's going out under the hammer tomorrow: a lot in Saturday's sale."
+- **Clue** `parcel_in` · **In with a parcel, a bid at dawn** · "Dusk: a cap carries a flat parcel in through the bay. Dawn, last: a red coat posts something in the bids box. It only takes bids for Saturday's sale."
 - **wrongFeedback.** fox first: "What does the puddle say?"
 - **Minutes.** 4-5.
 - **Config.** `{ kind: 'order', tiles: ['yard_walker','yard_margit','yard_redcoat','yard_parcel','yard_empty','yard_fox'] }`.
@@ -265,7 +257,7 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
 - **The twist.** Two amounts. The first is the one she crossed out.
 - **Rushed readings (proved).** The struck line SIX HUNDRED (3/7) doesn't fit 4/7. Read as it sits ("DERDNUH ENIN") it's gibberish.
 - **Shortcuts.** NINE HUNDRED isn't in the story before (proved). No digits are on the form.
-- **Clue** `max_bid` · **Up to nine hundred** · "R. Vey will bid by phone tomorrow, up to nine hundred. The lot that hides it has a top estimate of 900 or less, cheap enough to win without a fight."
+- **Clue** `max_bid` · **Up to nine hundred** · "Under the black marker, R. Vey's phone bid tops out at nine hundred."
 - **wrongFeedback.** SIXHUNDRED: "That one's crossed out."
 - **Minutes.** 4-5.
 - **Config.** `{ kind: 'riddle', scene: 'bidform_scene', w: 300, h: 460, format: '_ _ _ _ / _ _ _ _ _ _ _' }`.
@@ -327,14 +319,16 @@ Nine different headline tricks. Two use reflection-like ideas (spoon, set-off), 
 
 ## Clue sheet (all nine, as the player sees them)
 
+Each card holds only what its evidence showed or the story said before it (proved in the "cards" checks of the proof). Facts the board needs were moved into the evidence or earlier beats: the copy's size is printed on the copy (glare), the guard's belt keys on the logbook page, a HANDLERS ONLY: CHEVRON BOOTS sign in the bay (bootprints), Margit says the annex has no camera before the store camera, and that the bids box takes forms for Saturday's sale before the yard stills.
+
 | id | title | text |
 |---|---|---|
-| from_photo | Painted from our photo | The "cloud" and "birds" are the glare and sensor dust in Yuki's catalogue shot. The copyist never saw the painting, only our file, cut to the stretcher: 61 x 46 cm. Whatever hides the original must be at least 61 x 46 inside. |
-| light_on | Kofi on the roof, studio lit | Every night at 02:05 Kofi goes up to the roof to call his daughter, with the roof key and the ladder-chain key on his belt. On Thursday, at 02:25, the studio light was on. Whoever did it had twenty minutes, and no ladder: nothing in a high bin. |
-| store_key | Store key gone by 01:59 | The basement store key was off its hook before Kofi went up, and back by morning. Whoever did this went down to the store first. That's where it went. |
-| walked_out | Walked out backwards | Chevron-soled handler's boots walked from the plaster by the lift to the yard door, backwards, to fake a break-in. Someone inside left and wanted us looking outside. Only handlers wear those boots, and a handler packs the lots he checked himself: it's in a lot a handler checked. |
-| blind_bins | Blind bins | The store camera can't see bins A1, A3, C3 and D3, and the annex across the yard has no camera at all. Someone spent hours in the store without a single frame of motion. It's hidden where no camera looks. |
-| studio_tape | Ines's tape | The scrap came off Ines's studio roll last night, the piece just before her 07:40 strip. Someone sealed something up with it: a paper backing, by hand. There was no time to unscrew a backboard. |
-| stretcher | A 25 mm stretcher | The copy's stretcher is 25.00 mm deep, cut to match ours. To hide the original behind another painting's canvas you need 25 mm of room: the frame's depth minus its own canvas. |
-| parcel_in | In with a parcel, a bid at dawn | At dusk a cap carried a flat parcel in through the bay. Hours later the cap crossed the yard facing the building. At dawn a red coat posted an envelope in the bids box, which only takes forms for Saturday's sale. It's going out under the hammer tomorrow: a lot in Saturday's sale. |
-| max_bid | Up to nine hundred | R. Vey will bid by phone tomorrow, up to nine hundred. The lot that hides it has a top estimate of 900 or less, cheap enough to win without a fight. |
+| from_photo | Painted from Yuki's photo | Yuki's softbox glare became a pale cloud, the dust on her camera three dark dots. The copyist only had our file. The canvas: 61 x 46 cm. |
+| light_on | Kofi on the roof, studio lit | Thursday's grooves: 02:05 roof, 02:25 studio light on. The roof and ladder keys hang on the guard's belt, so whoever was in the studio had no ladder. |
+| store_key | Store key gone by 01:59 | In the spoon, at 01:59, the store key's hook is already empty. Someone went down to the basement store first. |
+| walked_out | Walked out backwards | The chevron prints fade toward the yard door, but the toes point back at the lift. A handler, in handlers' boots, walked out backwards to fake a break-in. |
+| blind_bins | Blind bins | The store camera can't see bins A1, A3, C3 and D3, and the annex has no camera at all. A night of no motion means somewhere no camera looks. |
+| studio_tape | Ines's tape | The scrap fits Ines's 07:40 strip, and the strip fits her roll: torn from her roll last night. Someone sealed something up by hand with tape. |
+| stretcher | A 25 mm stretcher | The copy's stretcher, cut to match the original's, is 25.00 mm deep. That's how much room the original needs. |
+| parcel_in | In with a parcel, a bid at dawn | Dusk: a cap carries a flat parcel in through the bay. Dawn, last: a red coat posts something in the bids box. It only takes bids for Saturday's sale. |
+| max_bid | Up to nine hundred | Under the black marker, R. Vey's phone bid tops out at nine hundred. |
