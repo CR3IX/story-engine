@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import type { PieceDef, PuzzleDef } from '../engine/types';
 import type { AssembleConfig, CodeConfig, OrderConfig, PatternConfig, PickConfig } from './logic';
 import { sfx } from '../ui/sound';
+import { BoardView, RiddleView } from './riddle';
 
 export interface ViewProps<C = any> {
   puzzle: PuzzleDef<C>;
@@ -360,4 +361,6 @@ export const views: Record<string, FC<ViewProps>> = {
   order: OrderView,
   pick: PickView,
   assemble: AssembleView,
+  riddle: RiddleView,
+  board: BoardView,
 };

@@ -25,7 +25,7 @@ export function checkCase(def: CaseDef, solutions?: Solutions): string[] {
       continue;
     }
     errs.push(...(getLogic(p.type).check?.(p.config) ?? []).map((e) => `${at}: ${e}`));
-    if (p.hints.length !== 3) errs.push(`${at}: needs exactly 3 hints`);
+    if (p.hints.length < 3 || p.hints.length > 6) errs.push(`${at}: needs 3 to 6 hints`);
     if (!/^[0-9a-f]{64}$/.test(p.answerHash)) errs.push(`${at}: answerHash missing (run npm run hashes)`);
     for (const g of p.gives) {
       if (!pieceIds.has(g)) errs.push(`${at}: gives unknown piece "${g}"`);

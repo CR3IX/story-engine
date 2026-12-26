@@ -56,7 +56,7 @@ export function PuzzleSheet({ session, id, onClose }: Props) {
           </button>
         </header>
         <p className="prompt">{puzzle.prompt}</p>
-        {inputs.length > 0 && !solved && puzzle.type !== 'assemble' && (
+        {inputs.length > 0 && !solved && !['assemble', 'board', 'riddle'].includes(puzzle.type) && (
           <div className="pool">
             {have.map((p) => (
               <span key={p.id} className="chip">{p.value}</span>

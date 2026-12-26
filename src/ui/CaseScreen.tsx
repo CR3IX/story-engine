@@ -35,7 +35,13 @@ export function CaseScreen({ session, onExit, onReset }: Props) {
   const renderItem = (f: FeedItem, i: number) => {
     switch (f.k) {
       case 'line':
-        if (f.style === 'title') return <h2 key={i} className="ftitle">{f.text}</h2>;
+        if (f.style === 'title')
+          return (
+            <div key={i} className="ftitlebox">
+              <h2 className="ftitle">{f.text}</h2>
+              {f.recap && <p className="recap">{f.recap}</p>}
+            </div>
+          );
         return (
           <div key={i} className={`line ${f.style}`}>
             {f.speaker && <span className="who">{f.speaker}</span>}

@@ -42,6 +42,9 @@ export function parseLine(text: string, tags: string[]): FeedItem {
       case 'img':
         item.img = value;
         break;
+      case 'recap':
+        item.recap = value;
+        break;
     }
   }
   return item;
@@ -66,6 +69,15 @@ export class StoryRunner {
     bind('has', (id: string) => host.has(String(id)), true);
     s.allowExternalFunctionFallbacks = true;
     if (saved) s.state.LoadJson(saved);
+  }
+
+  /** Sets a global ink variable the story declares (e.g. the player's name). */
+  setVar(name: string, value: string | number | boolean): void {
+    try {
+      this.story.variablesState.$(name, value);
+    } catch {
+      /* not declared */
+    }
   }
 
   hasKnot(name: string): boolean {

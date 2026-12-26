@@ -13,5 +13,6 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "cases", "tools", "tests", "vite.config.ts"]
+  "include": ["src", "cases", "tools", "tests", "vite.config.ts"],
+  "exclude": ["tools/puzzle-checks"]
 }

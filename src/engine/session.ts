@@ -24,7 +24,7 @@ export class CaseSession {
     this.story = new StoryRunner(def.story, this.host(), save.ink);
   }
 
-  static async open(def: CaseDef, store: SaveStore): Promise<CaseSession> {
+  static async open(def: CaseDef, store: SaveStore, vars: Record<string, string> = {}): Promise<CaseSession> {
     let save = migrate(await store.get(def.meta.id));
     // A case whose puzzles changed shape starts fresh rather than breaking.
     if (save && save.caseVersion !== def.meta.version) save = undefined;
@@ -32,6 +32,7 @@ export class CaseSession {
     const session = new CaseSession(def, save ?? newSave(def), store);
     if (fresh) {
       const before = new Set<string>();
+      for (const [k, v] of Object.entries(vars)) session.story.setVar(k, v);
       session.absorb(session.story.run('intro'));
       newlyOpened(def, session.save, before);
       await session.persist();

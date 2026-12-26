@@ -48,7 +48,7 @@ export interface PuzzleDef<C = unknown> {
   answerHash: string;
   /** Pieces handed over on solve. */
   gives: string[];
-  /** Exactly three hints, from a nudge to nearly the answer. */
+  /** Three to six hints, from a nudge to nearly the answer. */
   hints: string[];
   requires?: Requirement;
   /** Pieces shown beside this puzzle (the meta's feeders). */
@@ -73,7 +73,7 @@ export interface CaseDef {
 export type Solutions = Record<string, unknown>;
 
 export type FeedItem =
-  | { k: 'line'; text: string; speaker?: string; style?: 'say' | 'me' | 'note' | 'title'; img?: string }
+  | { k: 'line'; text: string; speaker?: string; style?: 'say' | 'me' | 'note' | 'title'; img?: string; recap?: string }
   | { k: 'piece'; piece: string }
   | { k: 'solved'; puzzle: string }
   | { k: 'unlock'; puzzle: string };

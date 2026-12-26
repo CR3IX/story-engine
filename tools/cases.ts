@@ -6,4 +6,8 @@ export const devCases: Record<string, { load: () => Promise<CaseDef>; solutions:
     load: () => import('../cases/sample-study/case').then((m) => m.default),
     solutions: () => import('../cases/sample-study/solutions').then((m) => m.solutions),
   },
+  'two-loops': {
+    load: () => import('../cases/two-loops/case').then((m) => m.default),
+    solutions: () => import('../cases/two-loops/solutions').then((m) => m.solutions),
+  },
 };

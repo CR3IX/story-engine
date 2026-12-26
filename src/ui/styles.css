@@ -189,3 +189,47 @@ button.danger { background: #7a1f2a; border-color: #a33; }
 .chip.held { outline: 3px solid var(--accent); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- riddles and board ---------- */
+.riddle, .pinboard { display: flex; flex-direction: column; gap: 10px; }
+.scenebox { width: 100%; border-radius: 10px; overflow: hidden; background: #2c1824; }
+.scene { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.scene.drawing { touch-action: none; cursor: crosshair; }
+.scenetools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.scenetools button { padding: 6px 12px; }
+.rulecards { display: flex; gap: 8px; margin: 0; }
+.rulecards span { flex: 1; font-size: 12.5px; line-height: 1.3; padding: 8px 10px; border-radius: 8px; background: #3d2230; color: #f3e9dc; }
+.slots { position: relative; display: flex; flex-direction: column; padding: 10px; border-radius: 10px; background: #2c1824; }
+.slotlabel { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #f4c24f; margin-bottom: 6px; }
+.slotrow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.slot { width: 30px; height: 38px; border-radius: 6px; border: 2px solid #6b4a5a; display: grid; place-items: center; font: 700 20px ui-monospace, Menlo, monospace; color: #fbf6ef; background: #1f1119; }
+.slot.cur { border-color: #f4c24f; }
+.slot.ok { border-color: #7fd8a6; color: #7fd8a6; }
+.slotfixed { font: 700 20px ui-monospace, Menlo, monospace; color: #b9a6b0; padding: 0 2px; }
+.slotgap { width: 8px; }
+.slotinput { position: absolute; inset: 0; opacity: 0; font-size: 16px; width: 100%; height: 100%; border: 0; caret-color: transparent; }
+.hiddenrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.tilechip { width: 40px; height: 40px; padding: 2px; border-radius: 6px; background: #3d2230; border: 1px solid #6b4a5a; }
+.tilechip svg { width: 100%; height: 100%; display: block; }
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.galleryitem { display: flex; flex-direction: column; gap: 2px; padding: 3px; background: #2c1824; border-radius: 8px; border: 0; color: inherit; font-size: 11px; }
+.galleryitem .art svg, .boardq svg, .ptile .art svg { width: 100%; height: auto; display: block; }
+.viewer { position: fixed; inset: 0; z-index: 50; background: #140b10; display: flex; flex-direction: column; }
+.viewerbar { display: flex; gap: 8px; align-items: center; padding: max(10px, env(safe-area-inset-top)) 12px 10px; background: #1f1119; }
+.viewerpane { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
+.viewerpane .art svg { width: 100%; height: auto; display: block; }
+.boardq { width: 60%; margin: 0 auto; border-radius: 8px; overflow: hidden; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tab { flex: 1; white-space: nowrap; padding: 8px 6px; font-size: 13px; border-radius: 8px 8px 0 0; background: #2c1824; color: #d8c8cf; border: 0; }
+.tab.on { background: #3d2230; color: #fbf6ef; font-weight: 700; }
+.tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ptile { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 5px; border-radius: 10px; background: #2c1824; border: 2px solid transparent; color: #fbf6ef; text-align: left; }
+.ptile.sel { border-color: #f4c24f; }
+.ptile.pinned { opacity: .6; }
+.tilenum { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #ff5b4d; color: #fff; font: 700 12px system-ui; display: grid; place-items: center; }
+.tilecap { font: 700 11.5px ui-monospace, Menlo, monospace; line-height: 1.25; }
+.tileat { font-size: 11px; color: #f4c24f; }
+.nameask { max-width: 420px; margin: 18vh auto 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.nameask input { font-size: 18px; padding: 12px; border-radius: 10px; border: 2px solid #6b4a5a; background: #2c1824; color: #fbf6ef; }
+.ftitlebox { margin: 18px 0 6px; }
+.recap { margin: 4px 0 0; font-size: 14px; color: #c9b6bf; font-style: italic; }
