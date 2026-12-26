@@ -183,8 +183,8 @@ const PLAN: boolean[] = (() => {
   return rows.join('').split('').map((c) => c === '#');
 })();
 
-const SLAB_BRIGHT = '#8a828e';
-const SLAB_DIM = '#3e3843';
+const SLAB_BRIGHT = '#b3aab4';
+const SLAB_DIM = '#34303a';
 const FLOUR = '#fbf6ef';
 
 /** Segments of the diagonal lattice x+y=c, x-y=c inside [m, s-m]^2 (a sikku lattice round n x n dots). */
@@ -202,30 +202,17 @@ function lattice(s: number, n: number, m: number): string {
   }
   return out;
 }
-function brightTile(s: number, v: number): string {
-  const big = s >= 40;
-  const sw = big ? 4 : 3;
-  let o = R(0, 0, s, s, SLAB_BRIGHT, 'none');
-  if (v % 3 === 0) {
-    o += P(lattice(s, 5, s * 0.08), 'none', FLOUR, sw);
-  } else if (v % 3 === 1) {
-    // loops round every dot of a 5x5 grid
-    const d = s / 5;
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) o += C(d * (i + 0.5), d * (j + 0.5), d * 0.42, 'none', FLOUR, big ? 3 : 1.5);
-    o += P(lattice(s, 5, s * 0.08), 'none', FLOUR, big ? 3 : 1.5);
-  } else {
-    // a big eight-petal one-line flower
-    o += P(lissajous(s / 2, s / 2, s * 0.42, s * 0.42, 3, 4, Math.PI / 2, 120), 'none', FLOUR, sw);
-    o += R(s * 0.06, s * 0.06, s * 0.88, s * 0.88, 'none', FLOUR, 1.5, s * 0.12);
-  }
-  return o;
+/** Selvam's plan uses exactly two tile looks. BRIGHT: a big 5x5 lattice kolam whose flour fills a pale slab. */
+function brightTile(s: number): string {
+  const sw = s >= 40 ? 5 : 3;
+  return R(0, 0, s, s, SLAB_BRIGHT, 'none') + P(lattice(s, 5, s * 0.06), 'none', FLOUR, sw);
 }
-function dimTile(s: number, v: number): string {
-  const r = s * 0.17;
+/** DIM: a small 3x3-dot diamond kolam in the middle of a dark slab. */
+function dimTile(s: number): string {
+  const r = s * 0.2;
   let o = R(0, 0, s, s, SLAB_DIM, 'none');
-  if (v % 2 === 0) o += P(poly([[s / 2, s / 2 - r], [s / 2 + r, s / 2], [s / 2, s / 2 + r], [s / 2 - r, s / 2]]), 'none', FLOUR, 1.5);
-  else o += C(s / 2, s / 2, r * 0.8, 'none', FLOUR, 1.5);
-  if (s >= 40) o += dotGrid(s / 2 - r * 0.9, s / 2 - r * 0.9, 3, 3, r * 0.9, r * 0.9, 1.6, FLOUR);
+  o += P(poly([[s / 2, s / 2 - r], [s / 2 + r, s / 2], [s / 2, s / 2 + r], [s / 2 - r, s / 2]]), 'none', FLOUR, 1.5);
+  if (s >= 40) o += dotGrid(s / 2 - r * 0.5, s / 2 - r * 0.5, 2, 2, r, r, 1.6, FLOUR) + C(s / 2, s / 2, 1.6, FLOUR, 'none');
   else o += C(s / 2, s / 2, 1.1, FLOUR, 'none');
   return o;
 }
@@ -256,9 +243,9 @@ function tileFor(i: number, s: number): string {
   if (i === 0) return todayTile(s);
   if (i === 1) return reelTile(s);
   const pi = i - 2;
-  return PLAN[pi] ? brightTile(s, pi) : dimTile(s, pi);
+  return PLAN[pi] ? brightTile(s) : dimTile(s);
 }
-const PR_GRID = { x: 10, y: 46, cols: 3, cell: 24, gap: 2 };
+const PR_GRID = { x: 10, y: 30, cols: 3, cell: 24, gap: 2 };
 const PR_TILES: string[] = Array.from({ length: 2 + PLAN.length }, (_, i) => tileFor(i, PR_GRID.cell));
 
 export const practiceHide = { grid: { ...PR_GRID }, tiles: PR_TILES };
@@ -273,25 +260,25 @@ function selvamHand(x: number, y: number, flip = false): string {
 }
 
 function practiceScene(): string {
-  const H = 860;
+  // Compact: the phone strip is only as tall as the 31-row grid (y 30-834) plus a thin rim.
+  const H = 840;
   let s = R(0, 0, 300, H, WALL, 'none');
   // Divya's long screenshot
-  s += R(4, 4, 90, 852, PHONE, INK, 3, 8);
-  s += T(49, 21, 'onelinekolam', { size: 13, fill: LIGHT, weight: 700, anchor: 'middle' });
-  s += T(49, 37, '214k', { size: 13, fill: '#b9b0bd', anchor: 'middle' });
+  s += R(4, 4, 90, 834, PHONE, INK, 3, 8);
+  s += T(49, 21, 'onelinekolam · 214k', { size: 10, fill: LIGHT, weight: 700, anchor: 'middle', extra: 'textLength="80" lengthAdjust="spacingAndGlyphs"' });
   // the grid area (tiles are drawn by the engine)
-  s += R(8, 44, 82, 808, '#1b1b25', 'none', 0, 2);
+  s += R(8, 28, 82, 808, '#1b1b25', 'none', 0, 2);
   // bracket on the first two rows, leader to the zoom
-  s += R(7, 43, 84, 54, 'none', GOLD, 1.5, 3);
-  s += L(91, 60, 100, 60, GOLD, 1.5);
+  s += R(7, 27, 84, 54, 'none', GOLD, 1.5, 3);
+  s += L(91, 44, 100, 44, GOLD, 1.5);
 
   // zoom of the first two rows
-  s += R(100, 30, 192, 206, PHONE, INK, 3, 8);
+  s += R(100, 8, 192, 206, PHONE, INK, 3, 8);
   const caps = [['THU', '', 'WED'], ['TUE', 'MON', 'SUN']];
   const zx = [104, 166, 228];
   for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
     const i = r * 3 + c;
-    const x = zx[c], y = r === 0 ? 38 : 136;
+    const x = zx[c], y = r === 0 ? 16 : 114;
     s += `<g transform="translate(${x},${y})">${tileFor(i, 60)}</g>` + R(x, y, 60, 60, 'none', '#000000', 1.5, 0, 'stroke-opacity="0.4"');
     if (i === 1) {
       s += P(poly([[x + 25, y + 66], [x + 35, y + 71.5], [x + 25, y + 77]]), LIGHT, 'none');
@@ -303,7 +290,7 @@ function practiceScene(): string {
   }
 
   // Selvam's book open at Wednesday
-  const by = 262;
+  const by = 232;
   s += R(104, by + 6, 190, 186, SHADOW, 'none', 0, 6);
   s += R(100, by, 94, 186, CREAM, INK, 3, 5) + R(194, by, 94, 186, CREAM, INK, 3, 5);
   for (let i = 0; i < 9; i++) s += C(194, by + 14 + i * 20, 3.5, WALL, INK, 1.5);
@@ -321,8 +308,9 @@ function practiceScene(): string {
   s += C(248, by + 158, 2, '#ffffff', 'none') + C(262, by + 164, 1.6, '#ffffff', 'none') + C(255, by + 150, 1.4, '#ffffff', 'none');
 
   // the shed floor: concrete, milk crates, his cycle key
-  s += R(98, 470, 202, 390, SHADOW, 'none');
-  s += L(98, 470, 300, 470, INK, 3);
+  s += R(98, 440, 202, 400, SHADOW, 'none');
+  s += L(98, 440, 300, 440, INK, 3);
+  s += '<g transform="translate(0,-30)">';
   for (let i = 0; i < 6; i++) s += L(98, 520 + i * 60, 300, 505 + i * 60, '#c7ae8c', 1.5);
   const crate = (x: number, y: number) => {
     let c = R(x, y, 110, 70, '#4a6fa5', INK, 3, 4);
@@ -345,6 +333,7 @@ function practiceScene(): string {
   // the back wheel of his cycle at the floor's edge
   s += C(304, 812, 66, 'none', INK, 4) + C(304, 812, 56, 'none', '#7b8794', 3) + C(304, 812, 8, '#7b8794', INK, 3);
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; s += L(304, 812, 304 + Math.cos(a) * 56, 812 + Math.sin(a) * 56, INK, 1.5); }
+  s += '</g>';
   return svg(H, s);
 }
 
@@ -352,7 +341,7 @@ function practiceScene(): string {
  * 6. cake: "Surprise tomorrow" (9:33), 300x470, night panel.
  * Photo A: clock hands hour 79.5 deg, minute 234 deg (2:39 as drawn), plug IN.
  * Photo B: hour 73.5 deg, minute 162 deg (2:27 as drawn), plug ON THE FLOOR.
- * Faces: 60 minute ticks, a double tick at 12, no numerals.
+ * Faces: 60 minute ticks (every fifth heavy and longer), a double tick at 12, no numerals.
  * ===================================================================================== */
 const rad = (deg: number) => ((deg - 90) * Math.PI) / 180; // 0 deg = 12 o'clock, clockwise
 function hand(cx: number, cy: number, deg: number, len: number, w: number, fill: string, tail = 0.18): string {
@@ -369,17 +358,22 @@ function hand(cx: number, cy: number, deg: number, len: number, w: number, fill:
 function tickFace(cx: number, cy: number, r: number, hourDeg: number, minDeg: number, detail: boolean): string {
   let s = C(cx, cy, r, STEEL, PHONE, detail ? 3 : 1.5);
   const ro = r - (detail ? 3.5 : 2.5);
+  // minute ticks thin, every fifth heavy and longer (counting aid), double heavy tick at 12; no numerals
+  const majW = detail ? 3.6 : 2.2, majL = detail ? 9 : 3.6;
+  const minW = 1.2, minL = 3.5;
   for (let i = 0; i < 60; i++) {
     if (!detail && i % 5) continue;
     const a = rad(i * 6);
-    const len = detail ? (i % 5 === 0 ? 7 : 3.5) : 3;
+    const major = i % 5 === 0;
+    const len = major ? majL : minL;
+    const w = major ? majW : minW;
     if (i === 0) {
-      // double tick at 12
-      const off = detail ? 2.4 : 1.5;
-      s += L(cx - off, cy - ro, cx - off, cy - ro + len, PHONE, 1.5, 'stroke-linecap="butt"') + L(cx + off, cy - ro, cx + off, cy - ro + len, PHONE, 1.5, 'stroke-linecap="butt"');
+      const off = detail ? 3.2 : 1.7;
+      const w0 = detail ? 2.6 : 1.5;
+      s += L(cx - off, cy - ro, cx - off, cy - ro + len, PHONE, w0, 'stroke-linecap="butt"') + L(cx + off, cy - ro, cx + off, cy - ro + len, PHONE, w0, 'stroke-linecap="butt"');
       continue;
     }
-    s += L(cx + Math.cos(a) * ro, cy + Math.sin(a) * ro, cx + Math.cos(a) * (ro - len), cy + Math.sin(a) * (ro - len), PHONE, 1.5, 'stroke-linecap="butt"');
+    s += L(cx + Math.cos(a) * ro, cy + Math.sin(a) * ro, cx + Math.cos(a) * (ro - len), cy + Math.sin(a) * (ro - len), PHONE, w, 'stroke-linecap="butt"');
   }
   s += hand(cx, cy, hourDeg, r * 0.52, detail ? 5 : 2.6, PHONE);
   s += hand(cx, cy, minDeg, r * 0.8, detail ? 3.5 : 1.8, PHONE);

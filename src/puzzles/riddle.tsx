@@ -101,19 +101,19 @@ function Scene({ svg, strokes = [], drawing, onStroke, hide, hidden = [], onTile
 }
 
 /** Full-screen viewer with zoom; pans by native scrolling. */
-function Viewer({ children, onClose, title }: { children: React.ReactNode; onClose: () => void; title: string }) {
-  const [z, setZ] = useState(2);
+function Viewer({ children, onClose, title, start = 2 }: { children: React.ReactNode; onClose: () => void; title: string; start?: number }) {
+  const [z, setZ] = useState(start);
   return (
     <div className="viewer" role="dialog" aria-label={title}>
       <div className="viewerbar">
-        <button className="ghost" onClick={() => setZ(Math.max(1, z - 1))} aria-label="Zoom out">−</button>
-        <span className="muted">{z}×</span>
+        <button className="ghost" onClick={() => setZ(Math.max(0, z - 1))} aria-label="Zoom out">−</button>
+        <span className="muted">{z === 0 ? 'Whole' : `${z}×`}</span>
         <button className="ghost" onClick={() => setZ(Math.min(5, z + 1))} aria-label="Zoom in">+</button>
         <span style={{ flex: 1 }} />
         <button className="primary" onClick={onClose}>Done</button>
       </div>
-      <div className="viewerpane">
-        <div style={{ width: `${z * 100}%` }}>{children}</div>
+      <div className={`viewerpane ${z === 0 ? 'fit' : ''}`}>
+        <div style={z === 0 ? { height: '100%' } : { width: `${z * 100}%` }}>{children}</div>
       </div>
     </div>
   );
@@ -153,7 +153,7 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ puzzle, solved, answer
     const fb = c.feedback?.[text];
     submit(text, fb);
   };
-  const scene = c.scene ?? '';
+  const scene = (solved && c.reveal) || c.scene || '';
   const sceneEl = (
     <Scene
       svg={scene}
@@ -170,9 +170,13 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ puzzle, solved, answer
   );
   return (
     <div className="riddle">
+      {c.hide && !solved && <p className="tiphint">Tap a post to hide it; the others move up to fill the gap. Use Whole page to see the grid at once.</p>}
       <div className="scenebox">{sceneEl}</div>
       <div className="scenetools">
         <button className="ghost" onClick={() => setZoom('scene')}>Zoom</button>
+        {viewBox(scene)[1] > viewBox(scene)[0] * 1.8 && (
+          <button className="ghost" onClick={() => setZoom('whole')}>Whole page</button>
+        )}
         {c.draw && (
           <>
             <button className={drawing ? 'primary' : 'ghost'} onClick={() => setDrawing(!drawing)} aria-pressed={drawing}>
@@ -189,9 +193,7 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ puzzle, solved, answer
       </div>
       {c.hide && (
         <div className="hiddenrow">
-          {(d.hidden ?? []).length === 0 ? (
-            <span className="muted">Tap a post to hide it.</span>
-          ) : (
+          {(d.hidden ?? []).length === 0 ? null : (
             <>
               <span className="muted">Hidden (tap to bring back):</span>
               {(d.hidden ?? []).map((i) => (
@@ -259,8 +261,8 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ puzzle, solved, answer
         </button>
       )}
       {zoom && (
-        <Viewer title={puzzle.title} onClose={() => setZoom(null)}>
-          {zoom === 'scene' ? sceneEl : <span className="art" dangerouslySetInnerHTML={{ __html: c.gallery![Number(zoom.slice(1))].svg }} />}
+        <Viewer title={puzzle.title} onClose={() => setZoom(null)} start={zoom === 'whole' ? 0 : 2}>
+          {zoom === 'scene' || zoom === 'whole' ? sceneEl : <span className="art" dangerouslySetInnerHTML={{ __html: c.gallery![Number(zoom.slice(1))].svg }} />}
         </Viewer>
       )}
     </div>
@@ -343,9 +345,9 @@ export const BoardView: FC<ViewProps<BoardConfig>> = ({ puzzle, solved, answer, 
               strokeDasharray="4 3"
             />
             {occupant && (
-              <g transform={`translate(${dt.x + dt.w / 2},${dt.y + dt.h / 2})`} pointerEvents="none">
-                <circle r={11} fill="#ff5b4d" stroke="#241820" strokeWidth={3} />
-                <text y={5} textAnchor="middle" fontSize={14} fontWeight={700} fill="#fff" fontFamily="system-ui, sans-serif">
+              <g transform={`translate(${dt.x + dt.w - 4},${dt.y + 4})`} pointerEvents="none">
+                <circle r={9} fill="#ff5b4d" stroke="#241820" strokeWidth={1.5} />
+                <text y={4.5} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff" fontFamily="system-ui, sans-serif">
                   {num(occupant)}
                 </text>
               </g>

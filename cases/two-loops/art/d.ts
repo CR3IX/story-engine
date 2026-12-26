@@ -1,6 +1,6 @@
 /**
  * Two Loops art, file d: the finale board cards `bus_stand`, `tank_lane`, `car_interior`,
- * `midnight_status`; the board question `doorstep`; the reveal `car_reveal`; the ten piece tiles
+ * `midnight_status`; the board question `doorstep`; `car_reveal_pre` (before the answer) and the reveal `car_reveal`; the ten piece tiles
  * `tile_<pieceId>`; story `tin_found`, `epilogue_step`; library `cover`.
  * Flat screenprint style (docs/art-direction.md). Every detail sits inside its rect from
  * docs/riddles-v10.md section 10.2 (exported as `boardDetails`). Kolams are generated from the
@@ -95,7 +95,7 @@ function kolam(gr: Grid, x: number, y: number, s: number, o: { color?: string; s
   let out = '';
   if (o.shadow) out += path(d, 'none', sw === 1.5 ? 3 : 4, o.shadow, ' transform="translate(1 1.5)"');
   out += path(d, 'none', sw, color);
-  for (const [cx, cy] of kolamDots(gr, x, y, s)) out += circ(cx, cy, dr, color, 0);
+  if (dr > 0) for (const [cx, cy] of kolamDots(gr, x, y, s)) out += circ(cx, cy, dr, color, 0);
   return out;
 }
 
@@ -206,6 +206,23 @@ function lotusPrint(cx: number, cy: number, r: number, sw = 1.5): string {
   return path(d, 'none', sw, MAGENTA);
 }
 
+/** Indistinct blue pen marks where the name runs over a tear: soft smears, no letter shapes (the name is read
+ * only in `car_reveal`, after the answer). One smear per capital, `w` wide, centred on `y`. */
+function penSmears(x: number, y: number, advance: number, w: number, h: number): string {
+  const wob = [[0, 0.2, 1.05, -8], [0.35, -0.25, 0.8, 12], [-0.2, 0.1, 1.15, 4], [0.15, -0.15, 0.7, -14]];
+  return [...NAME].map((_, i) => {
+    const [dx, dy, k, a] = wob[i], cx = x + i * advance + dx * h, cy = y + dy * h, rot = ` transform="rotate(${a} ${f(cx)} ${f(cy)})"`;
+    return ell(cx, cy, (w * k) / 2, h / 2, PEN, 0, INK, ` opacity="0.4"${rot}`) + ell(cx - w * 0.15, cy + h * 0.1, w * 0.22 * k, h * 0.32, PEN, 0, INK, ` opacity="0.3"${rot}`);
+  }).join('');
+}
+/** A Lissajous one-line kolam (3:2 = a small 3x3 plan, as in Selvam's book), a dot in each loop. */
+function oneLineSmall(cx: number, cy: number, r: number, color: string, sw: number, dotR: number): string {
+  let d = '';
+  for (let i = 0; i <= 160; i++) { const t = (i / 160) * Math.PI * 2; d += `${i ? 'L' : 'M'}${f(cx + r * Math.sin(3 * t + Math.PI / 2))} ${f(cy + r * Math.sin(2 * t))} `; }
+  const faces = [[-0.611, -0.807], [0.611, -0.807], [0, -0.466], [-0.606, 0], [0.606, 0], [0, 0.466], [-0.611, 0.807], [0.611, 0.807]];
+  return path(d + 'Z', 'none', sw, color) + faces.map(([a, b]) => circ(cx + a * r, cy + b * r, dotR, color, 0)).join('');
+}
+
 /* ------------------------------------------------------------------ people bits */
 
 const eye = (x: number, y: number) => circ(x, y, 1.6, INK, 0);
@@ -296,10 +313,10 @@ function carBody(small = false): string {
   // the sticker on the dash in front of her (the doorstep kolam on a quarter turn), and the slip behind it
   o += path(poly([[232, 24], [296, 24], ...zig(296, 232, 51, 2.5, 5)]), SLIP, 3);
   o += line(250, 30, 290, 30, 1.5, '#8db58a') + line(250, 35, 284, 35, 1.5, '#8db58a');
-  o += name(250, 45.2, 1.6, 8.5, [0, 2], 1.5, 50);
+  o += penSmears(253, 47.6, 8.5, 6, 3);
   o += lotusPrint(290, 50.5, 5.5, 1.5);
   o += rect(208, 20, 36, 36, '#3d3644', 3, 3);
-  o += kolam(STICKER, 211, 23, 7.5, { sw: 1.5, dot: 1 });
+  o += kolam(STICKER, 211, 23, 7.5, { sw: 1.5, dot: 0 });
   return o;
 }
 
@@ -468,13 +485,14 @@ function midnightStatus(): string {
 
 /* ================================================================== doorstep (300x200) */
 
-const SLAB = '#9a9086';
-function stepKolam(x: number, y: number, s: number, gr: Grid = DOOR, shadow = '#6f655c'): string {
-  return kolam(gr, x, y, s, { sw: 4, dot: s / 12, shadow });
+/** Riddle 1's doorstep exactly (art/a.ts kolam scene): pale slabs, ink joints, the line in white, no dots. */
+const SLAB = SHADOW;
+function stepKolam(x: number, y: number, s: number, gr: Grid = DOOR): string {
+  return kolam(gr, x, y, s, { sw: 4, dot: 0, color: '#ffffff' });
 }
 function doorstep(): string {
-  let o = rect(0, 0, 300, 200, '#d8c7ad', 0);
-  for (let i = 0; i < 14; i++) o += circ(14 + ((i * 53) % 280), 12 + ((i * 37) % 170), 1.5, '#bfa98a', 0);
+  let o = rect(0, 0, 300, 200, '#c9b08f', 0);
+  for (let i = 0; i < 14; i++) o += circ(14 + ((i * 53) % 280), 12 + ((i * 37) % 170), 1.5, '#a8906f', 0);
   // Paati's potted jasmine at the left edge
   o += circ(42, 54, 20, '#c9714f', 3) + circ(42, 54, 14, '#6b4a33', 1.5);
   for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3; o += ell(42 + Math.cos(a) * 9, 54 + Math.sin(a) * 9, 7, 4, GREEN, 1.5, INK, ` transform="rotate(${f((a * 180) / Math.PI)} ${f(42 + Math.cos(a) * 9)} ${f(54 + Math.sin(a) * 9)})"`); }
@@ -483,10 +501,10 @@ function doorstep(): string {
   o += rect(78, 6, 160, 160, SLAB, 3);
   for (let i = 1; i < 4; i++) o += line(78 + i * 40, 6, 78 + i * 40, 166, 3) + line(78, 6 + i * 40, 238, 6 + i * 40, 3);
   // footprints scuffing five slabs
-  const foot = (x: number, y: number, a: number) => g(ell(0, 0, 5, 9, '#857a70', 0) + ell(0, 11, 4, 4, '#857a70', 0), `translate(${x} ${y}) rotate(${a})`);
+  const foot = (x: number, y: number, a: number) => g(ell(0, 0, 5, 9, '#b39a7c', 0) + ell(0, 11, 4, 4, '#b39a7c', 0), `translate(${x} ${y}) rotate(${a})`);
   o += foot(213, 18, 20) + foot(226, 30, 30) + foot(92, 140, -10) + foot(104, 152, -20) + foot(224, 98, 10) + foot(186, 150, 50) + foot(88, 60, -30);
   o += stepKolam(78, 6, 40);
-  o += rect(70, 166, 176, 14, '#c9a23b', 3, 2) + line(74, 173, 242, 173, 1.5, '#8a6a1f');
+  o += rect(74, 166, 168, 14, '#c8962e', 3) + line(78, 173, 238, 173, 1.5, '#8a6a1f');
   o += rect(62, 180, 192, 24, '#8e3b2a', 3) + rect(62, 180, 14, 24, '#6b4a33', 3) + rect(240, 180, 14, 24, '#6b4a33', 3);
   // the crowd's feet at the edges, under twenty pairs of feet
   const feet = (x: number, y: number, a: number, skin: string, c: string) => g(chappal(-6, 0, 0, c, '#f0e2cc', 12, 3) + chappal(6, 0, 0, c, '#f0e2cc', 12, 3) + ell(-6, -4, 4, 6, skin, 1.5) + ell(6, -4, 4, 6, skin, 1.5), `translate(${x} ${y}) rotate(${a})`);
@@ -532,15 +550,50 @@ function carReveal(): string {
   return o;
 }
 
+/* ================================================================== car_reveal_pre (300x300) */
+
+/** The seven chips' spots on car_interior, left to right (seat, footwell, gear knob, trip meter, wheel, sticker, slip). */
+const CHIP_AT: [number, number][] = [[26, 120], [72, 158], [128, 186], [152, 72], [198, 150], [226, 72], [278, 72]];
+/** A tile's own picture, small, for the caption strip (ids inside renamed so they never clash with the tray). */
+function tileIcon(tileSvg: string, x: number, y: number, s: number, key: string): string {
+  const inner = tileSvg.replace('<svg ', `<svg x="${f(x)}" y="${f(y)}" width="${f(s)}" height="${f(s)}" `).replace(/tile_attender_stub-c/g, `crp-${key}-c`);
+  return inner + rect(x, y, s, s, 'none', 1.5, 2);
+}
+
+/** Shown when the board passes, before the answer: the car with the seven chips numbered by seat, and the
+ * captions in story order, each beside its tile's picture. No stub on the slip, no name zoom, no seat numbers
+ * on the captions: the player numbers them by seat. */
+function carRevealPre(): string {
+  let o = rect(0, 0, 300, 300, LIGHT, 0);
+  const sc = 0.75, ox = 37.5, oy = 4;
+  o += `<clipPath id="car_reveal_pre-clip"><rect x="0" y="0" width="300" height="220"/></clipPath>`;
+  o += `<g transform="translate(${ox} ${oy}) scale(${sc})"><g clip-path="url(#car_reveal_pre-clip)">${carBody(true)}</g></g>`;
+  o += rect(ox, oy, 300 * sc, 220 * sc, 'none', 4, 4);
+  CHIP_AT.forEach(([x, y], i) => { const cx = ox + x * sc, cy = oy + y * sc; o += circ(cx, cy, 8.5, GOLD, 3) + text(cx, cy + 4.6, String(i + 1), 13, { anchor: 'middle', weight: 800 }); });
+  // the captions in the order the story gave them
+  const caps: [string, string][] = [
+    [tileTwoLoops(), 'NOT ONE LINE'], [tileKumkum(), 'FRESH KUMKUM'], [tileSlipper(), 'AHEAD OF THE KOLAM'], [tileNotes(), 'CHIT BOOK: NILAS FEES'],
+    [tileNotSelvam(), 'GHOST: NOT HIS HAND'], [tileWard7(), 'FEMALE WARD 7, 40 KM'], [tileStub(), 'COUNTERPART MISSING'],
+  ];
+  const top = oy + 220 * sc + 6, pitch = 16.5;
+  o += rect(4, top, 292, 296 - top, FLOUR, 3, 6);
+  caps.forEach(([t, c], i) => {
+    const y = top + 5 + i * pitch;
+    o += tileIcon(t, 13, y, 15, String(i));
+    o += text(36, y + 11.5, c, 13, { weight: 700 });
+  });
+  return o;
+}
+
 /* ================================================================== piece tiles (120x120) */
 
 const tile = (body: string, bg = SKY) => svg(120, rect(0, 0, 120, 120, bg, 0) + body, 120);
 
 function tileTwoLoops(): string {
-  let o = rect(8, 8, 104, 104, SLAB, 3);
+  let o = rect(8, 8, 104, 104, SHADOW, 3);
   for (let i = 1; i < 4; i++) o += line(8 + i * 26, 8, 8 + i * 26, 112, 1.5) + line(8, 8 + i * 26, 112, 8 + i * 26, 1.5);
-  o += kolam(DOOR, 8, 8, 26, { sw: 4, dot: 2.4, shadow: '#6f655c' });
-  return tile(o, '#d8c7ad');
+  o += kolam(DOOR, 8, 8, 26, { sw: 4, dot: 0, color: '#ffffff' });
+  return tile(o, '#c9b08f');
 }
 function tileKumkum(): string {
   let o = rect(8, 18, 104, 92, '#8a5a2b', 3, 6);
@@ -572,7 +625,7 @@ function tileNotes(): string {
 function tileNotSelvam(): string {
   let o = rect(6, 16, 108, 90, '#fbf3e2', 3, 4) + line(60, 16, 60, 106, 3);
   o += text(12, 36, 'WED', 13, { weight: 700, fill: '#6b6274' });
-  o += sikku(3, 4, 72, 34, 9, { color: '#6b6274', sw: 1.5, dot: 1.3 });
+  o += oneLineSmall(87, 44, 9, '#6b6274', 1.5, 1.2);
   o += text(12, 76, 'LAST', 13, { weight: 800, fill: '#55515f' }) + text(12, 92, 'ONE.', 13, { weight: 800, fill: '#55515f' });
   o += text(66, 86, 'TOP', 13, { weight: 800, fill: '#55515f' }) + text(66, 101, 'LEFT.', 13, { weight: 800, fill: '#55515f' });
   return tile(o, '#d9c3a5');
@@ -607,7 +660,7 @@ function tileStub(): string {
   let o = path(poly([[8, 112], [8, 26], ...zig(8, 112, 26, 3, 8), [112, 112]]), STUB, 3);
   o += circ(90, 92, 15, 'none', 3, '#d2b48c');
   o += `<clipPath id="tile_attender_stub-c"><rect x="0" y="26" width="120" height="94"/></clipPath>`;
-  o += `<g clip-path="url(#tile_attender_stub-c)">${lotusPrint(92, 26, 12, 1.5)}${name(16, 26 - 2.5 * 3, 3, 15, [3, 6], 1.5)}</g>`;
+  o += `<g clip-path="url(#tile_attender_stub-c)">${lotusPrint(92, 26, 12, 1.5)}${penSmears(22, 28.5, 15, 9, 5)}</g>`;
   o += text(14, 60, 'WARD 7', 13, { font: MONO, weight: 700 }) + text(68, 60, '12:55', 13, { font: MONO, weight: 700 });
   o += text(14, 80, 'Relation:', 13, { fill: '#55515f' }) + text(14, 97, 'granddaughter', 13, { fill: PEN, extra: ' textLength="92" lengthAdjust="spacingAndGlyphs"' });
   return tile(o, '#d9c3a5');
@@ -734,6 +787,7 @@ export const art: Record<string, string> = {
   car_interior: svg(220, carBody()),
   midnight_status: svg(220, midnightStatus()),
   doorstep: svg(200, doorstep()),
+  car_reveal_pre: svg(300, carRevealPre()),
   car_reveal: svg(300, carReveal()),
   tile_two_loops: tileTwoLoops(),
   tile_kumkum: tileKumkum(),

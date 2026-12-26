@@ -104,6 +104,8 @@ export interface RiddleConfig {
   hide?: { grid: { x: number; y: number; cols: number; cell: number; gap: number }; tiles: string[] };
   /** Extra pictures the player can open full size (e.g. stills). */
   gallery?: { label: string; svg: string }[];
+  /** Scene shown in place of `scene` once solved. */
+  reveal?: string;
   /** Messages for specific wrong answers (canonical form). Never the answer. */
   feedback?: Record<string, string>;
 }

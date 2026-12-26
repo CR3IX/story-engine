@@ -46,11 +46,11 @@ export function smooth(pts: P[], closed = true): string {
  * each joint between neighbouring dots is X (cross, straight on) or | (bounce: both strands turn back round their
  * own dot, with a 4-unit gap). Outer dots wrap with a cap. `flat` joints are crossings drawn very flat.
  */
-export function sikku(o: { R: number; C: number; x0: number; y0: number; pitch: number; H: string; V: string; flat?: string[]; s?: number; sFlat?: number; gap?: number; cap?: number }): string {
+export function sikku(o: { R: number; C: number; x0: number; y0: number; pitch: number; H: string; V: string; flat?: string[]; steep?: string[]; s?: number; sFlat?: number; sSteep?: number; gap?: number; cap?: number }): string {
   const { R, C, x0, y0, pitch } = o;
   const H = o.H.split('/'), V = o.V.split('/');
   const h = pitch / 2, s = o.s ?? 0.62, sF = o.sFlat ?? 0.3, g = o.gap ?? 3.5, cap = o.cap ?? pitch * 0.41;
-  const flat = new Set(o.flat ?? []);
+  const flat = new Set(o.flat ?? []), steep = new Set(o.steep ?? []), sS = o.sSteep ?? 1.7;
   const norm = (d: P): P => { const l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; };
   type Port = { p: P; d: P };
   // side: N E S W; toward: the other end's side of the same arc (decides the sign along the side)
@@ -63,7 +63,7 @@ export function sikku(o: { R: number; C: number; x0: number; y0: number; pitch: 
       const edge = up ? r === 0 : r === R - 1;
       const kind = edge ? 'cap' : up ? V[r - 1][c] : V[r][c];
       const tag = up ? `V${r - 1}${c}` : `V${r}${c}`;
-      const k = flat.has(tag) ? sF : s;
+      const k = flat.has(tag) ? sF : steep.has(tag) ? sS : s;
       const dy = up ? 1 : -1; // inward (toward the dot row)
       if (kind === 'cap') return { p: [x, y + (up ? -cap : cap)], d: [sx, 0] };
       if (kind === '|') return { p: [x, y + (up ? -h + g : h - g)], d: [sx, 0] };
@@ -94,7 +94,8 @@ const star = (cx: number, cy: number, r: number) => {
 };
 
 /* ------------------------------------------------------------------ 1. kolam_scene (300x520) */
-const KOLAM = { R: 3, C: 4, H: '||X/XX|/XXX', V: 'XXXX/XXXX', flat: ['V00'] };
+/** V00 (below the star) is drawn as a shallow touching pair that looks like the bounces above it; V01-V03 are clear X's */
+const KOLAM = { R: 3, C: 4, H: '||X/XX|/XXX', V: 'XXXX/XXXX', flat: ['V00'], steep: ['V01', 'V02', 'V03'] };
 const KX = [84, 128, 172, 216], KY = [116, 160, 204];
 const KCAP = 17;
 
@@ -237,7 +238,7 @@ function stack(k: Kind, cx: number, base: number, bg: string): string {
   return o;
 }
 const plate = (cx: number, cy: number, rx: number, ry: number) =>
-  `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${rx}" ry="${ry}" fill="#aeb4bd" stroke="${INK}" stroke-width="3"/><ellipse cx="${n(cx)}" cy="${n(cy - 1)}" rx="${n(rx - 8)}" ry="${n(ry - 5)}" fill="#cfd4da"/>`;
+  `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${rx}" ry="${ry}" fill="#aeb4bd" stroke="${INK}" stroke-width="3"/><ellipse cx="${n(cx)}" cy="${n(cy - 1)}" rx="${n(rx - 8)}" ry="${n(Math.max(1, ry - 5))}" fill="#cfd4da"/>`;
 
 function topView(kind: 'pyr2' | 'ridge', cx: number, cy: number): string {
   // circles r 5.5, pitch 11: base layer, then the upper layer in the hollows
@@ -285,6 +286,11 @@ function sweetsScene(): string {
     o += text(tx, 145, `= ${letter}`, { size: 17, weight: 800, fill: '#2b3a67' });
     return o;
   };
+  // a tiny third example after "sweets are.": a lone laddu is one laddu (from above, one circle) = A
+  b += plate(136, 119, 13, 3.5) + laddu(136, 113, 6);
+  b += `<path d="M145 112 L162 110" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  b += `<circle cx="173" cy="109" r="10" fill="#efe6d6" stroke="${INK}" stroke-width="3"/>` + laddu(173, 109, 5);
+  b += text(189, 115, '= A', { size: 15, weight: 800, fill: '#2b3a67' });
   b += ex('pyr2', 40, 92, 121, 'E');
   b += ex('ridge', 172, 224, 253, 'H');
   b += `<path d="M20 188 H280" stroke="#2b3a67" stroke-width="1.5" stroke-dasharray="6 4"/>`;
@@ -318,17 +324,43 @@ function photoLine(bends: string[]): string {
   const has = (k: string) => bends.includes(k);
   const pts: P[] = [[36, 84]];
   pts.push(...(has('jasmine') ? ([[34, 66], [27, 70], [16, 70], [7, 64], [3, 52], [7, 40], [16, 34], [27, 34], [34, 38]] as P[]) : ([[36, 52]] as P[])));
-  pts.push(has('dog') ? [36, 34] : [38, 36]);
-  if (has('dog')) pts.push([29, 28], [24, 20], [26, 11], [35, 6], [50, 5], [63, 6], [71, 9], [76, 5], [80, 8], [76, 15], [71, 23], [62, 29], [55, 32]);
+  pts.push(has('dog') ? [37, 34] : [38, 36]);
+  // the dog's bend: a dog lying side-on facing left (paws, snout, pointed ear, back, tail up), then a straight run to the cat
+  if (has('dog')) pts.push([36, 29], [29, 27], [19, 26], [12, 25], [10, 21], [14, 18], [23, 16], [26, 6], [32, 13], [36, 16], [45, 18], [53, 18], [57, 16], [59, 10], [61, 5], [65, 7], [63, 15], [62, 24], [63, 32], [66, 33.5]);
   else pts.push([54, 32]);
-  pts.push([77, 33]);
+  pts.push([78, 33]);
   if (has('cat')) pts.push([86, 32], [83, 24], [84, 15], [86, 4], [92, 9], [96, 2], [101, 9], [110, 9], [117, 13], [120, 21], [118, 29], [114, 34]);
   else pts.push([100, 32]);
-  pts.push([113, 42], [108, 52]);
+  pts.push(...(has('cat') ? ([[113, 42], [108, 52]] as P[]) : ([[104, 34], [107, 42], [107, 52]] as P[])));
   if (has('slippers')) pts.push([106, 61], [117, 60], [126, 64], [127, 79], [125, 93], [115, 97], [100, 97], [90, 95], [86, 88]);
   else pts.push([111, 70], [113, 84], [100, 85]);
   pts.push([66, 83], [48, 85]);
-  return `<path d="${smooth(pts)}" fill="none" stroke="${FLOUR}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<path d="${smooth(pts)}" fill="none" stroke="${FLOUR}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` + borderDots(pts);
+}
+/** a row of small flour dots just inside the line (her kolam border); skipped where a bend is too tight for them */
+function borderDots(pts: P[]): string {
+  const m = pts.length, smp: P[] = [];
+  for (let i = 0; i < m; i++) {
+    const p0 = pts[(i - 1 + m) % m], p1 = pts[i], p2 = pts[(i + 1) % m], p3 = pts[(i + 2) % m];
+    const c1: P = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2: P = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    for (let k = 0; k < 24; k++) {
+      const t = k / 24, u = 1 - t;
+      smp.push([u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0], u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1]]);
+    }
+  }
+  const OFF = 4, STEP = 5;
+  let o = '', run = STEP / 2;
+  for (let i = 0; i < smp.length; i++) {
+    const a = smp[i], b = smp[(i + 1) % smp.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    run += len;
+    if (run < STEP || len === 0) continue;
+    run = 0;
+    const q: P = [a[0] - ((b[1] - a[1]) / len) * OFF, a[1] + ((b[0] - a[0]) / len) * OFF];
+    if (smp.some((c) => Math.hypot(c[0] - q[0], c[1] - q[1]) < OFF - 0.6)) continue;
+    o += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="0.9" fill="${FLOUR}"/>`;
+  }
+  return `<g opacity="0.85">${o}</g>`;
 }
 const jasmine = () => {
   let o = `<circle cx="18" cy="52" r="10" fill="#c0703f" stroke="${INK}" stroke-width="1.5"/><circle cx="18" cy="52" r="7" fill="#5a3b2a"/>`;
@@ -348,8 +380,17 @@ const slippers = () =>
   // the safety pin through the left one's strap
   `<path d="M95 74 L101 69" stroke="#d7d9dd" stroke-width="1.5" stroke-linecap="round"/><circle cx="101.5" cy="68.5" r="1.6" fill="none" stroke="#d7d9dd" stroke-width="1.5"/>`;
 const milk = () => {
+  // two pillow sachets lying sideways across the line: crimped ends, a printed blue drop and MILK, no band
   let o = '';
-  for (const [x, a] of [[52, -4], [68, 5]] as P[]) o += `<g transform="rotate(${a} ${x + 6} 80)"><rect x="${x}" y="72" width="12" height="16" rx="4" fill="#ffffff" stroke="${INK}" stroke-width="1.5"/><path d="M${x} 79 H${x + 12}" stroke="${BLUE}" stroke-width="3"/></g>`;
+  for (const [x, y, a] of [[58, 82, -8], [77, 81, 7]] as number[][]) {
+    o += `<g transform="rotate(${a} ${x} ${y})">`;
+    o += `<path d="M${x - 9} ${y - 5} L${x + 9} ${y - 5} L${x + 9} ${y + 5} L${x - 9} ${y + 5} Z" fill="#dfe6ee" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    o += `<path d="M${x - 6} ${y - 6} C${x - 2} ${y - 7.5} ${x + 2} ${y - 7.5} ${x + 6} ${y - 6} L${x + 7} ${y} L${x + 6} ${y + 6} C${x + 2} ${y + 7.5} ${x - 2} ${y + 7.5} ${x - 6} ${y + 6} L${x - 7} ${y} Z" fill="#ffffff" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    for (const sx of [-1, 1]) o += `<path d="M${x + sx * 8} ${y - 4.5} V${y + 4.5}" stroke="#9aa6b2" stroke-width="1.5" stroke-dasharray="1 1"/>`;
+    o += `<path d="M${x - 3.6} ${y - 3.5} C${x - 5.4} ${y - 0.8} ${x - 5.4} ${y + 1.8} ${x - 3.6} ${y + 1.8} C${x - 1.8} ${y + 1.8} ${x - 1.8} ${y - 0.8} ${x - 3.6} ${y - 3.5} Z" fill="${BLUE}"/>`;
+    o += `<text x="${x + 1.8}" y="${y + 1.3}" font-family="${SANS}" font-size="3.6" font-weight="800" fill="${BLUE}" text-anchor="middle">MILK</text>`;
+    o += `</g>`;
+  }
   return o;
 };
 const paper = () => `<g transform="rotate(-14 105 51)"><rect x="92" y="44" width="26" height="14" rx="1.5" fill="#c9c5c0" stroke="${INK}" stroke-width="1.5"/><path d="M96 48 H114 M96 51.5 H110 M96 55 H112" stroke="#8b8580" stroke-width="1.5"/></g>`;
@@ -393,9 +434,9 @@ function slippersScene(): string {
     if (p.likes) { b += heart(150, y + 85); b += text(160, y + 90, p.likes, { size: 13, fill: GREY }); }
     b += text(146, y + 68, p.comment, { size: 17, weight: 800 });
   });
-  // loupe on Monday's milk: the packet lies across the line
-  const my = ROW0 + RH, lx = 267, ly = my + 30, lr = 27, z = 1.6, fx = 58, fy = 82;
-  b += `<path d="M${lx} ${ly + lr} V${my + 104} H${6 + fx} V${my + fy + 11}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  // loupe on Monday's milk: the sachet lies across the line (inside the frame, under CHARMING)
+  const my = ROW0 + RH, lx = 228, ly = my + 89, lr = 18, z = 1.3, fx = 51, fy = 83;
+  b += `<path d="M${n(lx - lr * 0.6)} ${n(ly + lr * 0.8)} V${my + 104} H${6 + fx} V${my + fy + 11}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   b += `<circle cx="${6 + fx}" cy="${my + fy}" r="11" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
   b += `<defs><clipPath id="slippers-loupe"><circle cx="${lx}" cy="${ly}" r="${lr}"/></clipPath></defs>`;
   b += `<g clip-path="url(#slippers-loupe)"><g transform="translate(${n(lx - fx * z)} ${n(ly - fy * z)}) scale(${z})">${photo(POSTS[1])}</g></g>`;

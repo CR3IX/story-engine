@@ -159,7 +159,7 @@ const def: CaseDef = {
       'cake',
       'Surprise tomorrow',
       'Ravi says the line died by itself while he was sending these. By what time was it already dead?',
-      { scene: B.cake, format: '_:_ _', keys: 'digits', feedback: { '239': 'At that hour?', '227': 'At that hour?', '921': 'Was the plug out then?' } },
+      { scene: B.cake, format: '_:_ _', keys: 'digits', feedback: { '239': 'At that hour?', '227': 'At that hour?', '921': 'Was the plug out then?', '932': 'Count the ticks again.', '934': 'Count the ticks again.' } },
       ['line_pulled'],
       [
         "Follow the phone's cord. Where is its socket?",
@@ -220,7 +220,7 @@ const def: CaseDef = {
         'whose_hand',
         'Seven pieces in one car',
         'Seven pieces in one car. Read them as they sit.',
-        { scene: D.car_reveal, format: '_ _ _ _ _ _ _', feedback: { CAFFGNC: 'Their first letters make nothing. Where they sit matters.' } },
+        { scene: D.car_reveal_pre, reveal: D.car_reveal, format: '_ _ _ _ _ _ _', feedback: { CAFFGNC: 'Their first letters make nothing. Where they sit matters.' } },
         [],
         [
           'Seven pieces in one car, numbered from the left.',

@@ -100,21 +100,24 @@ function lcd(): string {
 
 function clockFace(cx: number, cy: number, r: number, hourDeg: number, minDeg: number): string {
   let o = circ(cx, cy, r, SKY, 3);
-  for (let i = 0; i < 12; i++) {
-    if (i % 3 === 0) continue;
-    const a = (i * 30 * Math.PI) / 180;
-    o += line(cx + Math.sin(a) * (r - 8), cy - Math.cos(a) * (r - 8), cx + Math.sin(a) * (r - 3), cy - Math.cos(a) * (r - 3), 1.5);
+  // a tick every minute, heavier every five, so the minute hand's tip can be read to the minute
+  for (let i = 0; i < 60; i++) {
+    const a = (i * 6 * Math.PI) / 180;
+    const five = i % 5 === 0;
+    if (five && i % 15 === 0 && i !== 30) continue; // 12, 3, 9 carry numerals
+    const r0 = five ? r - 9 : r - 6;
+    o += line(cx + Math.sin(a) * r0, cy - Math.cos(a) * r0, cx + Math.sin(a) * (r - 3), cy - Math.cos(a) * (r - 3), five ? 2.2 : 1);
   }
-  const nums: [string, number][] = [['12', 0], ['3', 90], ['6', 180], ['9', 270]];
+  const nums: [string, number][] = [['12', 0], ['3', 90], ['9', 270]];
   for (const [n, d] of nums) {
     const a = (d * Math.PI) / 180;
-    o += text(cx + Math.sin(a) * (r - 11), cy - Math.cos(a) * (r - 11) + 4.6, n, 13, { anchor: 'middle', weight: 700 });
+    o += text(cx + Math.sin(a) * (r - 12), cy - Math.cos(a) * (r - 12) + 4.6, n, 13, { anchor: 'middle', weight: 700 });
   }
   const hand = (deg: number, len: number, w: number) => {
     const a = (deg * Math.PI) / 180;
     return line(cx, cy, cx + Math.sin(a) * len, cy - Math.cos(a) * len, w);
   };
-  o += hand(hourDeg, 18, 4) + hand(minDeg, 28, 3) + circ(cx, cy, 3, INK, 0);
+  o += hand(hourDeg, 17, 4) + hand(minDeg, r - 4, 2.2) + circ(cx, cy, 3, INK, 0);
   return o;
 }
 
@@ -247,7 +250,7 @@ export const TRACKER_PILES: { x: number; y: number; road: 'NS' | 'EW'; lodges: P
   { x: 120 + TX, y: 225, road: 'NS', lodges: { W: 'MEENA', E: 'AMBAL' } },
   { x: 80, y: 100, road: 'EW', lodges: { S: 'SABARI', N: 'ORIENT' } },
 ];
-export const TRACKER_SIGN_OFFSET: Record<Side, [number, number]> = { N: [0, -24], S: [0, 24], E: [28, 0], W: [-28, 0] };
+export const TRACKER_SIGN_OFFSET: Record<Side, [number, number]> = { N: [0, -26], S: [0, 24.5], E: [29.5, 0], W: [-31, 0] };
 
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -258,11 +261,14 @@ const ROAD = '#8d96a0';
 const LAND = '#efe4cf';
 const BLOCK = '#e2d2b4';
 const XW = 120 + TX, XE = 260 + TX; // west and east sides of the tank ring
+/** Half a road: roads are 20 units wide, each lane 10, the moving dots in the middle of their lane.
+ * Sign offsets moved off the wider roads without changing any screen reading order of the signboards. */
+const RH = 10, LANE = 5;
 
 function roadRects(): [number, number, number, number][] {
-  const v = (x: number, y1: number, y2: number): [number, number, number, number] => [x - 7, y1 - 7, 14, y2 - y1 + 14];
-  const h = (y: number, x1: number, x2: number): [number, number, number, number] => [x1 - 7, y - 7, x2 - x1 + 14, 14];
-  return [v(30, 200, 480), h(200, 30, XE), v(XE, 200, 360), h(360, XW, XE), v(XW, 100, 360), h(100, 40, XW), v(40, 40, 100), h(480, 30, 310), v(30, 480, 530)];
+  const v = (x: number, y1: number, y2: number): [number, number, number, number] => [x - RH, y1 - RH, 2 * RH, y2 - y1 + 2 * RH];
+  const h = (y: number, x1: number, x2: number): [number, number, number, number] => [x1 - RH, y - RH, x2 - x1 + 2 * RH, 2 * RH];
+  return [v(30, 200, 480), h(200, 30, XE), v(XE, 200, 360), h(360, XW, XE), v(XW, 100, 360), h(100, 40, XW), v(40, 48, 100), h(480, 30, 310), v(30, 480, 530)];
 }
 
 function bed(x: number, y: number): string {
@@ -295,37 +301,39 @@ function trackerScene(): string {
   const rr = roadRects();
   for (const [x, y, w, h] of rr) o += rect(x, y, w, h, ROAD, 1.5);
   for (const [x, y, w, h] of rr) o += `<rect x="${x + 0.75}" y="${y + 0.75}" width="${w - 1.5}" height="${h - 1.5}" fill="${ROAD}"/>`;
-  const dash = ` stroke-dasharray="5 5"`;
-  const centre: [number, number, number, number][] = [[30, 207, 30, 473], [37, 200, XW - 7, 200], [XW + 7, 200, XE - 7, 200], [XE, 207, XE, 353], [XW + 7, 360, XE - 7, 360], [XW, 107, XW, 193], [XW, 207, XW, 353], [47, 100, XW - 7, 100], [40, 47, 40, 93], [37, 480, 296, 480], [30, 487, 30, 516]];
-  for (const [a, b, c, d] of centre) o += line(a, b, c, d, 1.5, '#e8ebee', dash);
+  // faint centre dashes: the dots must read as sitting in one lane, not on a line
+  const dash = ` stroke-dasharray="4 7" stroke-opacity="0.4"`;
+  const k = RH;
+  const centre: [number, number, number, number][] = [[30, 200 + k, 30, 480 - k], [30 + k, 200, XW - k, 200], [XW + k, 200, XE - k, 200], [XE, 200 + k, XE, 360 - k], [XW + k, 360, XE - k, 360], [XW, 100 + k, XW, 200 - k], [XW, 200 + k, XW, 360 - k], [40 + k, 100, XW - k, 100], [40, 52, 40, 100 - k], [30 + k, 480, 296, 480], [30, 480 + k, 30, 516]];
+  for (const [a, b, c, d] of centre) o += line(a, b, c, d, 1, '#e8ebee', dash);
   // temple tank: stepped square with water and a small mandapam
   const tx = 170 + TX;
   o += rect(tx, 220, 70, 100, '#cdb48f', 3, 2) + rect(tx + 6, 226, 58, 88, '#bfa47c', 1.5, 1) + rect(tx + 12, 232, 46, 76, '#2e7d7a', 1.5, 1);
   o += path(`M${tx + 20},252 q5,-4 10,0 t10,0 M${tx + 26},290 q5,-4 10,0 t10,0`, 'none', 1.5, '#9fd2cc');
   o += path(`M${tx + 28},276 L${tx + 28},266 L${tx + 35},259 L${tx + 42},266 L${tx + 42},276 Z`, '#cdb48f', 1.5);
   // station: platform roof north of the junction, an auto waiting under it
-  o += rect(40, 448, 62, 9, '#c9a46a', 1.5, 2) + line(44, 457, 44, 470, 1.5) + line(98, 457, 98, 470, 1.5);
-  o += path('M58,471 L58,462 Q58,458 64,458 L76,458 Q82,458 82,462 L82,471 Z', TURMERIC, 1.5) + circ(70, 471, 2.5, INK, 0);
-  o += text(42, 441, 'STATION', 13, { font: MONO, weight: 700 });
+  o += rect(46, 444, 60, 9, '#c9a46a', 1.5, 2) + line(50, 453, 50, 466, 1.5) + line(102, 453, 102, 466, 1.5);
+  o += path('M62,467 L62,458 Q62,454 68,454 L80,454 Q86,454 86,458 L86,467 Z', TURMERIC, 1.5) + circ(74, 467, 2.5, INK, 0);
+  o += text(48, 438, 'STATION', 13, { font: MONO, weight: 700 });
   // herring roads: Paati's lane east, the Thanjavur road south
-  o += text(128, 471, 'KULAKKARAI ST', 13, { font: MONO, weight: 600 });
-  o += path('M272,448 q-10,0 -10,10 q0,8 10,16 q10,-8 10,-16 q0,-10 -10,-10 z', '#fffdf8', 1.5);
-  for (const [dx, dy] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) o += circ(272 + dx, 458 + dy, 1.5, INK, 0);
-  o += path('M46,500 l0,12 M42,508 l4,4 l4,-4', 'none', 1.5);
+  o += text(128, 464, 'KULAKKARAI ST', 13, { font: MONO, weight: 600 });
+  o += path('M272,440 q-10,0 -10,10 q0,8 10,16 q10,-8 10,-16 q0,-10 -10,-10 z', '#fffdf8', 1.5);
+  for (const [dx, dy] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) o += circ(272 + dx, 450 + dy, 1.5, INK, 0);
+  o += path('M48,498 l0,14 M44,508 l4,4 l4,-4', 'none', 1.5);
   o += text(56, 511, 'THANJAVUR 40 km', 13, { font: MONO, weight: 600 });
   // Swamimalai stand and gopuram
   o += rect(24, 36, 32, 22, '#d7c6a6', 1.5, 4);
   o += path('M66,60 L66,52 L68,52 L68,46 L70,46 L70,40 L72,40 L72,36 L78,36 L78,40 L80,40 L80,46 L82,46 L82,52 L84,52 L84,60 Z', '#e9c46a', 1.5);
   o += text(90, 56, 'SWAMIMALAI', 13, { font: MONO, weight: 700 });
-  // moving dots: 4 units into the left lane for the way he went
+  // moving dots: in the middle of the left lane for the way he went
   const legs: { a: [number, number]; b: [number, number]; off: [number, number] }[] = [
-    { a: [30, 480], b: [30, 200], off: [-4, 0] },
-    { a: [30, 200], b: [XE, 200], off: [0, -4] },
-    { a: [XE, 200], b: [XE, 360], off: [4, 0] },
-    { a: [XE, 360], b: [XW, 360], off: [0, 4] },
-    { a: [XW, 360], b: [XW, 100], off: [-4, 0] },
-    { a: [XW, 100], b: [40, 100], off: [0, 4] },
-    { a: [40, 100], b: [40, 52], off: [-4, 0] },
+    { a: [30, 480], b: [30, 200], off: [-LANE, 0] },
+    { a: [30, 200], b: [XE, 200], off: [0, -LANE] },
+    { a: [XE, 200], b: [XE, 360], off: [LANE, 0] },
+    { a: [XE, 360], b: [XW, 360], off: [0, LANE] },
+    { a: [XW, 360], b: [XW, 100], off: [-LANE, 0] },
+    { a: [XW, 100], b: [40, 100], off: [0, LANE] },
+    { a: [40, 100], b: [40, 52], off: [-LANE, 0] },
   ];
   const near = (x: number, y: number) => TRACKER_PILES.some((p) => Math.abs(p.x - x) < 13 && Math.abs(p.y - y) < 13);
   let carry = 10;
@@ -483,14 +491,22 @@ function still(i: number, thumb: boolean): string {
   if (!shows('battery')) o += `<g transform="rotate(6 254 46)">${rect(232, 30, 42, 34, TURMERIC, D, 2, LIGHT)}${path('M262,64 L274,52 L262,52 Z', '#c9871f', 0)}</g>`;
   if (!shows('coil')) {
     o += rect(214, 150, 84, 72, TEAL, O, 3, LIGHT) + rect(214, 158, 84, 8, '#226e6a', 0);
-    o += thumb ? rect(232, 186, 50, 7, LIGHT, 0) : text(256, 194, 'CA FINAL', 13, { anchor: 'middle', weight: 800, fill: LIGHT });
+    o += caFinal(256, 194, thumb);
   }
   if (stretch) {
     o += path('M90,134 L188,132 L192,188 L88,192 Z', TEAL, O, LIGHT) + rect(92, 140, 96, 7, '#226e6a', 0);
-    o += thumb ? rect(116, 166, 50, 7, LIGHT, 0) : text(140, 172, 'CA FINAL', 13, { anchor: 'middle', weight: 800, fill: LIGHT });
+    o += caFinal(157, 172, thumb, 58);
   }
   o += divya(lean ? 'lean' : stretch ? 'stretch' : 'back', elbow, O, D);
   return o;
+}
+
+/** The CA FINAL title: the same text in the stills and the composite (a little larger in the composite). */
+function caFinal(x: number, y: number, thumb: boolean, w = 74): string {
+  const fit = (n: number) => ` textLength="${n}" lengthAdjust="spacingAndGlyphs"`;
+  return thumb
+    ? text(x, y + 2, 'CA FINAL', 19, { anchor: 'middle', weight: 800, fill: LIGHT, extra: fit(w) })
+    : text(x, y, 'CA FINAL', 13, { anchor: 'middle', weight: 800, fill: LIGHT, extra: w < 66 ? fit(w) : '' });
 }
 
 function divya(pose: 'back' | 'lean' | 'stretch', elbow: boolean, O: number, D: number): string {
@@ -515,13 +531,20 @@ function divya(pose: 'back' | 'lean' | 'stretch', elbow: boolean, O: number, D: 
     o += head(150, 190, 18);
     if (elbow) o += elbowUp(190, 210, 170, 182);
   } else {
-    // stretching: both arms raised and pushed across the window's lower half, hands clasped
-    o += path('M94,226 L100,216 Q108,206 126,205 L174,205 Q192,206 200,216 L206,226 Z', BLUE, O, LIGHT);
-    o += sleeve('M126,206 L104,152 Q96,126 70,122 L20,118 L20,88 L74,92 Q114,100 124,138 L148,204 Z');
-    o += sleeve('M176,206 L152,124 Q146,98 120,96 L20,92 L20,72 L124,74 Q164,80 172,114 L198,204 Z');
-    o += circ(20, 108, 10, SKIN_D, D, LIGHT) + circ(18, 84, 10, SKIN_D, D, LIGHT) + line(12, 80, 24, 80, D, '#8a5437') + line(14, 104, 26, 104, D, '#8a5437');
-    o += hood(150, 208);
-    o += head(150, 190, 18);
+    // stretching: she has stood up in front of the window, seen from behind, elbows out and hands up
+    // (the 'cactus' stretch); her upper arms and shoulders hide the whole road through the lower window
+    const limb = (d: string, w: number) =>
+      `<path d="${d}" fill="none" stroke="${LIGHT}" stroke-width="${f(w + 2 * O)}" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="${BLUE}" stroke-width="${f(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    o += limb('M42,106 L10,103 L18,56', 20) + limb('M104,106 L136,103 L128,56', 20);
+    for (const [hx, hy, k] of [[18, 46, -1], [128, 46, 1]] as const) {
+      o += path(`M${hx - 7},${hy + 8} L${hx - 7},${hy - 4} Q${hx},${hy - 11} ${hx + 7},${hy - 4} L${hx + 7},${hy + 8} Z`, SKIN_D, D, LIGHT);
+      o += line(hx - 7 * k, hy + 2, hx - 11 * k, hy - 3, D, LIGHT); // thumb
+    }
+    o += path('M22,222 L24,114 Q26,98 46,96 L100,96 Q120,98 122,114 L124,222 Z', BLUE, O, LIGHT);
+    o += path('M73,130 L73,222', 'none', D, '#3d5d8c'); // back seam
+    o += `<ellipse cx="73" cy="98" rx="19" ry="6" fill="#3d5d8c" ${st(D, LIGHT)}/>`;
+    o += head(73, 79, 16);
   }
   return o;
 }
@@ -534,6 +557,8 @@ function timelapseScene(): string {
     const col = i % 2, row = Math.floor(i / 2);
     const x = i === 6 ? (300 - tw) / 2 : 2 + col * (tw + gap), y = 2 + row * (th + gap);
     o += `<g transform="translate(${f(x)},${f(y)}) scale(${s})">${still(i, true)}</g>`;
+    // still number, as in the gallery and the timelapse_1..7 stills
+    o += rect(x + 2, y + 2, 17, 17, '#12121a', 1.5, 4, LIGHT) + text(x + 10.5, y + 15.5, String(STILLS[i].pos), 13, { anchor: 'middle', weight: 800, fill: LIGHT });
   });
   return svg(H, o);
 }
