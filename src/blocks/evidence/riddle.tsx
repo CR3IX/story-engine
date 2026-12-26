@@ -9,6 +9,8 @@ import { sha256 } from '../../engine/sha256';
 import { sfx } from '../../audio/audio';
 import { Viewer } from '../ui/Viewer';
 import { AnswerSlots, useAnswerSlots } from '../ui/AnswerSlots';
+import { addStroke, drawTool, lineStroke, type DrawConfig, type Pt, type Stroke } from '../ui/draw';
+import { CompareTray } from '../ui/Compare';
 
 export const viewBox = (svg: string): [number, number] => {
   const m = /viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)/.exec(svg);
@@ -17,12 +19,12 @@ export const viewBox = (svg: string): [number, number] => {
 /** Inner markup of an <svg> string so it can sit inside another svg. */
 export const inner = (svg: string) => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 
-type Stroke = number[]; // x0,y0,x1,y1,... in scene units
-
 interface SceneProps {
   svg: string;
   strokes?: Stroke[];
   drawing?: boolean;
+  /** The draw tool (from the config's `draw`); default a free highlighter. */
+  tool?: DrawConfig | null;
   onStroke?: (s: Stroke) => void;
   hide?: RiddleConfig['hide'];
   hidden?: number[];
@@ -31,37 +33,52 @@ interface SceneProps {
 }
 
 /** The scene as one svg: picture, reflowing tiles, highlighter strokes. */
-export function Scene({ svg, strokes = [], drawing, onStroke, hide, hidden = [], onTile, overlay }: SceneProps) {
+export function Scene({ svg, strokes = [], drawing, tool, onStroke, hide, hidden = [], onTile, overlay }: SceneProps) {
   const [w, h] = viewBox(svg);
   const ref = useRef<SVGSVGElement>(null);
   const cur = useRef<Stroke | null>(null);
+  const start = useRef<Pt | null>(null);
   const [live, setLive] = useState<Stroke | null>(null);
-  const pt = (e: RPE) => {
+  const line = tool?.tool === 'line';
+  const pt = (e: RPE): Pt => {
     const r = ref.current!.getBoundingClientRect();
     return [Math.round(((e.clientX - r.left) / r.width) * w), Math.round(((e.clientY - r.top) / r.height) * h)];
   };
   const down = (e: RPE) => {
     if (!drawing) return;
     e.preventDefault();
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    cur.current = pt(e);
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    const p = pt(e);
+    if (line) {
+      start.current = tool?.from ?? p;
+      cur.current = lineStroke(start.current, p, w, h, !!tool?.ray, tool?.bounds);
+    } else cur.current = p;
     setLive(cur.current);
   };
   const move = (e: RPE) => {
     if (!drawing || !cur.current) return;
     const [x, y] = pt(e);
+    if (line && start.current) {
+      cur.current = lineStroke(start.current, [x, y], w, h, !!tool?.ray, tool?.bounds);
+      setLive(cur.current);
+      return;
+    }
     const s = cur.current;
     if (Math.hypot(x - s[s.length - 2], y - s[s.length - 1]) < 2) return;
     cur.current = [...s, x, y];
     setLive(cur.current);
   };
   const up = () => {
-    if (cur.current && cur.current.length >= 4) onStroke?.(cur.current);
+    const s = cur.current;
+    const long = s && s.length >= 4 && (!line || Math.hypot(s[2] - s[0], s[3] - s[1]) >= 6);
+    if (s && long) onStroke?.(s);
     cur.current = null;
+    start.current = null;
     setLive(null);
   };
   const shown = hide ? hide.tiles.map((t, i) => ({ t, i })).filter(({ i }) => !hidden.includes(i)) : [];
-  const line = (s: Stroke) => s.reduce((a, v, i) => a + (i % 2 ? `,${v} ` : `${v}`), '');
+  const points = (s: Stroke) => s.reduce((a, v, i) => a + (i % 2 ? `,${v} ` : `${v}`), '');
+  const sw = Math.max(2.5, w / 110);
   return (
     <svg
       ref={ref}
@@ -92,12 +109,15 @@ export function Scene({ svg, strokes = [], drawing, onStroke, hide, hidden = [],
           );
         })}
       {overlay}
-      <g pointerEvents="none" fill="none" stroke="#ff5b4d" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" opacity={0.75}>
+      <g pointerEvents="none" fill="none" stroke="#ff5b4d" strokeWidth={line ? sw * 0.7 : sw} strokeLinecap="round" strokeLinejoin="round" opacity={0.8}>
         {strokes.map((s, i) => (
-          <polyline key={i} points={line(s)} />
+          <polyline key={i} points={points(s)} />
         ))}
-        {live && <polyline points={line(live)} />}
+        {live && <polyline points={points(live)} />}
       </g>
+      {line && tool?.from && (drawing || strokes.length > 0) && (
+        <circle pointerEvents="none" cx={tool.from[0]} cy={tool.from[1]} r={sw * 1.6} fill="#ff5b4d" stroke="#fff" strokeWidth={sw * 0.5} />
+      )}
     </svg>
   );
 }
@@ -120,19 +140,23 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answ
   const text = solved ? String(answer ?? '') : (d.text ?? '');
   const [drawing, setDrawing] = useState(false);
   const [zoom, setZoom] = useState<string | null>(null);
+  const [view, setView] = useState(0);
+  const tool = drawTool(c.draw);
   const set = (p: Partial<RiddleDraft>) => setDraft({ ...d, ...p });
   const tryIt = () => {
     if (text.length < fmt.count) return;
     const fb = c.feedback?.[text];
     submit(text, fb);
   };
-  const scene = (solved && c.reveal) || c.scene || '';
+  const views = c.variants?.length ? [{ label: c.sceneLabel ?? 'As sent', svg: c.scene ?? '' }, ...c.variants] : null;
+  const scene = (solved && c.reveal) || (views ? views[Math.min(view, views.length - 1)].svg : c.scene) || '';
   const sceneEl = (
     <Scene
       svg={scene}
       strokes={d.strokes}
       drawing={drawing}
-      onStroke={(s) => set({ strokes: [...(d.strokes ?? []), s] })}
+      tool={tool}
+      onStroke={(s) => set({ strokes: addStroke(d.strokes ?? [], s, tool?.max) })}
       hide={c.hide}
       hidden={d.hidden}
       onTile={(i) => {
@@ -144,26 +168,26 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answ
   return (
     <div className="riddle">
       {c.hide && !solved && <p className="tiphint">Tap a post to hide it; the others move up to fill the gap. Use Whole page to see the grid at once.</p>}
-      <div className="scenebox">{sceneEl}</div>
-      <div className="scenetools">
-        <button className="ghost" onClick={() => setZoom('scene')}>Zoom</button>
-        {viewBox(scene)[1] > viewBox(scene)[0] * 1.8 && (
-          <button className="ghost" onClick={() => setZoom('whole')}>Whole page</button>
-        )}
-        {c.draw && (
-          <>
-            <button className={drawing ? 'primary' : 'ghost'} onClick={() => setDrawing(!drawing)} aria-pressed={drawing}>
-              {drawing ? 'Drawing: on' : 'Draw'}
+      {views && !(solved && c.reveal) && (
+        <div className="segmented" role="tablist">
+          {views.map((v, i) => (
+            <button key={i} role="tab" aria-selected={i === view} className={i === view ? 'on' : ''} onClick={() => setView(i)}>
+              {v.label}
             </button>
-            {(d.strokes?.length ?? 0) > 0 && (
-              <>
-                <button className="ghost" onClick={() => set({ strokes: (d.strokes ?? []).slice(0, -1) })}>Undo</button>
-                <button className="ghost" onClick={() => set({ strokes: [] })}>Clear</button>
-              </>
-            )}
-          </>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
+      <div className="scenebox">{sceneEl}</div>
+      <SceneTools
+        scene={scene}
+        tool={tool}
+        drawing={drawing}
+        setDrawing={setDrawing}
+        strokes={d.strokes}
+        setStrokes={(strokes) => set({ strokes })}
+        onZoom={setZoom}
+      />
+      {c.compare && <CompareTray config={c.compare} scene={c.scene} />}
       {c.hide && (
         <div className="hiddenrow">
           {(d.hidden ?? []).length === 0 ? null : (
@@ -193,10 +217,7 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answ
           ))}
         </div>
       )}
-      <p className="rulecards">
-        <span>Not all details will be important.</span>
-        <span>Finding the answer may require multiple steps.</span>
-      </p>
+      <RuleCards />
       <AnswerSlots format={format} keys={keys} value={text} onChange={(v) => set({ text: v })} onSubmit={tryIt} solved={solved} />
       {!solved && (
         <button className="primary" disabled={text.length < fmt.count} onClick={tryIt}>
@@ -211,6 +232,61 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answ
     </div>
   );
 };
+
+export const RuleCards = () => (
+  <p className="rulecards">
+    <span>Not all details will be important.</span>
+    <span>Finding the answer may require multiple steps.</span>
+  </p>
+);
+
+/** Zoom, Whole page and the draw tool's buttons under a scene. Shared by scene-based kinds. */
+export function SceneTools({
+  scene,
+  tool,
+  drawing,
+  setDrawing,
+  strokes,
+  setStrokes,
+  onZoom,
+  children,
+}: {
+  scene: string;
+  tool: DrawConfig | null;
+  drawing: boolean;
+  setDrawing(on: boolean): void;
+  strokes?: Stroke[];
+  setStrokes(s: Stroke[]): void;
+  onZoom(which: 'scene' | 'whole'): void;
+  children?: React.ReactNode;
+}) {
+  const label = tool?.label ?? (tool?.tool === 'line' ? (tool.ray ? 'Draw a line' : 'Ruler') : 'Draw');
+  return (
+    <div className="scenetools">
+      <button className="ghost" onClick={() => onZoom('scene')}>Zoom</button>
+      {viewBox(scene)[1] > viewBox(scene)[0] * 1.8 && (
+        <button className="ghost" onClick={() => onZoom('whole')}>Whole page</button>
+      )}
+      {tool && (
+        <>
+          <button className={drawing ? 'primary' : 'ghost'} onClick={() => setDrawing(!drawing)} aria-pressed={drawing}>
+            {drawing ? `${label}: on` : label}
+          </button>
+          {(strokes?.length ?? 0) > 0 && (
+            <>
+              <button className="ghost" onClick={() => setStrokes((strokes ?? []).slice(0, -1))}>Undo</button>
+              <button className="ghost" onClick={() => setStrokes([])}>Clear</button>
+            </>
+          )}
+          {drawing && tool.tool === 'line' && (
+            <span className="muted">{tool.from ? (tool.ray ? 'Drag from the dot: the line runs to the wall.' : 'Drag from the dot.') : 'Drag to draw a straight line.'}</span>
+          )}
+        </>
+      )}
+      {children}
+    </div>
+  );
+}
 
 /* ---------- evidence board ---------- */
 

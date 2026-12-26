@@ -1,0 +1,122 @@
+[
+  {
+    "id": "c1",
+    "label": "Chevron boot print beside the plaster",
+    "x": 223,
+    "y": 75,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c2",
+    "label": "Chevron boot print, 2nd from the plaster",
+    "x": 207,
+    "y": 107,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c3",
+    "label": "Chevron boot print, 3rd from the plaster",
+    "x": 175,
+    "y": 123,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c4",
+    "label": "Chevron boot print, 4th from the plaster",
+    "x": 159,
+    "y": 155,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c5",
+    "label": "Chevron boot print, 5th from the plaster",
+    "x": 127,
+    "y": 171,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c6",
+    "label": "Chevron boot print, 6th from the plaster",
+    "x": 111,
+    "y": 203,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c7",
+    "label": "Chevron boot print, 7th from the plaster",
+    "x": 79,
+    "y": 219,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c8",
+    "label": "Chevron boot print, 8th from the plaster",
+    "x": 63,
+    "y": 251,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "c9",
+    "label": "Chevron boot print by the yard door",
+    "x": 31,
+    "y": 267,
+    "w": 26,
+    "h": 26
+  },
+  {
+    "id": "k1",
+    "label": "Flat print beside the plaster",
+    "x": 226,
+    "y": 40,
+    "w": 28,
+    "h": 20
+  },
+  {
+    "id": "k2",
+    "label": "Flat print, 2nd from the plaster",
+    "x": 192,
+    "y": 44,
+    "w": 28,
+    "h": 20
+  },
+  {
+    "id": "k3",
+    "label": "Flat print, 3rd from the plaster",
+    "x": 158,
+    "y": 32,
+    "w": 28,
+    "h": 20
+  },
+  {
+    "id": "k4",
+    "label": "Flat print, 4th from the plaster",
+    "x": 124,
+    "y": 36,
+    "w": 28,
+    "h": 20
+  },
+  {
+    "id": "k5",
+    "label": "Flat print, 5th from the plaster",
+    "x": 90,
+    "y": 24,
+    "w": 28,
+    "h": 20
+  },
+  {
+    "id": "k6",
+    "label": "Flat print by the stairs",
+    "x": 56,
+    "y": 28,
+    "w": 28,
+    "h": 20
+  }
+]

@@ -384,3 +384,40 @@ button.big { min-height: 54px; font-size: 18px; }
 .cover { aspect-ratio: 8 / 5; background: #2c1824; }
 .cover .art svg, .cover img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .coverph { width: 100%; height: 100%; }
+
+/* ---------- scene picks, draw tools, compare tray, variants (generic evidence options) ---------- */
+.scenepick .regions g[role=button]:focus { outline: none; }
+.segmented { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #2c1824; }
+.segmented button { flex: 1; min-height: 36px; padding: 6px 8px; font-size: 14px; border-radius: 8px; background: transparent; color: #d8c8cf; border: 0; }
+.segmented button.on { background: #f4c24f; color: #241820; font-weight: 700; }
+.compare { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: #2c1824; }
+.comparehead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; font-size: 14px; }
+.comparechips { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.comparechip { display: grid; gap: 3px; padding: 4px; border-radius: 8px; background: #3d2230; border: 2px solid transparent; color: #fbf6ef; font-size: 12px; line-height: 1.2; text-align: center; min-height: 0; }
+.comparechip.on { border-color: #f4c24f; }
+.comparechip .crop { width: 100%; height: 48px; display: block; background: #f4efe2; border-radius: 4px; }
+.comparepanel { display: grid; gap: 6px; }
+.comparepair { display: flex; gap: 0; align-items: stretch; background: #f4efe2; border-radius: 8px; overflow: hidden; }
+.comparepair figure { margin: 0; display: flex; flex-direction: column; min-width: 0; }
+.comparepair .crop { width: 100%; height: auto; display: block; flex: 1; }
+.comparepair figcaption { font-size: 12px; text-align: center; color: #20242c; padding: 3px; background: #e6dfcf; }
+.comparepair figure + figure { border-left: 1px dashed #20242c55; }
+.comparepanel .row { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ---------- case board: candidate cards and the pinned clue strip ---------- */
+.striphead { margin: 0; font-size: 14px; }
+.cardtip { margin: 0; font-size: 13px; }
+.boardcards { display: grid; gap: 10px; }
+.boardcard { position: relative; }
+.boardcardface { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #f4efe2; min-height: 0; }
+.boardcardface .art svg, .boardcardface img { display: block; width: 100%; height: auto; }
+.boardcard.struck .boardcardface .art { opacity: .35; filter: grayscale(1); }
+.strikemark { position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 2px), #c8323a calc(50% - 2px), #c8323a calc(50% + 2px), transparent calc(50% + 2px)); pointer-events: none; }
+.cardzoom { position: absolute; right: 4px; bottom: 4px; min-height: 28px; padding: 2px 8px; font-size: 12px; background: #1f1119cc; color: #fbf6ef; }
+.cluestrip { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); z-index: 6; margin: 0 -18px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: #1f1119f2; border-top: 1px solid #3d2230; display: grid; gap: 8px; }
+.stripchips { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 2px; }
+.stripchip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 38px; padding: 6px 10px; border-radius: 99px; background: #f4ecdf; color: #20242c; border: 2px solid transparent; font-size: 13px; font-weight: 700; scroll-snap-align: start; }
+.stripchip.on { border-color: #f4c24f; background: #fff7e6; }
+.stripnum { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #ff5b4d; color: #fff; font-size: 11px; flex: none; }
+.stripcard { position: relative; max-height: 34vh; overflow-y: auto; padding-right: 40px; }
+.stripclose { position: absolute; top: 6px; right: 6px; min-height: 28px; padding: 2px 8px; color: #20242c; }

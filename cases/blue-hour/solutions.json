@@ -1,0 +1,31 @@
+{
+  "glare": [
+    "cloud",
+    "speck1",
+    "speck2",
+    "speck3"
+  ],
+  "logbook": "STUDIO LIGHT ON",
+  "spoon": "STORE",
+  "bootprints": [
+    "c1"
+  ],
+  "storecam": [
+    "a1",
+    "a3",
+    "c3",
+    "d3"
+  ],
+  "tape": "INES",
+  "calliper": "2500",
+  "yardcam": [
+    "yard_parcel",
+    "yard_margit",
+    "yard_fox",
+    "yard_walker",
+    "yard_empty",
+    "yard_redcoat"
+  ],
+  "bidform": "NINE HUNDRED",
+  "caseboard": "ORCHARD"
+}

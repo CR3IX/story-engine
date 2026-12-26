@@ -6,6 +6,10 @@ import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import type { AssembleConfig, CodeConfig, OrderConfig, PatternConfig, PickConfig } from './logic';
 import type { EvidenceViewProps as ViewProps } from '../types';
 import { sfx } from '../../audio/audio';
+import { Scene, SceneTools, RuleCards, viewBox } from './riddle';
+import { addStroke, drawTool, regionCenter, regionPoints, type Region, type Stroke } from '../ui/draw';
+import { CompareTray } from '../ui/Compare';
+import { Viewer } from '../ui/Viewer';
 
 const Svg = ({ markup, className }: { markup: string; className?: string }) => (
   <span className={`art ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: markup }} />
@@ -235,9 +239,12 @@ export const OrderView: FC<ViewProps<OrderConfig>> = ({ evidence, solved, answer
   );
 };
 
-/* ---------- pick: choose the right one(s) ---------- */
-export const PickView: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
-  const { items, count = 1, columns = 3 } = evidence.config;
+/* ---------- pick: choose the right one(s), as picture tiles or parts of a scene ---------- */
+export const PickView: FC<ViewProps<PickConfig>> = (props) => (props.evidence.config.scene !== undefined ? <ScenePick {...props} /> : <TilePick {...props} />);
+
+const TilePick: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
+  const { count = 1, columns = 3 } = evidence.config;
+  const items = evidence.config.items ?? [];
   const sel: string[] = solved ? (answer as string[]) : Array.isArray(draft) ? (draft as string[]) : [];
   const [bad, setBad] = useState<string[]>([]);
   const tap = (id: string) => {
@@ -247,7 +254,7 @@ export const PickView: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, 
     setDraft(sel.includes(id) ? sel.filter((x) => x !== id) : sel.length < count ? [...sel, id] : sel);
   };
   const go = () => {
-    const wrongOne = count === 1 ? items.find((i) => i.id === sel[0])?.response : undefined;
+    const wrongOne = items.find((i) => sel.includes(i.id) && i.response)?.response;
     if (!submit(sel, wrongOne)) {
       setBad((b) => [...b, ...sel]);
       setDraft([]);
@@ -273,6 +280,106 @@ export const PickView: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, 
         <button className="primary" disabled={sel.length !== count} onClick={go}>
           {sel.length === count ? 'Choose' : count === 1 ? 'Tap one' : `Pick ${count - sel.length} more`}
         </button>
+      )}
+    </div>
+  );
+};
+
+interface ScenePickDraft {
+  sel?: string[];
+  strokes?: Stroke[];
+}
+
+/** One region as an SVG shape (hit area and marker). */
+function Shape({ region: r, ...rest }: { region: Region; [k: string]: unknown }) {
+  const p = rest as any;
+  if (r.r !== undefined) return <circle cx={r.cx} cy={r.cy} r={r.r} {...p} />;
+  const pts = regionPoints(r);
+  if (pts.length > 2) return <polygon points={pts.map((q) => q.join(',')).join(' ')} {...p} />;
+  return <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={Math.min(6, (r.w ?? 0) / 4, (r.h ?? 0) / 4)} {...p} />;
+}
+
+const ScenePick: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
+  const c = evidence.config;
+  const count = c.count ?? 1;
+  const regions = c.regions ?? [];
+  const d: ScenePickDraft = draft && typeof draft === 'object' && !Array.isArray(draft) ? (draft as ScenePickDraft) : {};
+  const sel: string[] = solved ? ((answer as string[]) ?? []) : (d.sel ?? []);
+  const set = (p: Partial<ScenePickDraft>) => setDraft({ ...d, ...p });
+  const [drawing, setDrawing] = useState(false);
+  const [zoom, setZoom] = useState<'scene' | 'whole' | null>(null);
+  const tool = drawTool(c.draw);
+  const scene = c.scene ?? '';
+  const [w] = viewBox(scene);
+  const tap = (id: string) => {
+    if (solved || drawing) return;
+    sfx.tap();
+    if (count === 1) return set({ sel: [id] });
+    set({ sel: sel.includes(id) ? sel.filter((x) => x !== id) : sel.length < count ? [...sel, id] : sel });
+  };
+  const go = () => {
+    const wrongOne = regions.find((r) => sel.includes(r.id) && r.response)?.response;
+    if (!submit(sel, wrongOne)) set({ sel: [] });
+  };
+  const mark = Math.max(9, w / 26);
+  const overlay = (
+    <g className="regions">
+      {regions.map((r) => {
+        const on = sel.includes(r.id);
+        const [mx, my] = regionCenter(r);
+        return (
+          <g key={r.id} data-region={r.id} onClick={() => tap(r.id)} style={{ cursor: solved ? 'default' : 'pointer' }} role="button" aria-label={r.label ?? r.id} aria-pressed={on}>
+            <Shape
+              region={r}
+              fill={on ? '#f4c24f33' : 'transparent'}
+              stroke={on ? '#f4c24f' : c.outline ? '#ffffff88' : 'none'}
+              strokeWidth={on ? mark / 4 : mark / 8}
+              strokeDasharray={on ? undefined : `${mark / 3} ${mark / 4}`}
+            />
+            {on && (
+              <g pointerEvents="none" transform={`translate(${mx},${my})`}>
+                <circle r={mark * 0.62} fill="#f4c24f" stroke="#241820" strokeWidth={mark / 7} />
+                <text y={mark * 0.24} textAnchor="middle" fontSize={mark * 0.7} fontWeight={800} fill="#241820" fontFamily="system-ui, sans-serif">
+                  {sel.indexOf(r.id) + 1}
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+  const sceneEl = (
+    <Scene
+      svg={scene}
+      overlay={overlay}
+      strokes={d.strokes}
+      drawing={drawing}
+      tool={tool}
+      onStroke={(s) => set({ strokes: addStroke(d.strokes ?? [], s, tool?.max) })}
+    />
+  );
+  return (
+    <div className="riddle pick scenepick">
+      <div className="scenebox">{sceneEl}</div>
+      <SceneTools scene={scene} tool={tool} drawing={drawing} setDrawing={setDrawing} strokes={d.strokes} setStrokes={(strokes) => set({ strokes })} onZoom={setZoom}>
+        {!solved && sel.length > 0 && (
+          <button className="ghost" onClick={() => set({ sel: [] })}>
+            Clear picks
+          </button>
+        )}
+      </SceneTools>
+      {c.compare && <CompareTray config={c.compare} scene={scene} />}
+      <RuleCards />
+      {!solved && (
+        <button className="primary" disabled={sel.length !== count} onClick={go}>
+          {sel.length === count ? 'Choose' : count === 1 ? 'Tap one' : `Find ${count}: ${count - sel.length} to go`}
+        </button>
+      )}
+      {zoom && (
+        <Viewer title={evidence.title} onClose={() => setZoom(null)} start={zoom === 'whole' ? 0 : 1}>
+          {sceneEl}
+        </Viewer>
       )}
     </div>
   );

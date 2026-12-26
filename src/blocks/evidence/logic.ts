@@ -7,6 +7,8 @@
 import { countNonogram, countTracks, turn } from './solvers';
 import { sha256 } from '../../engine/sha256';
 import type { EvidenceLogic } from '../../engine/registry';
+import { checkRegions, type DrawConfig, type Region } from '../ui/draw';
+import type { CompareConfig } from '../ui/Compare';
 
 export interface Item {
   id: string;
@@ -35,10 +37,21 @@ export interface OrderConfig {
   items: Item[];
   columns?: number;
 }
+/**
+ * Choose the right one(s): either picture tiles (`items`), or tappable parts of one scene
+ * (`scene` + `regions`, e.g. "tap every bin the camera can't see"). With a scene, `draw`, `compare`
+ * and Zoom work as in a riddle. `response` on an item or region is said when a wrong pick includes it.
+ */
 export interface PickConfig {
-  items: (Item & { response?: string })[];
+  items?: (Item & { response?: string })[];
+  scene?: string;
+  regions?: Region[];
+  /** Show a soft outline on every tappable region (default: only once tapped). */
+  outline?: boolean;
   count?: number;
   columns?: number;
+  draw?: boolean | DrawConfig;
+  compare?: CompareConfig;
 }
 export interface AssembleConfig {
   slots: { id: string; label: string }[];
@@ -94,8 +107,14 @@ export interface RiddleConfig {
   format?: string;
   /** Number pad instead of letters. */
   keys?: 'digits' | 'letters';
-  /** A finger highlighter layer over the scene. */
-  draw?: boolean;
+  /** A draw layer over the scene: `true` for a free highlighter, or a straight-line / sightline tool (see DrawConfig). */
+  draw?: boolean | DrawConfig;
+  /** Tap two details to see them side by side (e.g. torn edges). */
+  compare?: CompareConfig;
+  /** Other versions of the scene the player can switch between (e.g. lit from the other side). */
+  variants?: { label: string; svg: string }[];
+  /** Label of the main scene when variants are offered. */
+  sceneLabel?: string;
   /** Tiles laid in a grid over the scene; tapping one hides it and the rest reflow. */
   hide?: { grid: { x: number; y: number; cols: number; cell: number; gap: number }; tiles: string[] };
   /** Extra pictures the player can open full size (e.g. stills). */
@@ -117,6 +136,18 @@ export interface CaseboardConfig {
   scene?: string;
   /** Messages for specific wrong answers (canonical form). Never the answer. */
   feedback?: Record<string, string>;
+  /**
+   * Candidate cards laid out under the clues (suspects, lots, places). Tapping one strikes it out and back
+   * (a note for the player, never checked).
+   */
+  cards?: { id: string; art: string; label?: string }[];
+  /** Columns for the cards (default 2). */
+  cardColumns?: number;
+  /**
+   * Keep every clue in a strip pinned to the bottom of the screen: tap a chip to read it while the cards
+   * and the answer stay in view. Default: clues as pinned cards above.
+   */
+  clueStrip?: boolean;
 }
 /** Pin clues onto details of a few pictures. */
 export interface BoardConfig {
@@ -157,7 +188,16 @@ export const LOGIC: Record<string, EvidenceLogic> = {
   },
   pick: {
     serialize: (a) => asArray(a).map(String).sort().join(','),
-    check: (c: PickConfig) => (c.items?.length > 1 ? [] : ['pick needs at least two items']),
+    check: (c: PickConfig) => {
+      if (c.scene !== undefined || c.regions) {
+        const errs = checkRegions(c.regions);
+        if (!c.scene) errs.push('pick with regions needs a scene');
+        if ((c.regions?.length ?? 0) < 2) errs.push('pick needs at least two regions');
+        if ((c.count ?? 1) > (c.regions?.length ?? 0)) errs.push('pick count is larger than the number of regions');
+        return errs;
+      }
+      return (c.items?.length ?? 0) > 1 ? [] : ['pick needs at least two items'];
+    },
   },
   nonogram: {
     serialize: (a) => asArray(a).map((row) => String(row).replace(/[^1]/g, '0')).join('/'),
@@ -194,7 +234,16 @@ export const LOGIC: Record<string, EvidenceLogic> = {
   riddle: { serialize: letters },
   caseboard: {
     serialize: letters,
-    check: (c: CaseboardConfig) => (c.question && /_/.test(c.format ?? '') ? [] : ['caseboard needs a question and an answer format with _ slots']),
+    check: (c: CaseboardConfig) => {
+      const errs = c.question && /_/.test(c.format ?? '') ? [] : ['caseboard needs a question and an answer format with _ slots'];
+      const ids = new Set<string>();
+      for (const card of c.cards ?? []) {
+        if (!card.id || ids.has(card.id)) errs.push(`caseboard card "${card.id}" needs a unique id`);
+        ids.add(card.id);
+        if (!card.art) errs.push(`caseboard card "${card.id}" has no art`);
+      }
+      return errs;
+    },
   },
   board: {
     serialize: (a) =>

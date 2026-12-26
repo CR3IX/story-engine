@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StoryBlockProps } from '../types';
 import { Bubble } from './messages';
+import { Art } from '../ui/Art';
 import { audio } from '../../audio/audio';
 
 /** Deterministic waveform bars from the clip name. */
@@ -88,7 +89,13 @@ export function VoiceBlock({ entry, value, live, done, ctx }: StoryBlockProps) {
   }, []);
   const toggle = () => (p.state === 'playing' ? p.stop() : void p.play());
   return (
-    <Bubble entry={entry} ctx={ctx} className="hasvoice">
+    <Bubble entry={entry} ctx={ctx} className={`hasvoice ${entry.tags.photo ? 'hasphoto' : ''}`}>
+      {entry.tags.photo && (
+        // A voice note may carry a photo on the same line (#voice:<clip> #photo:<art>).
+        <button className="photo" onClick={() => ctx.view({ title: 'Photo', art: entry.tags.photo })} aria-label="Open photo">
+          <Art src={ctx.art(entry.tags.photo)} />
+        </button>
+      )}
       <div className={`voicenote ${p.state}`}>
         <button className="vplay" onClick={toggle} aria-label={p.state === 'playing' ? 'Pause voice note' : 'Play voice note'}>
           {p.state === 'playing' ? (

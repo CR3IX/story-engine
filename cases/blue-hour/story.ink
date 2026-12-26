@@ -10,7 +10,7 @@ VAR name = "Sam" // fallback only; the engine sets the player's chosen name
 Chapter 1 · Not the painting #title #recap:Friday, 07:52. A famous painting goes under the hammer tomorrow. Someone has just found out it isn't the painting. #music:noir_low
 Friday. 07:52.
 Rain on the tram window. Your phone lights up.
-Incoming call: Margit Ashgrove #call:margit
+Incoming call: Margit Ashgrove #call:Margit
 Detective? Margit Ashgrove. Ashgrove's, on the canal. Arthur Penrose gave me your number. #speaker:Margit #incall #voice:margit_call_01
 We sell The Blue Hour tomorrow at eleven. Ottilie Brandt, nineteen eleven. Estimate one point two million. #speaker:Margit #incall #voice:margit_call_02
 Our restorer has just put it under her lamp. #speaker:Margit #incall #voice:margit_call_03 #pause:600
@@ -79,7 +79,7 @@ Kofi left his desk for twenty minutes, then rewrote the night so nobody would kn
 Felix whistles. #speaker:Felix
 Twenty minutes. That's a long time to leave a desk. #speaker:Felix
 Before you can ask for Kofi's number, your phone rings.
-Incoming call: Kofi Mensah #call:kofi
+Incoming call: Kofi Mensah #call:Kofi
 Detective. This is Kofi. Felix sent me the photo. I know what you're thinking. #speaker:Kofi #incall #voice:kofi_call_01
 Yes, I go up to the roof. Every night, five past two. There is no signal at the desk, and on the roof there is. #speaker:Kofi #incall #voice:kofi_call_02
 My daughter Ama is studying far away. My two in the morning is her afternoon. Twenty minutes, then I come down. Twelve years, nothing ever happened. #speaker:Kofi #incall #voice:kofi_call_03
@@ -138,7 +138,7 @@ Evidence: No motion #evidence:storecam
 Chapter 3 · Studio tape #title #recap:The thief walked out backwards to fake a break-in. The painting never left. The store camera is blind in four bins. #music:noir_low
 Four bins the camera never sees. A night of no motion, spent where no camera looks.
 Your phone rings. The insurer.
-Incoming call: Arthur Penrose #call:arthur
+Incoming call: Arthur Penrose #call:Arthur
 Detective. Arthur Penrose. I gather the morning has been eventful. #speaker:Arthur #incall #voice:arthur_call_01
 Two things from my side. Our lab has Ines's paint scraping. Modern alkyd, forced dry in a warm cabinet. Painted within the last month. A professional, working from a reproduction. #speaker:Arthur #incall #voice:arthur_call_02
 And the money, since someone has to say it. The painting belongs to Theo Lindqvist until the hammer falls. If it's never found, we pay him one point six million on Monday. #speaker:Arthur #incall #voice:arthur_call_03
@@ -206,7 +206,7 @@ She isn't buying a picture. She's buying what's inside it.
 Felix sends a voice note.
 Detective, I've been thinking. If it's still in the building, could it be inside something that sells tomorrow? Margit's printing a list of every frame big enough. I'll bring it up. #speaker:Felix #voice:felix_vn_03
 Before he arrives, your phone rings.
-Incoming call: Theo Lindqvist #call:theo
+Incoming call: Theo Lindqvist #call:Theo
 I'm sorry about the voice note. I'd had two drinks. #speaker:Theo #incall #voice:theo_call_01
 My grandmother used to say the painting didn't need a wall, it needed a window. She'd move it around the house with the light. #speaker:Theo #incall #voice:theo_call_02
 She said you never really see a picture until you've seen it in the wrong place. #speaker:Theo #incall #voice:theo_call_03

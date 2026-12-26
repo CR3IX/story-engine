@@ -69,6 +69,11 @@ after the first tap, as browsers require). A call takes over the screen; decline
 "Call back", so nothing is lost. Evidence and story clues stay hidden until the feed has delivered the moment
 they were handed over. A badge counts lines waiting while the player is on another tab.
 
+**Evidence options.** Scene-based kinds share a draw layer (free highlighter, straight lines, or sightlines
+anchored at a point), Zoom, a compare tray (two details side by side) and scene variants; `pick` can use tappable
+regions on one scene; the case board can lay out candidate cards to strike and pin every clue to a strip along the
+bottom. Details in `docs/engine-blocks.md`.
+
 **Evidence and clues.** Each evidence item has a kind (core or plug-in), a hashed answer, 3 to 6 hints, and the
 clue ids it gives. The final item (`"final": true`, usually kind `caseboard`) opens by itself when its
 `requires` hold (typically every clue) and shows all collected clues as pinned cards above the final question.
@@ -137,6 +142,12 @@ The validator treats plug-in tags and kinds exactly like core ones. See `cases/q
 6. Write `solutions.json` (never bundled), then `npm run hashes -- <new-id>`.
 7. Only if the case needs something new: add `plugins.ts(x)` using `src/plugin-api.ts` only.
 8. `npm test` (the case is discovered, validated, and played end to end automatically). No engine edits.
+
+## Cases
+
+- **The Blue Hour** (first in the library; content only, no plug-ins): a forged painting at an auction house,
+  nine evidence items and a case board of ten lots. Uses the scene pick, the sightline tool, the compare tray and
+  the case board's lot cards and clue strip, all as config.
 
 ## Sample cases (both content only)
 

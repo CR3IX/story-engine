@@ -50,8 +50,12 @@ export async function buildAssets(src: CaseSource): Promise<AssetBank> {
 export function resolveArt<T>(value: T, art: Record<string, string>, missing: string[] = []): T {
   if (typeof value === 'string' && value.startsWith('@art:')) {
     const key = value.slice(5);
-    if (!(key in art)) missing.push(key);
-    return (art[key] ?? '') as T;
+    // A missing key stays as written, so the case checker reports it.
+    if (!(key in art)) {
+      missing.push(key);
+      return value;
+    }
+    return art[key] as T;
   }
   if (Array.isArray(value)) return value.map((v) => resolveArt(v, art, missing)) as T;
   if (value && typeof value === 'object') {

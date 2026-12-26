@@ -1,0 +1,114 @@
+[
+  {
+    "id": "curtain",
+    "label": "Blue curtain",
+    "x": 6,
+    "y": 24,
+    "w": 40,
+    "h": 210
+  },
+  {
+    "id": "cloud",
+    "label": "Pale cloud",
+    "x": 58,
+    "y": 24,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "moon",
+    "label": "Moon",
+    "x": 110,
+    "y": 24,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "speck3",
+    "label": "Small dark bird in the beam",
+    "x": 162,
+    "y": 24,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "beam",
+    "label": "Lighthouse beam",
+    "x": 214,
+    "y": 24,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "speck1",
+    "label": "Small dark bird, left",
+    "x": 58,
+    "y": 76,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "gull1",
+    "label": "Gull, left",
+    "x": 110,
+    "y": 76,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "speck2",
+    "label": "Small dark bird, middle",
+    "x": 162,
+    "y": 76,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "gull2",
+    "label": "Gull, right",
+    "x": 214,
+    "y": 76,
+    "w": 40,
+    "h": 40
+  },
+  {
+    "id": "woman",
+    "label": "Woman at the window",
+    "x": 58,
+    "y": 128,
+    "w": 40,
+    "h": 106
+  },
+  {
+    "id": "boat1",
+    "label": "Boat, left",
+    "x": 110,
+    "y": 138,
+    "w": 40,
+    "h": 42
+  },
+  {
+    "id": "boat2",
+    "label": "Boat, middle",
+    "x": 162,
+    "y": 142,
+    "w": 40,
+    "h": 44
+  },
+  {
+    "id": "boat3",
+    "label": "Boat, right",
+    "x": 214,
+    "y": 128,
+    "w": 40,
+    "h": 54
+  },
+  {
+    "id": "vase",
+    "label": "Vase of white flowers",
+    "x": 110,
+    "y": 192,
+    "w": 40,
+    "h": 42
+  }
+]

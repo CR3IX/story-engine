@@ -44,6 +44,10 @@ export type { Beat, ClueDef, EvidenceDef, Character, Entry } from './engine/type
 export { Art } from './blocks/ui/Art';
 export { AnswerSlots, useAnswerSlots } from './blocks/ui/AnswerSlots';
 export { Viewer } from './blocks/ui/Viewer';
+export { CompareTray, Crop, type CompareConfig, type CompareItem } from './blocks/ui/Compare';
+export { ClueStrip } from './blocks/evidence/caseboard';
+export { Scene, SceneTools } from './blocks/evidence/riddle';
+export { drawTool, rayToEdge, lineStroke, addStroke, inRegion, regionCenter, type DrawConfig, type Region, type Stroke } from './blocks/ui/draw';
 export { sfx } from './audio/audio';
 export { normalize } from './engine/answers';
 /** Canonical form for typed word answers: letters and digits only, upper case. */

@@ -64,9 +64,10 @@ export async function checkCase(def: CaseDef, opts: CheckOptions = {}): Promise<
   }
   for (const c of def.clues) needArt(c.art, `clue "${c.id}"`);
 
-  // Unresolved "@art:" references inside configs became empty strings in the loader; look at the raw strings.
-  const raw = JSON.stringify(def.evidence.map((e) => e.config));
-  if (raw.includes('"@art:')) errors.push('an "@art:" reference was not resolved');
+  // The loader leaves an "@art:" reference it couldn't resolve as written.
+  for (const e of def.evidence) {
+    for (const m of JSON.stringify(e.config).matchAll(/"@art:([^"]*)"/g)) errors.push(`evidence "${e.id}": config art "${m[1]}" not found in assets/art/`);
+  }
 
   // Story: knots and tags.
   const knots = new Set(knotNames(def.story));

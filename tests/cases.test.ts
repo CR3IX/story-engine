@@ -16,9 +16,9 @@ describe('case discovery', () => {
   it('finds every case folder with a case.json, and nothing else', () => {
     expect(allCases.map((c) => c.meta.id).sort()).toEqual(caseFolders().sort());
   });
-  it('lists only the two v2 sample cases in the library (legacy folders stay unlisted)', async () => {
+  it('lists The Blue Hour first, then the two v2 sample cases (legacy folders stay unlisted)', async () => {
     const { library } = await import('../cases/index');
-    expect(library.map((c) => c.meta.id)).toEqual(['velvet-room', 'quiet-vault']);
+    expect(library.map((c) => c.meta.id)).toEqual(['blue-hour', 'velvet-room', 'quiet-vault']);
   });
 });
 
@@ -43,7 +43,7 @@ for (const entry of allCases) {
         expect(Object.keys(s.clues).sort()).toEqual(def.clues.map((c) => c.id).sort());
         expect(s.delivered).toBe(s.feed.length);
         // The finale was told.
-        expect(s.feed.some((e) => e.k === 'beat' && e.block === 'title' && e.tags.title === 'Case closed')).toBe(true);
+        expect(s.feed.some((e) => e.k === 'beat' && e.block === 'title' && /^Case closed/.test(e.tags.title || e.text))).toBe(true);
       }
     });
 

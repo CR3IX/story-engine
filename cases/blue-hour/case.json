@@ -1,0 +1,919 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "blue-hour",
+    "version": 1,
+    "title": "The Blue Hour",
+    "blurb": "The night before it goes under the hammer, a famous painting turns out to be a copy. Everyone is hunting for the thief who carried it off. You're the only one who thinks it never left the building.",
+    "minutes": [
+      60,
+      90
+    ],
+    "difficulty": 3,
+    "tags": [
+      "art theft",
+      "auction house"
+    ],
+    "cover": "cover",
+    "order": 0
+  },
+  "me": "You",
+  "characters": {
+    "Margit": {
+      "name": "Margit Ashgrove",
+      "art": "margit",
+      "role": "Director, Ashgrove's",
+      "color": "#9fb4ff"
+    },
+    "Felix": {
+      "name": "Felix Moreau",
+      "art": "felix",
+      "role": "Senior art handler",
+      "color": "#e8b04a"
+    },
+    "Ines": {
+      "name": "Ines Duarte",
+      "art": "ines",
+      "role": "Restorer",
+      "color": "#7fa6f0"
+    },
+    "Kofi": {
+      "name": "Kofi Mensah",
+      "art": "kofi",
+      "role": "Night guard",
+      "color": "#9ee0b8"
+    },
+    "Theo": {
+      "name": "Theo Lindqvist",
+      "art": "theo",
+      "role": "The seller",
+      "color": "#d9a7e0"
+    },
+    "Yuki": {
+      "name": "Yuki Arai",
+      "art": "yuki",
+      "role": "Catalogue photographer",
+      "color": "#ffb3a7"
+    },
+    "Arthur": {
+      "name": "Arthur Penrose",
+      "art": "arthur",
+      "role": "Loss adjuster, Meridian Fine Art",
+      "color": "#c8c8b4"
+    }
+  },
+  "voices": {
+    "Margit": "bf_emma",
+    "Felix": "am_adam",
+    "Ines": "af_nicole",
+    "Kofi": "am_michael",
+    "Theo": "bm_lewis",
+    "Yuki": "af_sky",
+    "Arthur": "bm_george"
+  },
+  "clues": [
+    {
+      "id": "from_photo",
+      "title": "Painted from our photo",
+      "text": "The \"cloud\" and \"birds\" are the glare and sensor dust in Yuki's catalogue shot. The copyist never saw the painting, only our file, cut to the stretcher: 61 x 46 cm. Whatever hides the original must be at least 61 x 46 inside."
+    },
+    {
+      "id": "light_on",
+      "title": "Kofi on the roof, studio lit",
+      "text": "Every night at 02:05 Kofi goes up to the roof to call his daughter, with the roof key and the ladder-chain key on his belt. On Thursday, at 02:25, the studio light was on. Whoever did it had twenty minutes, and no ladder: nothing in a high bin."
+    },
+    {
+      "id": "store_key",
+      "title": "Store key gone by 01:59",
+      "text": "The basement store key was off its hook before Kofi went up, and back by morning. Whoever did this went down to the store first. That's where it went."
+    },
+    {
+      "id": "walked_out",
+      "title": "Walked out backwards",
+      "text": "Chevron-soled handler's boots walked from the plaster by the lift to the yard door, backwards, to fake a break-in. Someone inside left and wanted us looking outside. Only handlers wear those boots, and a handler packs the lots he checked himself: it's in a lot a handler checked."
+    },
+    {
+      "id": "blind_bins",
+      "title": "Blind bins",
+      "text": "The store camera can't see bins A1, A3, C3 and D3, and the annex across the yard has no camera at all. Someone spent hours in the store without a single frame of motion. It's hidden where no camera looks."
+    },
+    {
+      "id": "studio_tape",
+      "title": "Ines's tape",
+      "text": "The scrap came off Ines's studio roll last night, the piece just before her 07:40 strip. Someone sealed something up with it: a paper backing, by hand. There was no time to unscrew a backboard."
+    },
+    {
+      "id": "stretcher",
+      "title": "A 25 mm stretcher",
+      "text": "The copy's stretcher is 25.00 mm deep, cut to match ours. To hide the original behind another painting's canvas you need 25 mm of room: the frame's depth minus its own canvas."
+    },
+    {
+      "id": "parcel_in",
+      "title": "In with a parcel, a bid at dawn",
+      "text": "At dusk a cap carried a flat parcel in through the bay. Hours later the cap crossed the yard facing the building. At dawn a red coat posted an envelope in the bids box, which only takes forms for Saturday's sale. It's going out under the hammer tomorrow: a lot in Saturday's sale."
+    },
+    {
+      "id": "max_bid",
+      "title": "Up to nine hundred",
+      "text": "R. Vey will bid by phone tomorrow, up to nine hundred. The lot that hides it has a top estimate of 900 or less, cheap enough to win without a fight."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "glare",
+      "kind": "pick",
+      "title": "The copy",
+      "prompt": "Tap everything on the copy that was never on the painting.",
+      "thumb": "glare",
+      "config": {
+        "scene": "@art:glare",
+        "regions": [
+          {
+            "id": "curtain",
+            "label": "Blue curtain",
+            "x": 6,
+            "y": 24,
+            "w": 40,
+            "h": 210
+          },
+          {
+            "id": "cloud",
+            "label": "Pale cloud",
+            "x": 58,
+            "y": 24,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "moon",
+            "label": "Moon",
+            "x": 110,
+            "y": 24,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "speck3",
+            "label": "Small dark bird in the beam",
+            "x": 162,
+            "y": 24,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "beam",
+            "label": "Lighthouse beam",
+            "x": 214,
+            "y": 24,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "speck1",
+            "label": "Small dark bird, left",
+            "x": 58,
+            "y": 76,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "gull1",
+            "label": "Gull, left",
+            "x": 110,
+            "y": 76,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "speck2",
+            "label": "Small dark bird, middle",
+            "x": 162,
+            "y": 76,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "gull2",
+            "label": "Gull, right",
+            "x": 214,
+            "y": 76,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "woman",
+            "label": "Woman at the window",
+            "x": 58,
+            "y": 128,
+            "w": 40,
+            "h": 106
+          },
+          {
+            "id": "boat1",
+            "label": "Boat, left",
+            "x": 110,
+            "y": 138,
+            "w": 40,
+            "h": 42
+          },
+          {
+            "id": "boat2",
+            "label": "Boat, middle",
+            "x": 162,
+            "y": 142,
+            "w": 40,
+            "h": 44
+          },
+          {
+            "id": "boat3",
+            "label": "Boat, right",
+            "x": 214,
+            "y": 128,
+            "w": 40,
+            "h": 54,
+            "response": "Look above Theo's glare."
+          },
+          {
+            "id": "vase",
+            "label": "Vase of white flowers",
+            "x": 110,
+            "y": 192,
+            "w": 40,
+            "h": 42
+          }
+        ],
+        "count": 4
+      },
+      "clues": [
+        "from_photo"
+      ],
+      "hints": [
+        "The copy was painted from something. Which photo does it match exactly?",
+        "Theo's 1978 photo is the real painting. What does the copy have that it doesn't?",
+        "A flash can hide things, the way Yuki's lights added some. Look at Theo's glare.",
+        "Something pokes out above the 1978 glare. Was that boat on the painting?",
+        "Yuki's softbox and the dust on her camera: four things."
+      ],
+      "wrongFeedback": "Not all four of those were added. Which photo is the real painting?",
+      "answerHash": "9ef8a45ef6026ae16be40c2b3d502a183666010c37ca11ea3a5457cc78cda160"
+    },
+    {
+      "id": "logbook",
+      "kind": "riddle",
+      "title": "Kofi's Thursday",
+      "prompt": "Kofi rewrote his Thursday. What did he see when he came back?",
+      "thumb": "logbook",
+      "config": {
+        "scene": "@art:logbook",
+        "format": "_ _ _ _ _ _ / _ _ _ _ _ / _ _",
+        "feedback": {
+          "ALLQUIET": "That's Wednesday's grooves.",
+          "ROUNDOK": "That's the page he rewrote."
+        }
+      },
+      "clues": [
+        "light_on"
+      ],
+      "hints": [
+        "The right page is blank, but the torch shows grooves: a pen pressing through the page above.",
+        "Some grooves are deep, some faint. Two different nights.",
+        "Which night is which? Read the date at the top of each set.",
+        "Compare Thursday's deep grooves with his neat page. What did he leave out?",
+        "He went up at 02:05. Read the line after that."
+      ],
+      "answerHash": "98820ba71d26252a0b0e1df8be61aa6fdc55cdb118e33c0d56c0131c03fd9322"
+    },
+    {
+      "id": "spoon",
+      "kind": "riddle",
+      "title": "Noodles at 01:59",
+      "prompt": "Which key was already gone at 01:59?",
+      "thumb": "spoon",
+      "config": {
+        "scene": "@art:spoon",
+        "format": "_ _ _ _ _",
+        "feedback": {
+          "STUDIO": "Count the boxes.",
+          "VAULT": "Do the belt hooks come out empty?",
+          "ANNEX": "Do the belt hooks come out empty?"
+        }
+      },
+      "clues": [
+        "store_key"
+      ],
+      "hints": [
+        "The spoon shows the cabinet behind Kofi. Which way do the keys hang in it?",
+        "Keys hang down. In the spoon they point up. The inside of a spoon turns things upside down, not just left to right.",
+        "Turn the spoon's picture all the way round: the top row becomes the bottom row, and left becomes right.",
+        "Two empty hooks are Kofi's belt keys, roof and ladder. Do they land there?",
+        "The third empty hook: bottom row, second from the right."
+      ],
+      "answerHash": "3c69ee0eec5f8e0f602150277455138f9620d874e78a94dc4e1f88167e609402"
+    },
+    {
+      "id": "bootprints",
+      "kind": "pick",
+      "title": "The yard door",
+      "prompt": "Felix says someone came in from the yard. Tap the first print the boot-walker made.",
+      "thumb": "bootprints",
+      "config": {
+        "scene": "@art:bootprints",
+        "regions": [
+          {
+            "id": "c1",
+            "label": "Chevron boot print beside the plaster",
+            "x": 223,
+            "y": 75,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c2",
+            "label": "Chevron boot print, 2nd from the plaster",
+            "x": 207,
+            "y": 107,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c3",
+            "label": "Chevron boot print, 3rd from the plaster",
+            "x": 175,
+            "y": 123,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c4",
+            "label": "Chevron boot print, 4th from the plaster",
+            "x": 159,
+            "y": 155,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c5",
+            "label": "Chevron boot print, 5th from the plaster",
+            "x": 127,
+            "y": 171,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c6",
+            "label": "Chevron boot print, 6th from the plaster",
+            "x": 111,
+            "y": 203,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c7",
+            "label": "Chevron boot print, 7th from the plaster",
+            "x": 79,
+            "y": 219,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c8",
+            "label": "Chevron boot print, 8th from the plaster",
+            "x": 63,
+            "y": 251,
+            "w": 26,
+            "h": 26
+          },
+          {
+            "id": "c9",
+            "label": "Chevron boot print by the yard door",
+            "x": 31,
+            "y": 267,
+            "w": 26,
+            "h": 26,
+            "response": "Where did the white come from?"
+          },
+          {
+            "id": "k1",
+            "label": "Flat print beside the plaster",
+            "x": 226,
+            "y": 40,
+            "w": 28,
+            "h": 20,
+            "response": "Those are Kofi's flat soles."
+          },
+          {
+            "id": "k2",
+            "label": "Flat print, 2nd from the plaster",
+            "x": 192,
+            "y": 44,
+            "w": 28,
+            "h": 20,
+            "response": "Those are Kofi's flat soles."
+          },
+          {
+            "id": "k3",
+            "label": "Flat print, 3rd from the plaster",
+            "x": 158,
+            "y": 32,
+            "w": 28,
+            "h": 20,
+            "response": "Those are Kofi's flat soles."
+          },
+          {
+            "id": "k4",
+            "label": "Flat print, 4th from the plaster",
+            "x": 124,
+            "y": 36,
+            "w": 28,
+            "h": 20,
+            "response": "Those are Kofi's flat soles."
+          },
+          {
+            "id": "k5",
+            "label": "Flat print, 5th from the plaster",
+            "x": 90,
+            "y": 24,
+            "w": 28,
+            "h": 20,
+            "response": "Those are Kofi's flat soles."
+          },
+          {
+            "id": "k6",
+            "label": "Flat print by the stairs",
+            "x": 56,
+            "y": 28,
+            "w": 28,
+            "h": 20,
+            "response": "Those are Kofi's flat soles."
+          }
+        ],
+        "count": 1
+      },
+      "clues": [
+        "walked_out"
+      ],
+      "hints": [
+        "Two kinds of print: flat soles and chevron boots. The flat ones are Kofi's 03:00 round.",
+        "Both trails picked up plaster at the heap. Which way does Kofi's fade, compared with where his toes point?",
+        "Plaster rubs off a sole a little with every step. Which end of the boot trail is whitest?",
+        "Kofi's toes point the way his white fades. The boots' toes point the other way.",
+        "They walked backwards, from the plaster to the yard door. Start at the whitest boot print."
+      ],
+      "wrongFeedback": "Plaster wears off a sole with every step. Where did this walker start?",
+      "answerHash": "9d9dba02c2aca8f436f049f2606858de59e4171b960f42bc94b33e4cda4406a1"
+    },
+    {
+      "id": "storecam",
+      "kind": "pick",
+      "title": "No motion",
+      "prompt": "The store camera saw nothing all night. Tap every bin it can't see.",
+      "thumb": "storecam",
+      "config": {
+        "scene": "@art:storecam",
+        "regions": [
+          {
+            "id": "a1",
+            "label": "Bin A1",
+            "x": 42,
+            "y": 317,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "a2",
+            "label": "Bin A2",
+            "x": 42,
+            "y": 389,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "a3",
+            "label": "Bin A3",
+            "x": 42,
+            "y": 461,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "b1",
+            "label": "Bin B1",
+            "x": 102,
+            "y": 317,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "b2",
+            "label": "Bin B2",
+            "x": 102,
+            "y": 389,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "b3",
+            "label": "Bin B3",
+            "x": 102,
+            "y": 461,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "c1",
+            "label": "Bin C1",
+            "x": 162,
+            "y": 317,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "c2",
+            "label": "Bin C2",
+            "x": 162,
+            "y": 389,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "c3",
+            "label": "Bin C3",
+            "x": 162,
+            "y": 461,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "d1",
+            "label": "Bin D1",
+            "x": 222,
+            "y": 317,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "d2",
+            "label": "Bin D2",
+            "x": 222,
+            "y": 389,
+            "w": 40,
+            "h": 40
+          },
+          {
+            "id": "d3",
+            "label": "Bin D3",
+            "x": 222,
+            "y": 461,
+            "w": 40,
+            "h": 40
+          }
+        ],
+        "count": 4,
+        "draw": {
+          "tool": "line",
+          "from": [
+            16,
+            410
+          ],
+          "ray": true,
+          "bounds": [
+            10,
+            290,
+            280,
+            240
+          ],
+          "max": 4,
+          "label": "Draw a sightline"
+        }
+      },
+      "clues": [
+        "blind_bins"
+      ],
+      "hints": [
+        "The still shows exactly what the camera sees, edge to edge.",
+        "What's cut in half at each edge of the still? Find both on the plan.",
+        "Draw a line from the camera through the fire door, and one through the hose reel. Outside those lines it sees nothing.",
+        "Now the pillar: lines from the camera past its corners. Behind it is hidden too.",
+        "Two bins fall outside the view, two behind the pillar."
+      ],
+      "wrongFeedback": "Is the still as wide as the room?",
+      "answerHash": "485192bc00286025874ef6644b8078e4f34ba3c7523347a098c29682555811ee"
+    },
+    {
+      "id": "tape",
+      "kind": "riddle",
+      "title": "The scrap in the lift",
+      "prompt": "Whose roll did the scrap in the lift come from?",
+      "thumb": "tape",
+      "config": {
+        "scene": "@art:tape",
+        "format": "_ _ _ _",
+        "feedback": {
+          "DARA": "Look at the last tooth.",
+          "YUKI": "Is that the same tape?"
+        },
+        "compare": {
+          "title": "Torn ends: tap two to fit them together",
+          "items": [
+            {
+              "id": "scrap_l",
+              "label": "Scrap, left end",
+              "crop": [
+                96,
+                54,
+                40,
+                70
+              ],
+              "edge": "left"
+            },
+            {
+              "id": "scrap_r",
+              "label": "Scrap, right end",
+              "crop": [
+                164,
+                54,
+                40,
+                70
+              ],
+              "edge": "right"
+            },
+            {
+              "id": "strip_l",
+              "label": "07:40 strip, left end",
+              "crop": [
+                92,
+                192,
+                40,
+                70
+              ],
+              "edge": "left"
+            },
+            {
+              "id": "strip_r",
+              "label": "07:40 strip, right end",
+              "crop": [
+                172,
+                192,
+                40,
+                70
+              ],
+              "edge": "right"
+            },
+            {
+              "id": "roll_ines",
+              "label": "INES roll",
+              "crop": [
+                4,
+                312,
+                40,
+                70
+              ],
+              "edge": "left"
+            },
+            {
+              "id": "roll_dara",
+              "label": "DARA roll",
+              "crop": [
+                156,
+                312,
+                40,
+                70
+              ],
+              "edge": "left"
+            },
+            {
+              "id": "roll_felix",
+              "label": "FELIX roll",
+              "crop": [
+                4,
+                384,
+                40,
+                70
+              ],
+              "edge": "left"
+            },
+            {
+              "id": "roll_yuki",
+              "label": "YUKI roll",
+              "crop": [
+                152,
+                384,
+                40,
+                70
+              ],
+              "edge": "left"
+            }
+          ]
+        }
+      },
+      "clues": [
+        "studio_tape"
+      ],
+      "hints": [
+        "Torn tape fits back together like a jigsaw: teeth into gaps.",
+        "Try the scrap's ends against the rolls. Does any fit exactly?",
+        "Something was torn from a roll after the scrap. Look at the copy's back.",
+        "Ines taped her note at 07:40. One end of her strip fits the scrap, the other fits a roll.",
+        "Scrap, then Ines's 07:40 strip, then the roll it came from."
+      ],
+      "answerHash": "036ab9330f9da4c1154c83059daa82c4fe1c9dcb1b13da0aaab33aae7e2e8cb4"
+    },
+    {
+      "id": "calliper",
+      "kind": "riddle",
+      "title": "Twenty-five",
+      "prompt": "Ines measured the copy's stretcher with her old calliper. How deep is it?",
+      "thumb": "calliper",
+      "config": {
+        "scene": "@art:calliper",
+        "format": "_ _ . _ _ mm",
+        "keys": "digits",
+        "feedback": {
+          "2588": "What does it read with nothing in its jaws?",
+          "3500": "Which bar can't digit 1 light?",
+          "3588": "Which bar can't digit 1 light?"
+        }
+      },
+      "clues": [
+        "stretcher"
+      ],
+      "hints": [
+        "Shut, it should read 00.00. On the block, 10.00. What does it actually show?",
+        "Some bars in the first two digits never light. Which? Compare with what the shut and block readings must be.",
+        "Digit 1 can't light its lower-left bar. Digit 2 can't light its lower-right bar.",
+        "And shut, it reads .88 too much. Take that off.",
+        "Digit 1 on the bar is a 2 missing a bar, not a 3."
+      ],
+      "answerHash": "7b7aa9f1f67dbf985c30350b671f9451c01af18734b5754a5f436b5dc9bdd37a"
+    },
+    {
+      "id": "yardcam",
+      "kind": "order",
+      "title": "Six stills",
+      "prompt": "The yard camera's clock was reset by Thursday's power cut. Put its six stills in order, earliest first.",
+      "thumb": "yardcam_yard_empty",
+      "config": {
+        "items": [
+          {
+            "id": "yard_walker",
+            "svg": "@art:yardcam_yard_walker",
+            "label": "Still A"
+          },
+          {
+            "id": "yard_margit",
+            "svg": "@art:yardcam_yard_margit",
+            "label": "Still B"
+          },
+          {
+            "id": "yard_redcoat",
+            "svg": "@art:yardcam_yard_redcoat",
+            "label": "Still C"
+          },
+          {
+            "id": "yard_parcel",
+            "svg": "@art:yardcam_yard_parcel",
+            "label": "Still D"
+          },
+          {
+            "id": "yard_empty",
+            "svg": "@art:yardcam_yard_empty",
+            "label": "Still E"
+          },
+          {
+            "id": "yard_fox",
+            "svg": "@art:yardcam_yard_fox",
+            "label": "Still F"
+          }
+        ],
+        "columns": 2
+      },
+      "clues": [
+        "parcel_in"
+      ],
+      "hints": [
+        "Something in every still only goes one way overnight.",
+        "The rain stopped at dusk. What does a puddle do all night?",
+        "The moon doesn't just sink. It rises, crosses and sets. Watch where it is left to right, not how high.",
+        "Biggest puddle first.",
+        "The cap with the parcel comes first, the red coat at dawn last."
+      ],
+      "wrongFeedback": "What does the puddle say?",
+      "answerHash": "95a9857fd5162730b57423f853d30327246250c1e5a8a191a44f9fbfe7ddbe49"
+    },
+    {
+      "id": "bidform",
+      "kind": "riddle",
+      "title": "R. Vey",
+      "prompt": "R. Vey blacked out a maximum bid. How much?",
+      "thumb": "bidform",
+      "config": {
+        "scene": "@art:bidform",
+        "format": "_ _ _ _ / _ _ _ _ _ _ _",
+        "feedback": {
+          "SIXHUNDRED": "That one's crossed out."
+        }
+      },
+      "clues": [
+        "max_bid"
+      ],
+      "hints": [
+        "The form was folded in half while the ink was still wet.",
+        "Wet ink prints onto the facing half, back to front.",
+        "Look on the right half, level with the black block.",
+        "Read it in a mirror, or right to left with each letter turned round.",
+        "There are two lines. One is struck out."
+      ],
+      "answerHash": "3aeb1c81a1e7a1be5e8ef6530248a8c36797177a7d040a768521e35345df0567"
+    },
+    {
+      "id": "caseboard",
+      "kind": "caseboard",
+      "title": "Where is The Blue Hour?",
+      "prompt": "Margit's list: every lot in the building big enough to hide a painting. Every clue says something about where it's hidden.",
+      "thumb": "caseboard",
+      "config": {
+        "question": "Which lot is The Blue Hour inside?",
+        "format": "_ _ _ _ _ _ _",
+        "clueStrip": true,
+        "cardColumns": 1,
+        "cards": [
+          {
+            "id": "lot_26",
+            "art": "@art:caseboard_balcony",
+            "label": "Lot 26, Balcony"
+          },
+          {
+            "id": "lot_9",
+            "art": "@art:caseboard_regatta",
+            "label": "Lot 9, Regatta"
+          },
+          {
+            "id": "lot_38",
+            "art": "@art:caseboard_seaside",
+            "label": "Lot 38, Seaside"
+          },
+          {
+            "id": "lot_21",
+            "art": "@art:caseboard_orchard",
+            "label": "Lot 21, Orchard"
+          },
+          {
+            "id": "lot_5",
+            "art": "@art:caseboard_village",
+            "label": "Lot 5, Village"
+          },
+          {
+            "id": "lot_33",
+            "art": "@art:caseboard_lantern",
+            "label": "Lot 33, Lantern"
+          },
+          {
+            "id": "lot_12",
+            "art": "@art:caseboard_hammock",
+            "label": "Lot 12, Hammock"
+          },
+          {
+            "id": "lot_m-07",
+            "art": "@art:caseboard_meadows",
+            "label": "Lot M-07, Meadows"
+          },
+          {
+            "id": "lot_17",
+            "art": "@art:caseboard_harvest",
+            "label": "Lot 17, Harvest"
+          },
+          {
+            "id": "lot_40",
+            "art": "@art:caseboard_caravan",
+            "label": "Lot 40, Caravan"
+          }
+        ]
+      },
+      "clues": [],
+      "final": true,
+      "requires": {
+        "clues": [
+          "from_photo",
+          "light_on",
+          "store_key",
+          "walked_out",
+          "blind_bins",
+          "studio_tape",
+          "stretcher",
+          "parcel_in",
+          "max_bid"
+        ]
+      },
+      "hints": [
+        "Take one clue at a time and strike every lot it rules out.",
+        "Each clue rules out exactly one lot.",
+        "Size: could a 61 x 46 canvas go in on its side?",
+        "Depth: it's the room behind the canvas that counts, not the frame.",
+        "The camera clue counts the annex as blind.",
+        "Only one portrait frame is left standing."
+      ],
+      "wrongFeedback": "Which clue does that one break?",
+      "answerHash": "870bf36a5f69852f936bbd691ffa2e242d77f72d8678cb94ce7fdb8d1e9f58a0"
+    }
+  ]
+}

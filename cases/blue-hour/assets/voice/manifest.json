@@ -1,0 +1,415 @@
+{
+  "generator": "tools/voices (Kokoro-82M)",
+  "clips": {
+    "arthur_call_01": {
+      "hash": "18383302105c051f",
+      "speaker": "Arthur",
+      "voice": "bm_george",
+      "speed": 1,
+      "phone": true,
+      "text": "Detective. Arthur Penrose. I gather the morning has been eventful.",
+      "seconds": 4.63,
+      "bytes": 28317
+    },
+    "arthur_call_02": {
+      "hash": "812540f0c54e46bd",
+      "speaker": "Arthur",
+      "voice": "bm_george",
+      "speed": 1,
+      "phone": true,
+      "text": "Two things from my side. Our lab has Ines's paint scraping. Modern alkyd, forced dry in a warm cabinet. Painted within the last month. A professional, working from a reproduction.",
+      "seconds": 11.91,
+      "bytes": 72093
+    },
+    "arthur_call_03": {
+      "hash": "4e5eebf0de5c6867",
+      "speaker": "Arthur",
+      "voice": "bm_george",
+      "speed": 1,
+      "phone": true,
+      "text": "And the money, since someone has to say it. The painting belongs to Theo Lindqvist until the hammer falls. If it's never found, we pay him one point six million on Monday.",
+      "seconds": 10.97,
+      "bytes": 66477
+    },
+    "arthur_call_04": {
+      "hash": "6b9b3db0af4ba7be",
+      "speaker": "Arthur",
+      "voice": "bm_george",
+      "speed": 1,
+      "phone": true,
+      "text": "And Mrs Ashgrove raised the house's own liability cover last month. Quite steeply. I mention it because I'm paid to.",
+      "seconds": 7.99,
+      "bytes": 48477
+    },
+    "arthur_call_05": {
+      "hash": "53f2f207c0c4c55e",
+      "speaker": "Arthur",
+      "voice": "bm_george",
+      "speed": 1,
+      "phone": true,
+      "text": "Only what sells tomorrow. Couriers and buyers, from two o'clock on Saturday.",
+      "seconds": 4.89,
+      "bytes": 29901
+    },
+    "arthur_call_06": {
+      "hash": "7b4fc429bae0c6b2",
+      "speaker": "Arthur",
+      "voice": "bm_george",
+      "speed": 1,
+      "phone": true,
+      "text": "Did he now. Grief is expensive, Detective. So is insurance.",
+      "seconds": 4.4,
+      "bytes": 27021
+    },
+    "arthur_vn_01": {
+      "hash": "39841b8452b39bf0",
+      "speaker": "Arthur",
+      "voice": "bm_george",
+      "speed": 1,
+      "phone": false,
+      "text": "Recovered before Monday. Meridian is in your debt, Detective. So, I suspect, is Mrs Ashgrove.",
+      "seconds": 6.75,
+      "bytes": 41133
+    },
+    "felix_vn_01": {
+      "hash": "3eb17ea78504888e",
+      "speaker": "Felix",
+      "voice": "am_adam",
+      "speed": 1,
+      "phone": false,
+      "text": "Detective, come and look at Kofi's night log. Every hour, round O K, round O K, in his best handwriting. Kofi has never written neatly in his life. Somebody's rewritten this page.",
+      "seconds": 10.65,
+      "bytes": 64461
+    },
+    "felix_vn_02": {
+      "hash": "6a4c20972f32edfc",
+      "speaker": "Felix",
+      "voice": "am_adam",
+      "speed": 1,
+      "phone": false,
+      "text": "Forget the keys for a second. The yard door was unlatched when I came in this morning, I told Margit at seven. And there's a trail in the bay, boot prints in plaster, coming in from the yard straight to the lift. Someone came in from outside. I'll send you a picture.",
+      "seconds": 14.24,
+      "bytes": 86061
+    },
+    "felix_vn_03": {
+      "hash": "adcb728701ef26bc",
+      "speaker": "Felix",
+      "voice": "am_adam",
+      "speed": 1,
+      "phone": false,
+      "text": "Detective, I've been thinking. If it's still in the building, could it be inside something that sells tomorrow? Margit's printing a list of every frame big enough. I'll bring it up.",
+      "seconds": 9.28,
+      "bytes": 56253
+    },
+    "felix_vn_04": {
+      "hash": "da7276ec1299015e",
+      "speaker": "Felix",
+      "voice": "am_adam",
+      "speed": 1,
+      "phone": false,
+      "text": "They're outsourcing the handling in January. Twenty-two years and a letter. I carried every great picture this house ever sold, and not one of them ever knew my name.",
+      "seconds": 9.2,
+      "bytes": 55821
+    },
+    "felix_vn_05": {
+      "hash": "5ec762f9ba259467",
+      "speaker": "Felix",
+      "voice": "am_adam",
+      "speed": 1,
+      "phone": false,
+      "text": "I wanted one to leave with me. That's all. Just one.",
+      "seconds": 2.81,
+      "bytes": 17517
+    },
+    "felix_vn_06": {
+      "hash": "73561f1819cdd7af",
+      "speaker": "Felix",
+      "voice": "am_adam",
+      "speed": 1,
+      "phone": false,
+      "text": "You made it look easy, Detective. It wasn't easy.",
+      "seconds": 2.75,
+      "bytes": 17085
+    },
+    "ines_vn_01": {
+      "hash": "fd1c8769dff15d9d",
+      "speaker": "Ines",
+      "voice": "af_nicole",
+      "speed": 1,
+      "phone": false,
+      "text": "The brushwork is right. The colours are right. But it's too perfect, like it was painted from a photograph. A painter looking at the real thing makes choices. This makes none.",
+      "seconds": 15.52,
+      "bytes": 93693
+    },
+    "ines_vn_02": {
+      "hash": "73a59f7f5f36ffb9",
+      "speaker": "Ines",
+      "voice": "af_nicole",
+      "speed": 1,
+      "phone": false,
+      "text": "My tape. Of course it's my tape. I paint, I found it, and now my tape. I left at a quarter past eight, my badge says so, and I never came back. Somebody walked into my studio, used my roll, and left it on my bench for me to find. Somebody wants it to be me, Detective.",
+      "seconds": 25.88,
+      "bytes": 155901
+    },
+    "ines_vn_03": {
+      "hash": "098a66702bcf9046",
+      "speaker": "Ines",
+      "voice": "af_nicole",
+      "speed": 1,
+      "phone": false,
+      "text": "All right. If you think it's hidden inside something, you need to know how much room it needs. The copyist matched our stretcher exactly. I'll measure theirs. My calliper's old, I dropped it in two thousand nine. I read it by habit.",
+      "seconds": 20.99,
+      "bytes": 126525
+    },
+    "ines_vn_04": {
+      "hash": "193adc86970a649c",
+      "speaker": "Ines",
+      "voice": "af_nicole",
+      "speed": 1,
+      "phone": false,
+      "text": "She's warmer than the copy. You can see the choices.",
+      "seconds": 4.27,
+      "bytes": 26157
+    },
+    "kofi_call_01": {
+      "hash": "f3b956d08818243e",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": true,
+      "text": "Detective. This is Kofi. Felix sent me the photo. I know what you're thinking.",
+      "seconds": 4.79,
+      "bytes": 29325
+    },
+    "kofi_call_02": {
+      "hash": "2fc6aae976931654",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": true,
+      "text": "Yes, I go up to the roof. Every night, five past two. There is no signal at the desk, and on the roof there is.",
+      "seconds": 7.18,
+      "bytes": 43725
+    },
+    "kofi_call_03": {
+      "hash": "42c2971202be8dc3",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": true,
+      "text": "My daughter Ama is studying far away. My two in the morning is her afternoon. Twenty minutes, then I come down. Twelve years, nothing ever happened.",
+      "seconds": 9.83,
+      "bytes": 59565
+    },
+    "kofi_call_04": {
+      "hash": "07bac06ea5357fb8",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": true,
+      "text": "Last night I came down the stairs and the studio window was bright across the light well. I thought: Ines left her lamp on again.",
+      "seconds": 8.18,
+      "bytes": 49629
+    },
+    "kofi_call_05": {
+      "hash": "e81af11bd1f763d5",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": true,
+      "text": "At half past five I got frightened for my job. Everybody is frightened for their job here this winter. So I wrote the page again. I am sorry.",
+      "seconds": 9.27,
+      "bytes": 56253
+    },
+    "kofi_vn_01": {
+      "hash": "839b0485e0280d96",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": false,
+      "text": "Every night at two I send Ama a picture of my noodles so she knows I am eating. This is last night, one fifty-nine, just before I went up.",
+      "seconds": 9.6,
+      "bytes": 58125
+    },
+    "kofi_vn_02": {
+      "hash": "e6a55df0eb808328",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": false,
+      "text": "And the roof key and the ladder-chain key, they live on my belt all night. Nobody else can take them.",
+      "seconds": 6.15,
+      "bytes": 37533
+    },
+    "kofi_vn_03": {
+      "hash": "851d3a0b9a8c0da7",
+      "speaker": "Kofi",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": false,
+      "text": "Ama says you are a very clever person. I told her I knew it this morning.",
+      "seconds": 4.95,
+      "bytes": 30333
+    },
+    "margit_call_01": {
+      "hash": "8b83a6844b09f688",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": true,
+      "text": "Detective? Margit Ashgrove. Ashgrove's, on the canal. Arthur Penrose gave me your number.",
+      "seconds": 5.33,
+      "bytes": 32637
+    },
+    "margit_call_02": {
+      "hash": "164afc01f10b4b88",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": true,
+      "text": "We sell The Blue Hour tomorrow at eleven. Ottilie Brandt, nineteen eleven. Estimate one point two million.",
+      "seconds": 6.13,
+      "bytes": 37389
+    },
+    "margit_call_03": {
+      "hash": "efaf009833dcd077",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": true,
+      "text": "Our restorer has just put it under her lamp.",
+      "seconds": 2.51,
+      "bytes": 15645
+    },
+    "margit_call_04": {
+      "hash": "464f51cb170efc5a",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": true,
+      "text": "It isn't it. It's a copy. A good one.",
+      "seconds": 2.22,
+      "bytes": 13917
+    },
+    "margit_call_05": {
+      "hash": "d9cbcf3de27b8e36",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": true,
+      "text": "Nobody broke in. The alarms were quiet all night. Please come now.",
+      "seconds": 3.86,
+      "bytes": 23709
+    },
+    "margit_vn_01": {
+      "hash": "61466239fcf882ba",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": false,
+      "text": "Detective, I've had our security firm check the camera in the basement. It recorded no motion at all last night. Not a mouse. So I really don't think anyone went down there.",
+      "seconds": 9.76,
+      "bytes": 59133
+    },
+    "margit_vn_02": {
+      "hash": "35b5f4c9e865b88d",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": false,
+      "text": "The yard camera only saves a picture when something moves. Our power blipped at dusk on Thursday and it lost its clock. Every picture from last night says midnight. Here are all six, I've no idea in what order.",
+      "seconds": 11.63,
+      "bytes": 70365
+    },
+    "margit_vn_03": {
+      "hash": "c265b0361a5f1692",
+      "speaker": "Margit",
+      "voice": "bf_emma",
+      "speed": 1,
+      "phone": false,
+      "text": "And the maximum bid's been scribbled out with a marker. Solid black. I can't read a thing.",
+      "seconds": 4.91,
+      "bytes": 30045
+    },
+    "theo_call_01": {
+      "hash": "aa3a2fa6f91fcefe",
+      "speaker": "Theo",
+      "voice": "bm_lewis",
+      "speed": 1,
+      "phone": true,
+      "text": "I'm sorry about the voice note. I'd had two drinks.",
+      "seconds": 3.14,
+      "bytes": 19389
+    },
+    "theo_call_02": {
+      "hash": "1aa491d529a41376",
+      "speaker": "Theo",
+      "voice": "bm_lewis",
+      "speed": 1,
+      "phone": true,
+      "text": "My grandmother used to say the painting didn't need a wall, it needed a window. She'd move it around the house with the light.",
+      "seconds": 7.08,
+      "bytes": 43005
+    },
+    "theo_call_03": {
+      "hash": "6d60227d5e626a5d",
+      "speaker": "Theo",
+      "voice": "bm_lewis",
+      "speed": 1,
+      "phone": true,
+      "text": "She said you never really see a picture until you've seen it in the wrong place.",
+      "seconds": 4.48,
+      "bytes": 27453
+    },
+    "theo_call_04": {
+      "hash": "05f800bb4ff12e4b",
+      "speaker": "Theo",
+      "voice": "bm_lewis",
+      "speed": 1,
+      "phone": true,
+      "text": "Is it close? You sound like it's close.",
+      "seconds": 2.56,
+      "bytes": 15933
+    },
+    "theo_vn_01": {
+      "hash": "4791e4f3fe317e94",
+      "speaker": "Theo",
+      "voice": "bm_lewis",
+      "speed": 1,
+      "phone": false,
+      "text": "That's my grandmother's hallway, nineteen seventy-eight. It hung there my whole childhood. I took it off that wall myself. Please. Find it.",
+      "seconds": 8.62,
+      "bytes": 52365
+    },
+    "theo_vn_02": {
+      "hash": "39972be77eb80b89",
+      "speaker": "Theo",
+      "voice": "bm_lewis",
+      "speed": 1,
+      "phone": false,
+      "text": "Felix told me about the umbrella. Yes, it's mine. Yes, I went up to the studio at five to ten and asked for two minutes with her. I cried, all right? I'm thirty-six and I cried at a painting. My family haven't spoken to me since I put her up for sale. If you think I'd swap her for a copy, check my bank. I was in a taxi at five past ten.",
+      "seconds": 20.36,
+      "bytes": 122781
+    },
+    "yuki_vn_01": {
+      "hash": "13c1cb7908976a2c",
+      "speaker": "Yuki",
+      "voice": "af_sky",
+      "speed": 1,
+      "phone": false,
+      "text": "Here's the catalogue shot. Full resolution. I'm so sorry about the reflection in the top corner, I always get one off the varnish.",
+      "seconds": 7.45,
+      "bytes": 45309
+    },
+    "yuki_vn_02": {
+      "hash": "98ac929e41e8940f",
+      "speaker": "Yuki",
+      "voice": "af_sky",
+      "speed": 1,
+      "phone": false,
+      "text": "That's my raw file. Nobody outside the building has it. I checked the log. It was opened the evening I shot it, at seven forty, on the handlers' shared tablet. The one with the code on a sticky note. Anyone could have used it.",
+      "seconds": 12.43,
+      "bytes": 75117
+    }
+  }
+}

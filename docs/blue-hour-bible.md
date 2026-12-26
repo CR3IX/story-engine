@@ -1,6 +1,6 @@
 # THE BLUE HOUR: story bible (case 2, `cases/blue-hour/`)
 
-Story director, Dec 26, 2026. Evidence spec: `docs/blue-hour-evidence.md`. Proof: `npx tsx tools/puzzle-checks/blue-hour.ts`. Story: `cases/blue-hour/story.ink`. Answers: `cases/blue-hour/solutions.ts`. Panel: `docs/blue-hour-panel.md`.
+Story director, Dec 26, 2026. Evidence spec: `docs/blue-hour-evidence.md`. Proof: `npx tsx tools/puzzle-checks/blue-hour.ts`. Story: `cases/blue-hour/story.ink`. Answers: `cases/blue-hour/solutions.json`. Panel: `docs/blue-hour-panel.md`.
 
 ## Logline
 

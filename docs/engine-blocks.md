@@ -32,6 +32,18 @@ Delivery: entries are appended at once and delivered one at a time (`save.delive
 - Solving reveals its clues `{ id, title, text, art? }` at once; story clues appear when their line is delivered. Clues live on the Clue sheet until the case closes.
 - Finale: kind `caseboard`, `final: true`: all collected clues as pinned cards (tap to expand), optional scene, the final question and answer slots (shared `AnswerSlots`). No red string, no timer. The v1 `board` (pin clues on picture details) remains available as another kind.
 
+## Generic evidence options (added for The Blue Hour, usable by any case)
+All are config options on existing kinds; no case knowledge in `src/`. Pure geometry lives in `src/blocks/ui/draw.ts`, shared UI in `src/blocks/ui/Compare.tsx`; both are re-exported by the plug-in API.
+- **Draw layer tools** (`draw` on riddle and scene pick): `true` is the free highlighter; `{ "tool": "line" }` draws straight lines; `{ "from": [x, y], "ray": true, "max": 4 }` anchors every line at a point and runs it on to the edge of the scene, or of a `bounds` box such as the walls of a plan (sightlines from a camera, a lamp, a window). `max` keeps the newest lines, `label` names the button.
+- **Scene pick** (`pick` with `scene` + `regions`): tap parts of one picture instead of tiles. Regions are rectangles `{x,y,w,h}`, circles `{cx,cy,r}` or polygons `{points}`, each with an optional `label` and a `response` said when a wrong pick includes it. `count` is shown ("Find 4"). Draw, Zoom and Compare work as in a riddle.
+- **Compare tray** (`compare` on riddle and scene pick): `{ title, items: [{ id, label, crop: [x,y,w,h], svg?, edge? }] }`. Tap any two to see them side by side at one scale; `edge: "right"` goes on the left so two torn edges face each other; Swap and Clear.
+- **Scene variants** (riddle `variants` + `sceneLabel`): switch between versions of a scene (lit from the other side, before and after).
+- **Case board cards and clue strip** (caseboard `cards`, `cardColumns`, `clueStrip`): candidate cards the player taps to strike out (a note, never checked; Zoom per card), and every clue as a chip in a strip pinned to the bottom of the screen, readable while the cards and the answer stay in view.
+- **Voice note with a photo**: a line with both `#voice` and `#photo` shows the photo in the voice bubble.
+- Checker: a config `@art:` key that doesn't resolve is now reported by name (the loader leaves it as written); region lists and case board cards are checked.
+
+Why config options and not plug-ins: each is a presentation tool any visual case can want (sightlines, edge matching, many candidates on one board). Built once in the core blocks they are tested, look like the rest of the game and cost a new case nothing but data. A plug-in is still the place for a mechanic only one case uses.
+
 ## Audio
 - Music: `#music:<id>` resolves to `assets/music/<id>.*` in the case, else the shared `public/audio/music/<id>.mp3` (made by `npm run music`); missing tracks are silent and only warn in validation.
 - Voices: `npm run voices -- <id>` (tools/voices, Kokoro) reads `voices` in case.json and renders every `#voice` line, including `#incall` lines (telephone band-pass by default), to `assets/voice/<clip>.mp3`; re-runnable by hash. The validator fails if a `#voice` line has no clip.
