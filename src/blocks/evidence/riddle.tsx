@@ -2,18 +2,20 @@
  * Visual riddles (a scene, answer slots, optional highlighter, hideable tiles, gallery)
  * and the evidence board (pin pieces on details, Check counts right pins).
  */
-import { useMemo, useRef, useState, type FC, type PointerEvent as RPE } from 'react';
-import type { ViewProps } from './views';
+import { useRef, useState, type FC, type PointerEvent as RPE } from 'react';
+import type { EvidenceViewProps as ViewProps } from '../types';
 import type { BoardConfig, RiddleConfig } from './logic';
-import { sha256 } from '../engine/sha256';
-import { sfx } from '../ui/sound';
+import { sha256 } from '../../engine/sha256';
+import { sfx } from '../../audio/audio';
+import { Viewer } from '../ui/Viewer';
+import { AnswerSlots, useAnswerSlots } from '../ui/AnswerSlots';
 
-const viewBox = (svg: string): [number, number] => {
+export const viewBox = (svg: string): [number, number] => {
   const m = /viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)/.exec(svg);
   return m ? [Number(m[1]), Number(m[2])] : [300, 300];
 };
 /** Inner markup of an <svg> string so it can sit inside another svg. */
-const inner = (svg: string) => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+export const inner = (svg: string) => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 
 type Stroke = number[]; // x0,y0,x1,y1,... in scene units
 
@@ -29,7 +31,7 @@ interface SceneProps {
 }
 
 /** The scene as one svg: picture, reflowing tiles, highlighter strokes. */
-function Scene({ svg, strokes = [], drawing, onStroke, hide, hidden = [], onTile, overlay }: SceneProps) {
+export function Scene({ svg, strokes = [], drawing, onStroke, hide, hidden = [], onTile, overlay }: SceneProps) {
   const [w, h] = viewBox(svg);
   const ref = useRef<SVGSVGElement>(null);
   const cur = useRef<Stroke | null>(null);
@@ -100,54 +102,25 @@ function Scene({ svg, strokes = [], drawing, onStroke, hide, hidden = [], onTile
   );
 }
 
-/** Full-screen viewer with zoom; pans by native scrolling. */
-function Viewer({ children, onClose, title, start = 2 }: { children: React.ReactNode; onClose: () => void; title: string; start?: number }) {
-  const [z, setZ] = useState(start);
-  return (
-    <div className="viewer" role="dialog" aria-label={title}>
-      <div className="viewerbar">
-        <button className="ghost" onClick={() => setZ(Math.max(0, z - 1))} aria-label="Zoom out">−</button>
-        <span className="muted">{z === 0 ? 'Whole' : `${z}×`}</span>
-        <button className="ghost" onClick={() => setZ(Math.min(5, z + 1))} aria-label="Zoom in">+</button>
-        <span style={{ flex: 1 }} />
-        <button className="primary" onClick={onClose}>Done</button>
-      </div>
-      <div className={`viewerpane ${z === 0 ? 'fit' : ''}`}>
-        <div style={z === 0 ? { height: '100%' } : { width: `${z * 100}%` }}>{children}</div>
-      </div>
-    </div>
-  );
-}
-
-/** Slot layout from a format string. */
-function parseFormat(format: string) {
-  const parts: ({ k: 'slot'; n: number } | { k: 'fixed'; c: string } | { k: 'gap' })[] = [];
-  let n = 0;
-  for (const c of format) {
-    if (c === '_') parts.push({ k: 'slot', n: n++ });
-    else if (c === ' ') parts.push({ k: 'gap' });
-    else parts.push({ k: 'fixed', c });
-  }
-  return { parts, count: n };
-}
-
 interface RiddleDraft {
   text?: string;
   strokes?: Stroke[];
   hidden?: number[];
 }
 
-export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ puzzle, solved, answer, draft, setDraft, submit }) => {
-  const c = puzzle.config;
+export const riddleKeys = (c: { format?: string; keys?: 'digits' | 'letters' }) =>
+  c.keys ?? (/^[\s_:./-]*$/.test(c.format ?? '') && /:/.test(c.format ?? '') ? 'digits' : 'letters');
+
+export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
+  const c = evidence.config;
   const d: RiddleDraft = draft && typeof draft === 'object' ? (draft as RiddleDraft) : {};
-  const fmt = useMemo(() => parseFormat(c.format ?? '_ _ _ _ _'), [c.format]);
-  const digits = c.keys === 'digits' || (!c.keys && /^[\s_:./-]*$/.test(c.format ?? '') && /:/.test(c.format ?? ''));
+  const format = c.format ?? '_ _ _ _ _';
+  const keys = riddleKeys(c);
+  const { fmt } = useAnswerSlots(format, keys);
   const text = solved ? String(answer ?? '') : (d.text ?? '');
   const [drawing, setDrawing] = useState(false);
   const [zoom, setZoom] = useState<string | null>(null);
-  const input = useRef<HTMLInputElement>(null);
   const set = (p: Partial<RiddleDraft>) => setDraft({ ...d, ...p });
-  const clean = (s: string) => s.toUpperCase().replace(digits ? /[^0-9]/g : /[^A-Z0-9]/g, '').slice(0, fmt.count);
   const tryIt = () => {
     if (text.length < fmt.count) return;
     const fb = c.feedback?.[text];
@@ -224,44 +197,14 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ puzzle, solved, answer
         <span>Not all details will be important.</span>
         <span>Finding the answer may require multiple steps.</span>
       </p>
-      <div className="slots" onClick={() => input.current?.focus()}>
-        <span className="slotlabel">Answer</span>
-        <div className="slotrow">
-          {fmt.parts.map((p, i) =>
-            p.k === 'gap' ? (
-              <span key={i} className="slotgap" />
-            ) : p.k === 'fixed' ? (
-              <span key={i} className="slotfixed">{p.c}</span>
-            ) : (
-              <span key={i} className={`slot ${p.n === text.length && !solved ? 'cur' : ''} ${solved ? 'ok' : ''}`}>
-                {text[p.n] ?? ''}
-              </span>
-            ),
-          )}
-        </div>
-        {!solved && (
-          <input
-            ref={input}
-            className="slotinput"
-            value={text}
-            inputMode={digits ? 'numeric' : 'text'}
-            autoCapitalize="characters"
-            autoCorrect="off"
-            autoComplete="off"
-            spellCheck={false}
-            aria-label="Type your answer"
-            onChange={(e) => set({ text: clean(e.target.value) })}
-            onKeyDown={(e) => e.key === 'Enter' && tryIt()}
-          />
-        )}
-      </div>
+      <AnswerSlots format={format} keys={keys} value={text} onChange={(v) => set({ text: v })} onSubmit={tryIt} solved={solved} />
       {!solved && (
         <button className="primary" disabled={text.length < fmt.count} onClick={tryIt}>
           Check answer
         </button>
       )}
       {zoom && (
-        <Viewer title={puzzle.title} onClose={() => setZoom(null)} start={zoom === 'whole' ? 0 : 2}>
+        <Viewer title={evidence.title} onClose={() => setZoom(null)} start={zoom === 'whole' ? 0 : 1}>
           {zoom === 'scene' || zoom === 'whole' ? sceneEl : <span className="art" dangerouslySetInnerHTML={{ __html: c.gallery![Number(zoom.slice(1))].svg }} />}
         </Viewer>
       )}
@@ -277,18 +220,18 @@ interface BoardDraft {
   last?: number;
 }
 
-export const BoardView: FC<ViewProps<BoardConfig>> = ({ puzzle, solved, answer, draft, setDraft, submit, pieces }) => {
-  const c = puzzle.config;
+export const BoardView: FC<ViewProps<BoardConfig>> = ({ evidence, solved, answer, draft, setDraft, submit, clues }) => {
+  const c = evidence.config;
   const d: BoardDraft = draft && typeof draft === 'object' ? (draft as BoardDraft) : {};
   const pins: Record<string, string> = solved ? ((answer as Record<string, string>) ?? {}) : (d.pins ?? {});
   const [card, setCard] = useState(c.cards[0].id);
   const [sel, setSel] = useState<string | null>(null);
   const [zoom, setZoom] = useState(false);
   const set = (p: Partial<BoardDraft>) => setDraft({ ...d, ...p });
-  const byId = Object.fromEntries(pieces.map((p) => [p.id, p]));
-  const tray = c.pieces;
+  const byId = Object.fromEntries(clues.map((p) => [p.id, p]));
+  const tray = c.clues;
   const num = (p: string) => tray.indexOf(p) + 1;
-  const right = (p: string) => !!pins[p] && sha256(`pin:${puzzle.id}:${p}@${pins[p]}`) === c.pinHashes[p];
+  const right = (p: string) => !!pins[p] && sha256(`pin:${evidence.id}:${p}@${pins[p]}`) === c.pinHashes[p];
   const fails = d.fails ?? 0;
   const ticked = (cardId: string) => {
     if (solved) return true;
@@ -362,10 +305,10 @@ export const BoardView: FC<ViewProps<BoardConfig>> = ({ puzzle, solved, answer, 
     <div className="pinboard">
       {c.question && <div className="boardq art" dangerouslySetInnerHTML={{ __html: c.question }} />}
       <p className="rulecards">
-        <span>Pin each piece on the one thing in these pictures that it explains. One piece per thing.</span>
+        <span>Pin each clue on the one thing in these pictures that it explains. One clue per thing.</span>
         <span>Not all details will be important.</span>
       </p>
-      <div className="tabs" role="tablist">
+      <div className="cardtabs" role="tablist">
         {c.cards.map((x) => (
           <button key={x.id} role="tab" aria-selected={x.id === card} className={x.id === card ? 'tab on' : 'tab'} onClick={() => setCard(x.id)}>
             {x.title}
@@ -378,7 +321,7 @@ export const BoardView: FC<ViewProps<BoardConfig>> = ({ puzzle, solved, answer, 
       </div>
       <div className="scenetools">
         <button className="ghost" onClick={() => setZoom(true)}>Zoom</button>
-        <span className="muted">{sel ? `Now tap the detail that piece ${num(sel)} explains.` : 'Tap a piece, then a detail.'}</span>
+        <span className="muted">{sel ? `Now tap the detail that clue ${num(sel)} explains.` : 'Tap a clue, then a detail.'}</span>
       </div>
       <div className="tray">
         {tray.map((p) => {
@@ -397,7 +340,7 @@ export const BoardView: FC<ViewProps<BoardConfig>> = ({ puzzle, solved, answer, 
             >
               <span className="tilenum">{num(p)}</span>
               <span className="art" dangerouslySetInnerHTML={{ __html: c.tiles[p] ?? '' }} />
-              <span className="tilecap">{piece?.value ?? p}</span>
+              <span className="tilecap">{piece?.title ?? p}</span>
               {at && <span className="tileat">on {c.cards.find((x) => at.startsWith(`${x.id}.`))?.title}</span>}
             </button>
           );
@@ -405,11 +348,11 @@ export const BoardView: FC<ViewProps<BoardConfig>> = ({ puzzle, solved, answer, 
       </div>
       {!solved && (
         <button className="primary" disabled={!all} onClick={check}>
-          {all ? 'Check the board' : `Pin all ${tray.length} pieces to check`}
+          {all ? 'Check the board' : `Pin all ${tray.length} clues to check`}
         </button>
       )}
       {zoom && (
-        <Viewer title={cur.title} onClose={() => setZoom(false)}>
+        <Viewer title={cur.title} onClose={() => setZoom(false)} start={1}>
           {sceneEl}
         </Viewer>
       )}

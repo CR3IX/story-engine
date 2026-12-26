@@ -1,0 +1,164 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "quiet-vault",
+    "version": 1,
+    "title": "The Quiet Vault",
+    "blurb": "An emerald vanishes from a locked vault. The cameras saw nothing. The dial wasn't forced. Somebody was very patient.",
+    "minutes": [
+      5,
+      10
+    ],
+    "difficulty": 2,
+    "tags": [
+      "heist",
+      "sample",
+      "plug-ins"
+    ],
+    "sample": true,
+    "cover": "cover",
+    "order": 2
+  },
+  "characters": {
+    "Kapoor": {
+      "name": "Mr Kapoor",
+      "art": "kapoor",
+      "role": "Director, Kapoor and Sons"
+    },
+    "Ananya": {
+      "name": "Ananya",
+      "art": "ananya",
+      "role": "Security systems",
+      "color": "#c9a7ff"
+    },
+    "Vikram": {
+      "name": "Vikram",
+      "art": "vikram",
+      "role": "Night guard",
+      "color": "#9fc2ad"
+    }
+  },
+  "voices": {
+    "Kapoor": "older_man",
+    "Ananya": "woman_young",
+    "Vikram": "man_rough"
+  },
+  "clues": [
+    {
+      "id": "loop",
+      "title": "The cameras were looped",
+      "text": "The 01:20 still shows the wall clock at 1:50. Someone fed the recorder later footage, and that can only be done from the guard booth.",
+      "art": "cctv_0120"
+    },
+    {
+      "id": "combo",
+      "title": "The dial gives itself away",
+      "text": "The vault opens with 15, 78, 42: the three worn numbers, in the order of Kapoor's note. Anyone who watched his hand from the booth window every morning could learn it."
+    },
+    {
+      "id": "button",
+      "title": "A brass button",
+      "text": "A uniform button was lying under the vault shelf. Vikram's jacket was missing one at shift change.",
+      "art": "button"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "stills",
+      "kind": "riddle",
+      "title": "Three camera stills",
+      "prompt": "Corridor B at 01:10, 01:20 and 01:30. One of these stills is lying. When was the lying one really filmed?",
+      "thumb": "cctv_0120",
+      "config": {
+        "scene": "@art:stills",
+        "format": "_:__",
+        "keys": "digits",
+        "gallery": [
+          {
+            "label": "01:10",
+            "svg": "@art:cctv_0110"
+          },
+          {
+            "label": "01:20",
+            "svg": "@art:cctv_0120"
+          },
+          {
+            "label": "01:30",
+            "svg": "@art:cctv_0130"
+          }
+        ],
+        "feedback": {
+          "120": "That's what the timestamp claims. What else in the frame tells the time?"
+        }
+      },
+      "answerHash": "c566aa415aa08584e2765880da44c554b58243e88c759e84697bf2be8ae209bd",
+      "clues": [
+        "loop"
+      ],
+      "hints": [
+        "Each still tells the time twice.",
+        "Compare the timestamp in the corner with the clock on the wall.",
+        "In the 01:20 still, the wall clock disagrees.",
+        "The wall clock in that still says ten to two."
+      ]
+    },
+    {
+      "id": "dial",
+      "kind": "safedial",
+      "title": "The vault dial",
+      "prompt": "Mr Kapoor turns this dial three times every morning, and years of fingers have worn the brass where he stops. Open the vault.",
+      "thumb": "cctv_dial",
+      "config": {
+        "max": 100,
+        "count": 3,
+        "worn": [
+          15,
+          42,
+          78
+        ],
+        "note": "small · big · middle"
+      },
+      "answerHash": "5ecbc3ba1b39842d7607cb376a49644bd7bd7ffc8bfdbce4afb3364778eb4edb",
+      "clues": [
+        "combo"
+      ],
+      "hints": [
+        "Look closely at the dial: three numbers are rubbed brighter than the rest.",
+        "The bright numbers are 15, 42 and 78.",
+        "The note in his drawer gives the order: small, big, middle.",
+        "15, then 78, then 42."
+      ]
+    },
+    {
+      "id": "board",
+      "kind": "caseboard",
+      "title": "The case board",
+      "prompt": "Three clues on Mr Kapoor's wall. Who opened the vault?",
+      "thumb": "suspects",
+      "config": {
+        "question": "Who opened the vault?",
+        "format": "______",
+        "scene": "@art:suspects",
+        "feedback": {
+          "KAPOOR": "Mr Kapoor knows his own combination. Why would he need to loop the cameras from the booth?",
+          "ANANYA": "Ananya found the loop for you. Whose jacket lost a button?"
+        }
+      },
+      "answerHash": "7cc7361f2c4abcbdf586d6b09a2adc905c64c2eb6b5046394431aadec45e9d28",
+      "clues": [],
+      "hints": [
+        "Who could patch footage into the recorder?",
+        "Who could watch Kapoor's hand on the dial every morning?",
+        "Whose jacket was missing a button?"
+      ],
+      "requires": {
+        "clues": [
+          "loop",
+          "combo",
+          "button"
+        ]
+      },
+      "final": true
+    }
+  ]
+}

@@ -1,14 +1,26 @@
-import { devCases } from './cases';
-import { library } from '../cases/index';
+/** Checks every case folder (npm run validate; also runs before every build). */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { caseFolders, loadCase, loadSolutions } from './cases';
 import { checkCase } from './checkCase';
 
+export const sharedMusic = (id: string) => ['mp3', 'ogg', 'm4a'].some((x) => existsSync(join(import.meta.dirname, '..', 'public', 'audio', 'music', `${id}.${x}`)));
+
 let failed = false;
-for (const [id, c] of Object.entries(devCases)) {
-  const def = await c.load();
-  const errs = checkCase(def, await c.solutions());
-  if (def.meta.id !== id) errs.push(`case id "${def.meta.id}" doesn't match its folder "${id}"`);
-  if (!library.some((e) => e.meta.id === id)) errs.push('not listed in cases/index.ts');
-  console.log(errs.length ? `✗ ${id}\n  - ${errs.join('\n  - ')}` : `✓ ${id}`);
+for (const folder of caseFolders()) {
+  let errs: string[] = [];
+  let warns: string[] = [];
+  try {
+    const def = await loadCase(folder);
+    const r = await checkCase(def, { solutions: loadSolutions(folder), sharedMusic });
+    errs = r.errors;
+    warns = r.warnings;
+    if (def.meta.id !== folder) errs.push(`case id "${def.meta.id}" doesn't match its folder "${folder}"`);
+  } catch (e) {
+    errs = [(e as Error).message];
+  }
+  console.log(errs.length ? `✗ ${folder}\n  - ${errs.join('\n  - ')}` : `✓ ${folder}`);
+  for (const w of warns) console.log(`  ! ${w}`);
   failed ||= errs.length > 0;
 }
 process.exit(failed ? 1 : 0);

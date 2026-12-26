@@ -103,6 +103,7 @@ export async function createStore(): Promise<SaveStore> {
 /** Upgrades older saves. Add a step here whenever CaseSave's shape changes. */
 export function migrate(raw: any): CaseSave | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
-  if (raw.schema === 1) return raw as CaseSave;
+  // Schema 1 (engine v1, puzzles and pieces) can't be followed: those cases start fresh.
+  if (raw.schema === 2) return raw as CaseSave;
   return undefined;
 }

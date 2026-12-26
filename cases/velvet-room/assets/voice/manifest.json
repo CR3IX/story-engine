@@ -1,0 +1,85 @@
+{
+  "generator": "tools/voices (Kokoro-82M)",
+  "clips": {
+    "kale_1": {
+      "hash": "8bec9a37a473a3a6",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "This is Inspector Kale. I hear you're poking around the Velvet Room at two in the morning.",
+      "seconds": 5.39,
+      "bytes": 32925
+    },
+    "kale_2": {
+      "hash": "37fc7c43a476e126",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "Bhatt's photo says she did. Her red coat, at his safe. The clock on the wall says ten to three.",
+      "seconds": 5.88,
+      "bytes": 35805
+    },
+    "kale_3": {
+      "hash": "16a9fe47bb953a35",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "Between you and me, Bhatt owes money to half the harbour. If that ledger vanishes, so do his debts. And the insurance pays out.",
+      "seconds": 7.1,
+      "bytes": 43149
+    },
+    "kale_4": {
+      "hash": "87a576069059eb74",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "I'm sending you the photo. Find me something real before morning.",
+      "seconds": 4.29,
+      "bytes": 26301
+    },
+    "kale_5": {
+      "hash": "acddc9178bc2a1f6",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": false,
+      "text": "Green ink on a setlist, a photograph taken in a mirror, and a man who pawns his own debts. You've got a cunning mind, detective.",
+      "seconds": 7.76,
+      "bytes": 47181
+    },
+    "rosa_1": {
+      "hash": "1d0f3b81619df840",
+      "speaker": "Rosa",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "They're saying I stole Mr Bhatt's ledger. The black one, with every debt in this city written in it. I didn't. I was on stage all night. Please, come before the police do.",
+      "seconds": 10.03,
+      "bytes": 60717
+    },
+    "rosa_2": {
+      "hash": "c0fc08f9a60bdafd",
+      "speaker": "Rosa",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Mr Bhatt signs everything in green. That fountain pen of his. He's very proud of it.",
+      "seconds": 5.16,
+      "bytes": 31485
+    },
+    "rosa_3": {
+      "hash": "1e1259f7becdee2d",
+      "speaker": "Rosa",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "I'm singing tonight. The first song is for you.",
+      "seconds": 2.57,
+      "bytes": 16077
+    }
+  }
+}

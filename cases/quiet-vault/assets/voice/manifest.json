@@ -1,0 +1,55 @@
+{
+  "generator": "tools/voices (Kokoro-82M)",
+  "clips": {
+    "ananya_1": {
+      "hash": "5a56133bab2c4f70",
+      "speaker": "Ananya",
+      "voice": "af_bella",
+      "speed": 1.03,
+      "phone": false,
+      "text": "The recorder takes its feed through the guard booth. Someone patched in footage from later in the night, so the corridor looked empty while they walked down it.",
+      "seconds": 8.26,
+      "bytes": 50205
+    },
+    "ananya_2": {
+      "hash": "3a2888a7be39bef2",
+      "speaker": "Ananya",
+      "voice": "af_bella",
+      "speed": 1.03,
+      "phone": false,
+      "text": "Loop the cameras, learn the dial, walk right in. He forgot the one thing a camera can't loop: the clock on the wall.",
+      "seconds": 7.07,
+      "bytes": 43005
+    },
+    "kapoor_1": {
+      "hash": "2abcf7be8c78169b",
+      "speaker": "Kapoor",
+      "voice": "bm_george",
+      "speed": 0.92,
+      "phone": false,
+      "text": "Eleven million rupees, and the cameras show nothing. Nothing! My night guard swears nobody came in.",
+      "seconds": 7.13,
+      "bytes": 43437
+    },
+    "kapoor_2": {
+      "hash": "fc44d8077f44ec7f",
+      "speaker": "Kapoor",
+      "voice": "bm_george",
+      "speed": 0.92,
+      "phone": false,
+      "text": "He sat in that booth for eleven years, watching my hands. Remarkable.",
+      "seconds": 5.02,
+      "bytes": 30765
+    },
+    "vikram_1": {
+      "hash": "5b77a32702132fca",
+      "speaker": "Vikram",
+      "voice": "am_fenrir",
+      "speed": 1,
+      "phone": false,
+      "text": "Sir, I was in the booth all night. I watched those screens every minute. Nobody came.",
+      "seconds": 4.87,
+      "bytes": 29757
+    }
+  }
+}

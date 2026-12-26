@@ -1,0 +1,138 @@
+/**
+ * Finds the voiced lines in an ink source: every content line tagged #voice:<clip>,
+ * with its #speaker and, inside a #call ... #endcall span, the caller id.
+ * Pure function so tests and other tools can reuse it.
+ */
+export interface VoiceLine {
+  clip: string;
+  /** text shown in the feed (ink markup removed) */
+  text: string;
+  /** text to speak: #say override, else text with {variables} filled */
+  spoken: string;
+  speaker?: string;
+  callerId?: string;
+  inCall: boolean;
+  /** explicit #phone (true) / #nophone (false) */
+  phone?: boolean;
+  line: number;
+  tags: string[];
+}
+
+const SKIP = /^\s*(={2,}|VAR\b|CONST\b|INCLUDE\b|EXTERNAL\b|LIST\b|~|TODO:)/;
+
+/** Splits "text #a #b:c" into text and tags (\# escapes a literal hash). */
+function splitTags(s: string): { text: string; tags: string[] } {
+  const parts: string[] = [];
+  let cur = '';
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '\\' && s[i + 1] === '#') { cur += '#'; i++; continue; }
+    if (s[i] === '#') { parts.push(cur); cur = ''; continue; }
+    cur += s[i];
+  }
+  parts.push(cur);
+  const [text, ...tags] = parts;
+  return { text, tags: tags.map((t) => t.trim()).filter(Boolean) };
+}
+
+function stripComments(src: string): string {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''))
+    .split('\n')
+    .map((l) => {
+      // ink treats // as a comment unless escaped; keep "://" in URLs
+      const i = l.search(/(?<![:\\])\/\//);
+      return i >= 0 ? l.slice(0, i) : l;
+    })
+    .join('\n');
+}
+
+/** Removes choice/gather markers, labels, choice-only [brackets], diverts and glue. */
+function cleanContent(raw: string): string {
+  let s = raw.trim();
+  const isChoice = /^[*+]/.test(s);
+  s = s.replace(/^(?:[*+-]\s*)+/, '');
+  s = s.replace(/^\(\w+\)\s*/, ''); // label
+  if (isChoice) {
+    s = s.replace(/^\{[^}]*\}\s*/, ''); // choice condition
+    s = s.replace(/\[[^\]]*\]/, ''); // choice-only text is not output
+  }
+  s = s.replace(/->\s*[\w.]*\s*$/, '').replace(/<>/g, '');
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+export function fillVars(text: string, vars: Record<string, string>): { out: string; unresolved: boolean } {
+  let unresolved = false;
+  let out = text.replace(/\{([^{}]*)\}/g, (_m, inner: string) => {
+    const name = inner.trim();
+    if (/^\w+$/.test(name)) return vars[name] ?? '';
+    unresolved = true; // conditional/sequence logic: needs a #say
+    return '';
+  });
+  // tidy what an empty vocative leaves behind: "{name}, get in." -> "Get in."
+  out = out
+    .replace(/\s+([,.!?;:])/g, '$1')
+    .replace(/,\s*([.!?])/g, '$1')
+    .replace(/^[\s,.;:]+/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  out = out.charAt(0).toUpperCase() + out.slice(1);
+  return { out, unresolved };
+}
+
+export function extractVoiceLines(source: string, vars: Record<string, string> = {}) {
+  const lines: VoiceLine[] = [];
+  const warnings: string[] = [];
+  let pending: string[] = [];
+  let callerId: string | undefined;
+  stripComments(source)
+    .split('\n')
+    .forEach((rawLine, i) => {
+      if (!rawLine.trim() || SKIP.test(rawLine)) return;
+      const { text: rawText, tags: lineTags } = splitTags(rawLine);
+      const text = cleanContent(rawText);
+      if (!text && !/^\s*[*+]/.test(rawText)) {
+        // tag-only line: ink attaches these tags to the next content line
+        if (lineTags.length) pending.push(...lineTags);
+        return;
+      }
+      const tags = [...pending, ...lineTags];
+      pending = [];
+      const get = (name: string) => {
+        const t = tags.find((x) => x === name || x.startsWith(name + ':'));
+        return t === undefined ? undefined : t.slice(name.length + 1).trim();
+      };
+      const call = get('call');
+      if (call !== undefined) callerId = call || undefined;
+      const inCall = tags.includes('incall');
+      const voice = get('voice');
+      if (voice) {
+        const say = get('say');
+        const shown = text;
+        let spoken = shown;
+        if (say) spoken = say;
+        else {
+          const r = fillVars(shown, vars);
+          spoken = r.out;
+          if (r.unresolved) warnings.push(`line ${i + 1}: "${shown}" has ink logic in braces; add #say:<spoken text> (spoken without it for now)`);
+        }
+        if (!/^[\w-]+$/.test(voice)) warnings.push(`line ${i + 1}: clip name "${voice}" should use only letters, digits, _ and -`);
+        if (!spoken) warnings.push(`line ${i + 1}: clip "${voice}" has no text to speak`);
+        else
+          lines.push({
+            clip: voice,
+            text: shown,
+            spoken,
+            speaker: get('speaker') || (tags.includes('me') ? 'me' : undefined),
+            callerId: inCall ? callerId : undefined,
+            inCall,
+            phone: tags.includes('phone') ? true : tags.includes('nophone') ? false : undefined,
+            line: i + 1,
+            tags,
+          });
+      } else if (inCall && !callerId) {
+        warnings.push(`line ${i + 1}: #incall line outside a #call`);
+      }
+      if (tags.includes('endcall')) callerId = undefined;
+    });
+  return { lines, warnings };
+}

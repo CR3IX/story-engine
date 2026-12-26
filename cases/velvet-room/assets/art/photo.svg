@@ -1,0 +1,36 @@
+<svg viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="ph1" cx=".55" cy=".35" r=".7"><stop offset="0" stop-color="#6a5a40"/><stop offset="1" stop-color="#1a140e"/></radialGradient>
+  </defs>
+  <rect width="320" height="280" fill="#efe6d2"/>
+  <rect x="12" y="12" width="296" height="230" fill="url(#ph1)"/>
+  <g transform="translate(320 0) scale(-1 1)">
+    <rect x="30" y="40" width="90" height="70" fill="#3a2e20" stroke="#8a7350" stroke-width="3"/>
+    <text x="75" y="70" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#e9dcc0" font-weight="700">BHATT &amp;</text>
+    <text x="75" y="88" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#e9dcc0" font-weight="700">SONS</text>
+    <text x="75" y="103" text-anchor="middle" font-family="Georgia, serif" font-size="8" fill="#c9b48a">EST. 1931</text>
+    <g transform="translate(232 76)">
+      <circle r="34" fill="#f6efdf" stroke="#3a2e20" stroke-width="4"/>
+      <g font-family="Georgia, serif" font-size="9" fill="#2a1a20" text-anchor="middle">
+        <text x="0" y="-22">12</text><text x="23" y="3">3</text><text x="0" y="29">6</text><text x="-23" y="3">9</text>
+        <text x="12" y="-18">1</text><text x="20" y="-9">2</text><text x="20" y="16">4</text><text x="12" y="25">5</text><text x="-12" y="25">7</text><text x="-20" y="16">8</text><text x="-20" y="-9">10</text><text x="-12" y="-18">11</text>
+      </g>
+      <line x1="0" y1="0" x2="-14" y2="-1.2" stroke="#1b0b14" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="20.8" y2="-12" stroke="#1b0b14" stroke-width="2" stroke-linecap="round"/>
+      <circle r="2.5" fill="#1b0b14"/>
+    </g>
+  </g>
+  <g>
+    <rect x="70" y="130" width="96" height="104" rx="4" fill="#4a4a46" stroke="#22221f" stroke-width="3"/>
+    <rect x="80" y="140" width="76" height="84" rx="3" fill="#3a3a36"/>
+    <circle cx="118" cy="182" r="18" fill="#7a7a70" stroke="#22221f" stroke-width="3"/>
+    <circle cx="118" cy="182" r="4" fill="#22221f"/>
+    <path d="M158 98 Q172 84 188 96 L196 138 L206 236 L150 236 L156 140Z" fill="#b51a2c"/>
+    <path d="M160 100 Q172 80 188 98" fill="#7a0f1d"/>
+    <circle cx="174" cy="86" r="12" fill="#1b0b14"/>
+    <path d="M158 150 L132 176" stroke="#b51a2c" stroke-width="10" stroke-linecap="round"/>
+    <rect x="12" y="236" width="296" height="6" fill="#0c0906"/>
+  </g>
+  <rect x="12" y="12" width="296" height="230" fill="#000" opacity=".12"/>
+  <text x="160" y="266" text-anchor="middle" font-family="'Brush Script MT', cursive" font-size="16" fill="#1f7a4a">Rosa at my safe! 2:50 a.m. — S.B.</text>
+</svg>

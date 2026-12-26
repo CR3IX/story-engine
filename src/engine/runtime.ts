@@ -1,97 +1,126 @@
 /**
- * Pure functions over a CaseSave: what is open, what solving does, hints.
+ * Pure functions over a CaseSave: what is found, open, solved; what solving does; hints.
  * No UI and no storage here, so it is easy to test and reuse.
  */
-import type { CaseDef, CaseSave, PuzzleDef, Requirement } from './types';
+import type { CaseDef, CaseSave, ClueDef, EvidenceDef, Requirement } from './types';
 
-export type PuzzleStatus = 'locked' | 'open' | 'solved';
+export type EvidenceStatus = 'hidden' | 'locked' | 'open' | 'solved';
 
 export function newSave(def: CaseDef, now = Date.now()): CaseSave {
   return {
-    schema: 1,
+    schema: 2,
     caseId: def.meta.id,
     caseVersion: def.meta.version,
     startedAt: now,
     updatedAt: now,
     feed: [],
+    delivered: 0,
     choices: [],
     solved: {},
     answers: {},
-    pieces: [],
+    clues: {},
+    found: {},
     flags: [],
     hints: {},
     mistakes: {},
     drafts: {},
     seen: {},
+    takeovers: {},
   };
 }
 
+const hasClue = (save: CaseSave, id: string) => save.clues[id] !== undefined;
+
 export function meets(req: Requirement | undefined, save: CaseSave): boolean {
   if (!req) return true;
-  if (req.puzzles?.some((p) => !save.solved[p])) return false;
+  if (req.evidence?.some((p) => !save.solved[p])) return false;
   if (req.flags?.some((f) => !save.flags.includes(f))) return false;
-  if (req.pieces) {
-    const have = req.pieces.of.filter((p) => save.pieces.includes(p)).length;
-    if (have < req.pieces.atLeast) return false;
+  if (req.clues) {
+    const { of, atLeast } = Array.isArray(req.clues) ? { of: req.clues, atLeast: req.clues.length } : req.clues;
+    if (of.filter((c) => hasClue(save, c)).length < atLeast) return false;
   }
   return true;
 }
 
-export function status(puzzle: PuzzleDef, save: CaseSave): PuzzleStatus {
-  if (save.solved[puzzle.id]) return 'solved';
-  return meets(puzzle.requires, save) ? 'open' : 'locked';
+/** True once the player has been shown feed entry `index`. */
+export const seenAt = (save: CaseSave, index: number | undefined) => index !== undefined && index < save.delivered;
+
+/** Logical status, regardless of what the feed has delivered yet. */
+export function logicalStatus(ev: EvidenceDef, save: CaseSave): EvidenceStatus {
+  if (save.solved[ev.id]) return 'solved';
+  if (save.found[ev.id] === undefined) return 'hidden';
+  return meets(ev.requires, save) ? 'open' : 'locked';
 }
 
-export function openPuzzles(def: CaseDef, save: CaseSave): PuzzleDef[] {
-  return def.puzzles.filter((p) => status(p, save) === 'open');
+/** What the player sees: evidence stays hidden until the feed has delivered the moment it was handed over. */
+export function status(ev: EvidenceDef, save: CaseSave): EvidenceStatus {
+  if (save.solved[ev.id]) return 'solved';
+  if (!seenAt(save, save.found[ev.id])) return 'hidden';
+  return meets(ev.requires, save) ? 'open' : 'locked';
 }
 
-export function puzzleById(def: CaseDef, id: string): PuzzleDef {
-  const p = def.puzzles.find((x) => x.id === id);
-  if (!p) throw new Error(`No puzzle "${id}" in case ${def.meta.id}`);
+export function evidenceById(def: CaseDef, id: string): EvidenceDef {
+  const p = def.evidence.find((x) => x.id === id);
+  if (!p) throw new Error(`No evidence "${id}" in case ${def.meta.id}`);
   return p;
 }
 
+export function finalEvidence(def: CaseDef): EvidenceDef {
+  return def.evidence.find((e) => e.final) ?? def.evidence[def.evidence.length - 1];
+}
+
+/** Clues the player can see on the Clue sheet, in case order. */
+export function visibleClues(def: CaseDef, save: CaseSave): ClueDef[] {
+  return def.clues.filter((c) => save.clues[c.id] === -1 || seenAt(save, save.clues[c.id]));
+}
+
+/** Marks evidence solved and hands over its clues (shown at once on the Clue sheet). */
+export function applySolve(def: CaseDef, save: CaseSave, ev: EvidenceDef, answer: unknown, now = Date.now()): void {
+  save.solved[ev.id] = now;
+  save.answers[ev.id] = answer;
+  delete save.drafts[ev.id];
+  if (save.found[ev.id] === undefined) save.found[ev.id] = save.feed.length;
+  save.feed.push({ k: 'sys', event: 'solved', id: ev.id });
+  for (const c of ev.clues) giveClue(save, c, -1);
+  if (ev.final) save.finishedAt = now;
+}
+
+/** Gives a clue. `at` is the feed index that reveals it, or -1 to show it at once. */
+export function giveClue(save: CaseSave, clue: string, at: number) {
+  if (save.clues[clue] !== undefined) return;
+  save.clues[clue] = at;
+  save.feed.push({ k: 'sys', event: 'clue', id: clue });
+  if (at >= 0) save.clues[clue] = save.feed.length - 1;
+}
+
 /**
- * Marks a puzzle solved and hands over its pieces. Callers announce newly opened
- * puzzles afterwards with newlyOpened(), once the story has had its say.
+ * Evidence the story never hands over opens by itself once its requirements hold
+ * (typically the final case board, once every clue is in). Adds an "unlock" entry for each.
  */
-export function applySolve(def: CaseDef, save: CaseSave, puzzle: PuzzleDef, answer: unknown, now = Date.now()): void {
-  save.solved[puzzle.id] = now;
-  save.answers[puzzle.id] = answer;
-  delete save.drafts[puzzle.id];
-  save.feed.push({ k: 'solved', puzzle: puzzle.id });
-  for (const piece of puzzle.gives) givePiece(save, piece);
-  if (puzzle.id === def.metaPuzzle) save.finishedAt = now;
-}
-
-export function givePiece(save: CaseSave, piece: string) {
-  if (save.pieces.includes(piece)) return;
-  save.pieces.push(piece);
-  save.feed.push({ k: 'piece', piece });
-}
-
-/** Records puzzles that opened since `before`, as feed items. */
-export function newlyOpened(def: CaseDef, save: CaseSave, before: Set<string>): string[] {
-  const opened = openPuzzles(def, save)
-    .map((p) => p.id)
-    .filter((id) => !before.has(id));
-  for (const id of opened) save.feed.push({ k: 'unlock', puzzle: id });
+export function autoUnlock(def: CaseDef, save: CaseSave): string[] {
+  const opened: string[] = [];
+  for (const ev of def.evidence) {
+    if (save.found[ev.id] !== undefined || def.handed.includes(ev.id) || !ev.requires) continue;
+    if (!meets(ev.requires, save)) continue;
+    save.found[ev.id] = save.feed.length;
+    save.feed.push({ k: 'sys', event: 'unlock', id: ev.id });
+    opened.push(ev.id);
+  }
   return opened;
 }
 
-export function revealHint(save: CaseSave, puzzle: PuzzleDef): number {
-  const n = Math.min((save.hints[puzzle.id] ?? 0) + 1, puzzle.hints.length);
-  save.hints[puzzle.id] = n;
+export function revealHint(save: CaseSave, ev: EvidenceDef): number {
+  const n = Math.min((save.hints[ev.id] ?? 0) + 1, ev.hints.length);
+  save.hints[ev.id] = n;
   return n;
 }
 
 export function progress(def: CaseDef, save: CaseSave) {
-  const total = def.puzzles.length;
-  const solved = def.puzzles.filter((p) => save.solved[p.id]).length;
+  const total = def.evidence.length;
+  const solved = def.evidence.filter((p) => save.solved[p.id]).length;
   const hints = Object.values(save.hints).reduce((a, b) => a + b, 0);
   const mistakes = Object.values(save.mistakes).reduce((a, b) => a + b, 0);
-  return { total, solved, hints, mistakes, finished: !!save.finishedAt };
+  return { total, solved, hints, mistakes, clues: visibleClues(def, save).length, clueTotal: def.clues.length, finished: !!save.finishedAt };
 }
 
 /** 3 stars for a clean solve, fewer as hints and wrong guesses pile up. */

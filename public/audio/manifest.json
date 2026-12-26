@@ -1,0 +1,72 @@
+{
+  "music": {
+    "noir_low": {
+      "id": "noir_low",
+      "url": "audio/music/noir_low.mp3",
+      "loop": true,
+      "seconds": 64.0,
+      "lufs": -20.1,
+      "bytes": 768671,
+      "bpm": 60,
+      "bars": 16,
+      "key": "D minor"
+    },
+    "tension": {
+      "id": "tension",
+      "url": "audio/music/tension.mp3",
+      "loop": true,
+      "seconds": 66.6667,
+      "lufs": -22.1,
+      "bytes": 800959,
+      "bpm": 72,
+      "bars": 20,
+      "key": "E minor"
+    },
+    "reveal": {
+      "id": "reveal",
+      "url": "audio/music/reveal.mp3",
+      "loop": true,
+      "seconds": 75.7895,
+      "lufs": -20.1,
+      "bytes": 910360,
+      "bpm": 76,
+      "bars": 24,
+      "key": "D major"
+    }
+  },
+  "sfx": {
+    "phone_ring": {
+      "id": "phone_ring",
+      "url": "audio/sfx/phone_ring.mp3",
+      "loop": true,
+      "seconds": 3.0,
+      "lufs": -18.1,
+      "bytes": 36720,
+      "pattern": "0.4 on, 0.2 off, 0.4 on, 2.0 off"
+    },
+    "notify": {
+      "id": "notify",
+      "url": "audio/sfx/notify.mp3",
+      "loop": false,
+      "seconds": 0.6,
+      "lufs": -20.1,
+      "bytes": 7881
+    },
+    "clue": {
+      "id": "clue",
+      "url": "audio/sfx/clue.mp3",
+      "loop": false,
+      "seconds": 2.6,
+      "lufs": -18.1,
+      "bytes": 32018
+    },
+    "paper": {
+      "id": "paper",
+      "url": "audio/sfx/paper.mp3",
+      "loop": false,
+      "seconds": 0.7,
+      "lufs": -22.1,
+      "bytes": 9135
+    }
+  }
+}

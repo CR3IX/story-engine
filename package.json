@@ -9,7 +9,9 @@
     "test": "vitest run",
     "validate": "tsx --import ./tools/ink-loader.mjs tools/validate.ts",
     "hashes": "tsx --import ./tools/ink-loader.mjs tools/hashes.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "voices": "tsx --import ./tools/ink-loader.mjs tools/voices/index.ts",
+    "music": "tools/music/run.sh"
   },
   "author": "",
   "dependencies": {

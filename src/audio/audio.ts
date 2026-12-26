@@ -1,0 +1,288 @@
+/**
+ * All game audio: background music (looped, crossfaded, ducked), voice clips and sound effects.
+ * Settings (mute, volumes) are remembered on the device. Browsers only allow sound after a user
+ * gesture, so everything waits for unlock(), called on the first tap anywhere.
+ * Nothing here knows about cases: callers pass URLs.
+ */
+
+type Listener = () => void;
+
+interface Settings {
+  muted: boolean;
+  music: number;
+  voice: number;
+}
+
+const KEY = 'nightdesk.audio';
+const load = (): Settings => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    return { muted: !!raw.muted, music: num(raw.music, 0.55), voice: num(raw.voice, 1) };
+  } catch {
+    return { muted: false, music: 0.55, voice: 1 };
+  }
+};
+const num = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
+
+class AudioEngine {
+  settings: Settings = load();
+  unlocked = false;
+  private ctx?: AudioContext;
+  private musicBus?: GainNode;
+  private duckBus?: GainNode;
+  private buffers = new Map<string, Promise<AudioBuffer | null>>();
+  private track?: { url: string; src: AudioBufferSourceNode; gain: GainNode };
+  private wantedTrack: string | null = null;
+  private voiceEl?: HTMLAudioElement;
+  private ducks = 0;
+  private listeners = new Set<Listener>();
+
+  subscribe(fn: Listener) {
+    this.listeners.add(fn);
+    return () => void this.listeners.delete(fn);
+  }
+  private emit() {
+    this.listeners.forEach((l) => l());
+  }
+
+  /** Call from a user gesture. Creates the audio graph and starts any music that was waiting. */
+  unlock() {
+    if (this.unlocked) return;
+    try {
+      this.ctx = new AudioContext();
+      this.duckBus = this.ctx.createGain();
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.connect(this.duckBus).connect(this.ctx.destination);
+      this.applyVolumes();
+      void this.ctx.resume();
+    } catch {
+      /* no Web Audio: music stays silent, voices still play through <audio> */
+    }
+    this.unlocked = true;
+    if (this.wantedTrack) void this.startTrack(this.wantedTrack);
+    this.emit();
+  }
+
+  get context() {
+    return this.ctx;
+  }
+
+  private save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(this.settings));
+    } catch {
+      /* private mode */
+    }
+  }
+
+  setMuted(m: boolean) {
+    this.settings.muted = m;
+    this.save();
+    this.applyVolumes();
+    if (this.voiceEl) this.voiceEl.muted = m;
+    this.emit();
+  }
+
+  setMusicVolume(v: number) {
+    this.settings.music = Math.max(0, Math.min(1, v));
+    this.save();
+    this.applyVolumes();
+    this.emit();
+  }
+
+  private applyVolumes() {
+    if (!this.ctx || !this.musicBus || !this.duckBus) return;
+    const t = this.ctx.currentTime;
+    this.musicBus.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.music, t, 0.05);
+    this.duckBus.gain.setTargetAtTime(this.ducks > 0 ? 0.25 : 1, t, 0.25);
+  }
+
+  /** Lowers the music while a voice note or call plays. Nested calls are counted. */
+  duck(on: boolean) {
+    this.ducks = Math.max(0, this.ducks + (on ? 1 : -1));
+    this.applyVolumes();
+  }
+
+  private buffer(url: string): Promise<AudioBuffer | null> {
+    let p = this.buffers.get(url);
+    if (!p) {
+      p = fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((b) => this.ctx!.decodeAudioData(b))
+        .catch(() => null); // missing or undecodable track: silence
+      this.buffers.set(url, p);
+    }
+    return p;
+  }
+
+  /** Switches the looping background track (crossfade). Several candidate URLs: the first that loads wins. */
+  playMusic(urls: string[] | null) {
+    const key = urls?.join('|') ?? null;
+    if (key === this.wantedTrack) return;
+    this.wantedTrack = key;
+    if (!this.unlocked) return;
+    void this.startTrack(key);
+  }
+
+  private async startTrack(key: string | null) {
+    if (!this.ctx || !this.musicBus) return;
+    const old = this.track;
+    const fade = 1.6;
+    if (old && old.url !== key) {
+      const t = this.ctx.currentTime;
+      old.gain.gain.cancelScheduledValues(t);
+      old.gain.gain.setValueAtTime(old.gain.gain.value, t);
+      old.gain.gain.linearRampToValueAtTime(0, t + fade);
+      old.src.stop(t + fade + 0.05);
+      this.track = undefined;
+    }
+    if (!key || old?.url === key) return;
+    let buf: AudioBuffer | null = null;
+    for (const url of key.split('|')) {
+      buf = await this.buffer(url);
+      if (buf) break;
+    }
+    if (!buf || this.wantedTrack !== key || !this.ctx) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true; // sample-accurate, gapless loop
+    const gain = this.ctx.createGain();
+    const t = this.ctx.currentTime;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(1, t + fade);
+    src.connect(gain).connect(this.musicBus);
+    src.start();
+    this.track = { url: key, src, gain };
+  }
+
+  /**
+   * Plays a voice clip. Resolves when it ends, is stopped, or fails (missing file → resolves at once with false).
+   * Ducks the music while playing. Only one voice at a time.
+   */
+  playVoice(url: string | undefined, onTime?: (t: number, d: number) => void): { done: Promise<boolean>; stop: () => void } {
+    this.stopVoice();
+    if (!url) return { done: Promise.resolve(false), stop: () => {} };
+    const el = new Audio(url);
+    el.muted = this.settings.muted;
+    el.volume = this.settings.voice;
+    this.voiceEl = el;
+    let settle!: (ok: boolean) => void;
+    const done = new Promise<boolean>((r) => (settle = r));
+    let ducked = false;
+    const finish = (ok: boolean) => {
+      if (ducked) this.duck(false);
+      ducked = false;
+      el.ontimeupdate = el.onended = el.onerror = null;
+      if (this.voiceEl === el) this.voiceEl = undefined;
+      settle(ok);
+    };
+    el.ontimeupdate = () => onTime?.(el.currentTime, el.duration || 0);
+    el.onended = () => finish(true);
+    el.onerror = () => finish(false);
+    el.play().then(
+      () => {
+        this.duck(true);
+        ducked = true;
+      },
+      () => finish(false),
+    );
+    const stop = () => {
+      el.pause();
+      finish(true);
+    };
+    (el as any)._stop = stop;
+    return { done, stop };
+  }
+
+  stopVoice() {
+    const el = this.voiceEl as any;
+    el?._stop?.();
+  }
+
+  private failed = new Set<string>();
+
+  /** Plays a one-shot sound file; if it can't load, plays `fallback` instead (and remembers that). */
+  playUrl(url: string, volume = 0.8, fallback?: () => void) {
+    if (this.settings.muted) return;
+    if (this.failed.has(url)) return fallback?.();
+    try {
+      const el = new Audio(url);
+      el.volume = volume;
+      el.onerror = () => {
+        this.failed.add(url);
+        fallback?.();
+      };
+      void el.play().catch(() => {});
+    } catch {
+      fallback?.();
+    }
+  }
+
+  /** A short synthesized tone (no files needed). */
+  tone(freq: number, dur = 0.09, type: OscillatorType = 'sine', vol = 0.05, delay = 0) {
+    if (this.settings.muted) return;
+    try {
+      this.ctx ??= new AudioContext();
+      const t = this.ctx.currentTime + delay;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t);
+      o.stop(t + dur);
+    } catch {
+      /* audio not available */
+    }
+  }
+}
+
+export const audio = new AudioEngine();
+
+const buzz = (ms: number | number[]) => {
+  try {
+    navigator.vibrate?.(ms);
+  } catch {
+    /* ignore */
+  }
+};
+
+const BASE: string = (import.meta as any).env?.BASE_URL ?? '/';
+/** A sound from the shared library (public/audio/sfx/<id>.mp3), with a synthesized stand-in if the file is missing. */
+const shared = (id: string, volume: number, synth: () => void) => () => audio.playUrl(`${BASE}audio/sfx/${id}.mp3`, volume, synth);
+
+/** Built-in sounds. Cases add their own in assets/sfx/ or with registerSound. */
+export const coreSounds: Record<string, () => void> = {
+  tap: () => audio.tone(660, 0.04, 'triangle', 0.03),
+  message: shared('notify', 0.5, () => {
+    audio.tone(880, 0.06, 'sine', 0.025);
+    audio.tone(1320, 0.08, 'sine', 0.02, 0.05);
+  }),
+  paper: shared('paper', 0.7, () => audio.tone(300, 0.08, 'triangle', 0.02)),
+  right: () => {
+    audio.tone(523, 0.12);
+    audio.tone(784, 0.2, 'sine', 0.05, 0.1);
+    buzz(20);
+  },
+  wrong: () => {
+    audio.tone(150, 0.22, 'square', 0.025);
+    buzz([30, 40, 30]);
+  },
+  clue: shared('clue', 0.7, () => [659, 880, 1175].forEach((f, i) => audio.tone(f, 0.18, 'triangle', 0.035, i * 0.08))),
+  closed: () => [392, 523, 659, 784].forEach((f, i) => audio.tone(f, 0.35, 'sine', 0.05, i * 0.12)),
+  ring: () => {
+    buzz([400, 200, 400]);
+    shared('phone_ring', 0.8, () => {
+      for (let i = 0; i < 2; i++) {
+        audio.tone(440, 0.35, 'sine', 0.05, i * 0.6);
+        audio.tone(480, 0.35, 'sine', 0.05, i * 0.6);
+      }
+    })();
+  },
+  hangup: () => [480, 360].forEach((f, i) => audio.tone(f, 0.12, 'square', 0.02, i * 0.13)),
+};
+
+/** Back-compat helper for blocks: sfx.tap(), sfx.right()... */
+export const sfx = coreSounds;

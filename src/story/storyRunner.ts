@@ -1,53 +1,34 @@
 /**
- * Thin adapter over inkjs. The engine owns game state (solved puzzles, pieces);
- * ink owns narration and dialogue state. Knot names are a convention:
- *   intro, after_<puzzleId>, finale
- * Tags on a line: #speaker:Name  #me  #note  #title  #img:key
- * External functions ink may declare: give(piece), flag(name), solved(puzzleId), has(piece)
+ * Thin adapter over inkjs. The engine owns game state (solved evidence, clues);
+ * ink owns narration and dialogue. Knot names are a convention: intro, after_<evidenceId>, finale.
+ * Every line comes out as a Beat: its text plus its tags (#key:value → { key: value }).
+ * What a tag means is up to the block registry, not this file.
+ * External functions ink may declare: give(clueId), flag(name), solved(evidenceId), has(clueId)
  */
 import { Story } from 'inkjs';
-import type { Choice, FeedItem } from '../engine/types';
+import type { Beat, Choice } from '../engine/types';
 
 export interface StoryHost {
-  give(piece: string): void;
+  give(clue: string): void;
   flag(name: string): void;
-  solved(puzzle: string): boolean;
-  has(piece: string): boolean;
+  solved(evidence: string): boolean;
+  has(clue: string): boolean;
 }
 
 export interface StoryStep {
-  lines: FeedItem[];
+  beats: Beat[];
   choices: Choice[];
 }
 
-export function parseLine(text: string, tags: string[]): FeedItem {
-  const item: Extract<FeedItem, { k: 'line' }> = { k: 'line', text: text.trim(), style: 'note' };
+export function parseTags(tags: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
   for (const raw of tags) {
-    const [key, ...rest] = raw.split(':');
-    const value = rest.join(':').trim();
-    switch (key.trim()) {
-      case 'speaker':
-        item.speaker = value;
-        item.style = 'say';
-        break;
-      case 'me':
-        item.style = 'me';
-        break;
-      case 'note':
-        item.style = 'note';
-        break;
-      case 'title':
-        item.style = 'title';
-        break;
-      case 'img':
-        item.img = value;
-        break;
-      case 'recap':
-        item.recap = value;
-        break;
-    }
+    const i = raw.indexOf(':');
+    const key = (i < 0 ? raw : raw.slice(0, i)).trim();
+    if (!key) continue;
+    out[key] = i < 0 ? '' : raw.slice(i + 1).trim();
   }
-  return item;
+  return out;
 }
 
 export class StoryRunner {
@@ -86,7 +67,7 @@ export class StoryRunner {
 
   /** Runs a knot from the top until it ends or offers choices. */
   run(knot: string): StoryStep {
-    if (!this.hasKnot(knot)) return { lines: [], choices: [] };
+    if (!this.hasKnot(knot)) return { beats: [], choices: [] };
     this.story.ChoosePathString(knot);
     return this.continue();
   }
@@ -97,17 +78,53 @@ export class StoryRunner {
   }
 
   private continue(): StoryStep {
-    const lines: FeedItem[] = [];
+    const beats: Beat[] = [];
     while (this.story.canContinue) {
-      const text = this.story.Continue() ?? '';
+      const text = (this.story.Continue() ?? '').trim();
       const tags = this.story.currentTags ?? [];
-      if (text.trim() || tags.some((t) => t.startsWith('img:'))) lines.push(parseLine(text, tags));
+      if (text || tags.length) beats.push({ text, tags: parseTags(tags) });
     }
     const choices = this.story.currentChoices.map((c) => ({ index: c.index, text: c.text }));
-    return { lines, choices };
+    return { beats, choices };
   }
 
   save(): string {
     return this.story.state.toJson();
   }
+}
+
+/** Every tag written anywhere in a compiled story, with its value (static scan, no playing needed). */
+export function scanTags(json: string): { key: string; value: string }[] {
+  const out: { key: string; value: string }[] = [];
+  const root = JSON.parse(json);
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i++) {
+        if (node[i] === '#') {
+          // ink 1.1+: "#", "^text", ..., "/#"
+          let s = '';
+          let j = i + 1;
+          for (; j < node.length && node[j] !== '/#'; j++) if (typeof node[j] === 'string' && node[j].startsWith('^')) s += node[j].slice(1);
+          push(s);
+          i = j;
+        } else walk(node[i]);
+      }
+    } else if (node && typeof node === 'object') {
+      const o = node as Record<string, unknown>;
+      if (typeof o['#'] === 'string') push(o['#'] as string); // older ink
+      for (const [k, v] of Object.entries(o)) if (k !== '#') walk(v);
+    }
+  };
+  const push = (raw: string) => {
+    for (const [key, value] of Object.entries(parseTags([raw.trim()]))) out.push({ key, value });
+  };
+  walk(root.root);
+  return out;
+}
+
+/** Knot names in a compiled story. */
+export function knotNames(json: string): string[] {
+  const root = JSON.parse(json).root as unknown[];
+  const named = root[root.length - 1];
+  return named && typeof named === 'object' ? Object.keys(named).filter((k) => !k.startsWith('#')) : [];
 }

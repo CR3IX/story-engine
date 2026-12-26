@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { library } from '../../cases/index';
+import { allCases } from '../../cases/index';
+import { audio } from '../audio/audio';
 import { createStore, type SaveStore } from '../storage/saveStore';
 import { CaseSession } from '../engine/session';
 import type { CaseSave } from '../engine/types';
@@ -39,7 +40,7 @@ export function App() {
   const open = useCallback(
     async (id: string) => {
       if (!store) return;
-      const entry = library.find((e) => e.meta.id === id);
+      const entry = allCases.find((e) => e.meta.id === id);
       if (!entry) return;
       const name = savedName();
       if (!name && !(await store.get(id))) {
@@ -72,6 +73,16 @@ export function App() {
     addEventListener('hashchange', sync);
     return () => removeEventListener('hashchange', sync);
   }, [store, session, open, refresh]);
+
+  useEffect(() => {
+    const unlock = () => audio.unlock();
+    addEventListener('pointerdown', unlock, { once: true });
+    addEventListener('keydown', unlock, { once: true });
+    return () => {
+      removeEventListener('pointerdown', unlock);
+      removeEventListener('keydown', unlock);
+    };
+  }, []);
 
   if (!store) return <div className="boot">Opening the casebook…</div>;
   if (askName)

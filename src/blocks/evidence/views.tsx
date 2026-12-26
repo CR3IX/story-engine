@@ -1,32 +1,21 @@
 /**
- * UI side of each puzzle type. Each view gets the puzzle, a draft it can keep,
+ * UI side of the core evidence kinds. Each view gets the evidence, a draft it can keep,
  * and submit(), which returns whether the answer was right.
  */
 import { useEffect, useMemo, useRef, useState, type FC } from 'react';
-import type { PieceDef, PuzzleDef } from '../engine/types';
 import type { AssembleConfig, CodeConfig, OrderConfig, PatternConfig, PickConfig } from './logic';
-import { sfx } from '../ui/sound';
-import { BoardView, RiddleView } from './riddle';
-
-export interface ViewProps<C = any> {
-  puzzle: PuzzleDef<C>;
-  solved: boolean;
-  answer?: unknown;
-  draft: unknown;
-  setDraft: (d: unknown) => void;
-  submit: (answer: unknown, wrongMessage?: string) => boolean;
-  pieces: PieceDef[];
-}
+import type { EvidenceViewProps as ViewProps } from '../types';
+import { sfx } from '../../audio/audio';
 
 const Svg = ({ markup, className }: { markup: string; className?: string }) => (
   <span className={`art ${className ?? ''}`} dangerouslySetInnerHTML={{ __html: markup }} />
 );
 
 /* ---------- code: wheels or keypad ---------- */
-const CodeView: FC<ViewProps<CodeConfig>> = ({ puzzle, solved, answer, draft, setDraft, submit }) => {
-  const { length, charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' } = puzzle.config;
+export const CodeView: FC<ViewProps<CodeConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
+  const { length, charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' } = evidence.config;
   const chars = [...charset];
-  const layout = puzzle.config.layout ?? (chars.length <= 12 ? 'wheels' : 'keys');
+  const layout = evidence.config.layout ?? (chars.length <= 12 ? 'wheels' : 'keys');
   const value: string[] = solved
     ? (answer as string[])
     : Array.isArray(draft) && draft.length === length
@@ -93,8 +82,8 @@ const CodeView: FC<ViewProps<CodeConfig>> = ({ puzzle, solved, answer, draft, se
 };
 
 /* ---------- pattern: draw a path through a dot grid ---------- */
-const PatternView: FC<ViewProps<PatternConfig>> = ({ puzzle, solved, answer, submit }) => {
-  const { rows, cols, smudges = [], minDots = 4 } = puzzle.config;
+export const PatternView: FC<ViewProps<PatternConfig>> = ({ evidence, solved, answer, submit }) => {
+  const { rows, cols, smudges = [], minDots = 4 } = evidence.config;
   const W = 300;
   const gap = W / cols;
   const H = gap * rows;
@@ -203,8 +192,8 @@ const PatternView: FC<ViewProps<PatternConfig>> = ({ puzzle, solved, answer, sub
 };
 
 /* ---------- order: tap items in sequence ---------- */
-const OrderView: FC<ViewProps<OrderConfig>> = ({ puzzle, solved, answer, draft, setDraft, submit }) => {
-  const { items, columns = 2 } = puzzle.config;
+export const OrderView: FC<ViewProps<OrderConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
+  const { items, columns = 2 } = evidence.config;
   const order: string[] = solved ? (answer as string[]) : Array.isArray(draft) ? (draft as string[]) : [];
   const [bad, setBad] = useState(false);
   const tap = (id: string) => {
@@ -247,8 +236,8 @@ const OrderView: FC<ViewProps<OrderConfig>> = ({ puzzle, solved, answer, draft, 
 };
 
 /* ---------- pick: choose the right one(s) ---------- */
-const PickView: FC<ViewProps<PickConfig>> = ({ puzzle, solved, answer, draft, setDraft, submit }) => {
-  const { items, count = 1, columns = 3 } = puzzle.config;
+export const PickView: FC<ViewProps<PickConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
+  const { items, count = 1, columns = 3 } = evidence.config;
   const sel: string[] = solved ? (answer as string[]) : Array.isArray(draft) ? (draft as string[]) : [];
   const [bad, setBad] = useState<string[]>([]);
   const tap = (id: string) => {
@@ -289,9 +278,9 @@ const PickView: FC<ViewProps<PickConfig>> = ({ puzzle, solved, answer, draft, se
   );
 };
 
-/* ---------- assemble: place pieces into slots (the usual meta) ---------- */
-const AssembleView: FC<ViewProps<AssembleConfig>> = ({ puzzle, solved, answer, draft, setDraft, submit, pieces }) => {
-  const { slots } = puzzle.config;
+/* ---------- assemble: place clues into slots (the usual meta) ---------- */
+export const AssembleView: FC<ViewProps<AssembleConfig>> = ({ evidence, solved, answer, draft, setDraft, submit, clues }) => {
+  const { slots } = evidence.config;
   const filled: (string | null)[] = solved
     ? (answer as string[])
     : Array.isArray(draft) && draft.length === slots.length
@@ -299,7 +288,7 @@ const AssembleView: FC<ViewProps<AssembleConfig>> = ({ puzzle, solved, answer, d
       : Array(slots.length).fill(null);
   const [held, setHeld] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
-  const byId = useMemo(() => Object.fromEntries(pieces.map((p) => [p.id, p])), [pieces]);
+  const byId = useMemo(() => Object.fromEntries(clues.map((p) => [p.id, p])), [clues]);
   useEffect(() => setBad(false), [draft]);
   const place = (slot: number) => {
     if (solved) return;
@@ -332,17 +321,17 @@ const AssembleView: FC<ViewProps<AssembleConfig>> = ({ puzzle, solved, answer, d
         {slots.map((s, i) => (
           <button key={s.id} className={`aslot ${filled[i] ? 'on' : ''} ${held ? 'target' : ''}`} onClick={() => place(i)}>
             <span className="slabel">{s.label}</span>
-            <span className="sval">{filled[i] ? byId[filled[i]!]?.value : 'Empty'}</span>
+            <span className="sval">{filled[i] ? byId[filled[i]!]?.title : 'Empty'}</span>
           </button>
         ))}
       </div>
       {!solved && (
         <>
-          <p className="tip">{held ? 'Now tap a slot to place it.' : 'Tap a piece to drop it in the next empty slot. Tap a slot to empty it.'}</p>
+          <p className="tip">{held ? 'Now tap a slot to place it.' : 'Tap a clue to drop it in the next empty slot. Tap a slot to empty it.'}</p>
           <div className="pool">
-            {pieces.map((p) => (
+            {clues.map((p) => (
               <button key={p.id} className={`chip ${filled.includes(p.id) ? 'used' : ''} ${held === p.id ? 'held' : ''}`} onClick={() => pick(p.id)}>
-                {p.value}
+                {p.title}
               </button>
             ))}
           </div>
@@ -355,12 +344,3 @@ const AssembleView: FC<ViewProps<AssembleConfig>> = ({ puzzle, solved, answer, d
   );
 };
 
-export const views: Record<string, FC<ViewProps>> = {
-  code: CodeView,
-  pattern: PatternView,
-  order: OrderView,
-  pick: PickView,
-  assemble: AssembleView,
-  riddle: RiddleView,
-  board: BoardView,
-};

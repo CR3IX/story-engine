@@ -1,0 +1,175 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "velvet-room",
+    "version": 1,
+    "title": "The Velvet Room",
+    "blurb": "Bombay, 1958. A jazz singer is accused of stealing the club owner's ledger. She was on stage all night. Prove it before dawn.",
+    "minutes": [
+      5,
+      10
+    ],
+    "difficulty": 1,
+    "tags": [
+      "noir",
+      "sample"
+    ],
+    "sample": true,
+    "cover": "cover",
+    "order": 1
+  },
+  "me": "You",
+  "characters": {
+    "Rosa": {
+      "name": "Rosa Sousa",
+      "art": "rosa",
+      "role": "Singer, the Velvet Room",
+      "color": "#ff8fa3"
+    },
+    "Kale": {
+      "name": "Inspector Kale",
+      "art": "kale",
+      "role": "Colaba police"
+    },
+    "Max": {
+      "name": "Max",
+      "art": "max",
+      "role": "Bartender",
+      "color": "#9ee0b8"
+    }
+  },
+  "voices": {
+    "Rosa": "woman_warm",
+    "Kale": "man_deep",
+    "Max": "man_young"
+  },
+  "clues": [
+    {
+      "id": "green_dock",
+      "title": "A message in green ink",
+      "text": "Four songs on Rosa's setlist were swapped in green ink. Their first letters spell DOCK. Mr Bhatt writes everything in green."
+    },
+    {
+      "id": "mirror_time",
+      "title": "The photo is a mirror image",
+      "text": "The sign in Bhatt's photo reads backwards: it was taken in a mirror. The clock really said 9:10, when Rosa was on stage in front of forty people."
+    },
+    {
+      "id": "debts",
+      "title": "Bhatt is drowning in debt",
+      "text": "Inspector Kale: Bhatt owes half the harbour. If the ledger vanishes, his debts vanish too, and the insurance pays out."
+    },
+    {
+      "id": "pawn_call",
+      "title": "A midnight call to a pawnshop",
+      "text": "The last number dialled from Bhatt's office, at 11:58 pm, spells PAWNSHOP. The dock pawnbrokers open at dawn."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "setlist",
+      "kind": "riddle",
+      "title": "Rosa's setlist",
+      "prompt": "Rosa's setlist for the second set. Someone else has been writing on it. What does it say?",
+      "thumb": "setlist",
+      "config": {
+        "scene": "@art:setlist",
+        "format": "____",
+        "draw": true,
+        "feedback": {
+          "SOUL": "Not the songs Rosa chose. Look at the ones someone else wrote in."
+        }
+      },
+      "answerHash": "7a267045ce7574f53088bc1f59beef86dfe4836ea81e9b2e26725c1da4e27aea",
+      "clues": [
+        "green_dock"
+      ],
+      "hints": [
+        "Not all of the handwriting is Rosa's.",
+        "Look only at the songs written in green ink.",
+        "Read the first letter of each green song, top to bottom.",
+        "Darn, Ornithology, Caravan, Knock."
+      ]
+    },
+    {
+      "id": "photo",
+      "kind": "riddle",
+      "title": "Bhatt's photograph",
+      "prompt": "Bhatt's proof: Rosa's red coat at his safe, the wall clock showing ten to three. At what time was this photo really taken?",
+      "thumb": "photo",
+      "config": {
+        "scene": "@art:photo",
+        "format": "_:__",
+        "keys": "digits",
+        "feedback": {
+          "250": "That's what the clock seems to say. Is everything in this photo the right way round?",
+          "1250": "Close. Look at which way the numbers on the clock face are written."
+        }
+      },
+      "answerHash": "c85ad68da5cfdd5b171f01295d185e21537acd0c8b9cb63b8ee7167c77ac98f9",
+      "clues": [
+        "mirror_time"
+      ],
+      "hints": [
+        "Read the sign on the wall.",
+        "The writing is backwards: the photo shows the room in a mirror.",
+        "A clock seen in a mirror runs the other way round.",
+        "Ten to three in a mirror is ten past nine."
+      ]
+    },
+    {
+      "id": "phone",
+      "kind": "riddle",
+      "title": "The office telephone",
+      "prompt": "The redial card on Bhatt's telephone. Who did someone call just before midnight?",
+      "thumb": "phone",
+      "config": {
+        "scene": "@art:phone",
+        "format": "________"
+      },
+      "answerHash": "645a2741c029723dee237f2b1eaebbecba04530561bcbeb1fc78ea58e71ab067",
+      "clues": [
+        "pawn_call"
+      ],
+      "hints": [
+        "Old telephone dials have letters beside the numbers.",
+        "Each digit stands for one of its three letters.",
+        "7 is P, R or S. 2 is A, B or C. 9 is W, X or Y.",
+        "It's a kind of shop."
+      ]
+    },
+    {
+      "id": "board",
+      "kind": "caseboard",
+      "title": "The case board",
+      "prompt": "Everything you found tonight, pinned up in Bhatt's own office. Who staged the theft of the ledger?",
+      "thumb": "suspects",
+      "config": {
+        "question": "Who staged the theft? Write the surname.",
+        "format": "_____",
+        "scene": "@art:suspects",
+        "feedback": {
+          "SOUSA": "Rosa was on stage at 9:10, in front of forty people.",
+          "PINTO": "Leo plays what's written on the sheet. Who writes in green?",
+          "FARIA": "Max pointed you to the redial card. Who had the office, the pen and the debts?"
+        }
+      },
+      "answerHash": "b3c442b54eb7dfb679e8bcf88782dd5ee2c78d31c02f69229cef7330d31e85ce",
+      "clues": [],
+      "hints": [
+        "Who writes in green ink?",
+        "Who said the photo was taken at ten to three?",
+        "Who gains if the ledger disappears and the insurance pays?"
+      ],
+      "requires": {
+        "clues": [
+          "green_dock",
+          "mirror_time",
+          "debts",
+          "pawn_call"
+        ]
+      },
+      "final": true
+    }
+  ]
+}

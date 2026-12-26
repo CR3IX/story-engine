@@ -1,4 +1,6 @@
-import { library } from '../../cases/index';
+import { useEffect, useState } from 'react';
+import { library, type LibraryEntry } from '../../cases/index';
+import { Art } from '../blocks/ui/Art';
 import type { CaseSave } from '../engine/types';
 
 interface Props {
@@ -13,7 +15,7 @@ export function Library({ saves, loading, onOpen }: Props) {
       <header className="hero">
         <div className="herotext">
           <h1>Nightdesk</h1>
-          <p>Detective cases you solve by thinking. Every case is one complete story that ends, with a final puzzle that needs everything you found.</p>
+          <p>Detective cases you solve by thinking. Your phone buzzes, witnesses send voice notes, someone calls. Examine the evidence, keep every clue, and close the case on the board.</p>
         </div>
         <svg className="heroart" viewBox="0 0 360 220" aria-hidden="true">
           <polygon points="70,40 30,220 250,220 120,40" fill="#f4c24f" opacity=".12" />
@@ -38,12 +40,13 @@ export function Library({ saves, loading, onOpen }: Props) {
       </header>
 
       <section className="cases">
-        {library.map(({ meta }) => {
+        {library.map((entry) => {
+          const { meta } = entry;
           const s = saves[meta.id];
           const state = s?.finishedAt ? 'Closed' : s ? 'In progress' : 'New';
           return (
             <article key={meta.id} className="casecard">
-              {meta.cover && <div className="cover" dangerouslySetInnerHTML={{ __html: meta.cover }} />}
+              <Cover entry={entry} />
               <div className="cardbody">
                 <div className="pills">
                   <span className={`pill ${state === 'Closed' ? 'good' : ''}`}>{state}</span>
@@ -71,4 +74,12 @@ export function Library({ saves, loading, onOpen }: Props) {
       <footer className="foot">Saves stay on this device. Works offline once loaded.</footer>
     </main>
   );
+}
+
+function Cover({ entry }: { entry: LibraryEntry }) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    void entry.cover().then(setSrc);
+  }, [entry]);
+  return <div className="cover">{src ? <Art src={src} /> : <div className="coverph" />}</div>;
 }

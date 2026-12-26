@@ -1,16 +1,12 @@
 /**
- * Pure (non-UI) side of each puzzle type: how an answer becomes a canonical
- * string, and what a valid config looks like. UI lives in views.tsx.
- * Add a new type by adding an entry here and a view in views.tsx.
+ * Pure (non-UI) side of each core evidence kind: how an answer becomes a canonical
+ * string, and what a valid config looks like. Views live next to this file; both are
+ * registered in src/blocks/index.ts.
  */
 
 import { countNonogram, countTracks, turn } from './solvers';
-
-export interface PuzzleLogic {
-  serialize(answer: unknown, config: any): string;
-  /** Returns problems with a config; empty means fine. */
-  check?(config: any): string[];
-}
+import { sha256 } from '../../engine/sha256';
+import type { EvidenceLogic } from '../../engine/registry';
 
 export interface Item {
   id: string;
@@ -109,16 +105,29 @@ export interface RiddleConfig {
   /** Messages for specific wrong answers (canonical form). Never the answer. */
   feedback?: Record<string, string>;
 }
-/** Pin pieces of evidence onto details of a few pictures. */
+/**
+ * Case board finale: every collected clue as a card, and the final question with answer slots.
+ * No pins, no string, no timer: the player reads the clues together and names the answer.
+ */
+export interface CaseboardConfig {
+  question: string;
+  format: string;
+  keys?: 'digits' | 'letters';
+  /** Optional picture above the question (e.g. the suspects). */
+  scene?: string;
+  /** Messages for specific wrong answers (canonical form). Never the answer. */
+  feedback?: Record<string, string>;
+}
+/** Pin clues onto details of a few pictures. */
 export interface BoardConfig {
   /** Shown above the board, not a target. */
   question?: string;
   cards: { id: string; title: string; svg: string; details: { id: string; x: number; y: number; w: number; h: number }[] }[];
-  /** Piece ids on the tray, in tray order. */
-  pieces: string[];
-  /** Picture for each piece's tile. */
+  /** Clue ids on the tray, in tray order. */
+  clues: string[];
+  /** Picture for each clue's tile. */
   tiles: Record<string, string>;
-  /** sha256 of `pin:<puzzleId>:<piece>@<card>.<detail>` per piece, so Check can count right pins. */
+  /** sha256 of `pin:<evidenceId>:<clue>@<card>.<detail>` per clue, so Check can count right pins (written by npm run hashes). */
   pinHashes: Record<string, string>;
   /** Failed Checks before pictures with only right pins get a tick. */
   ticksAfter?: number;
@@ -127,7 +136,7 @@ export interface BoardConfig {
 const asArray = (a: unknown): unknown[] => (Array.isArray(a) ? a : []);
 const letters = (a: unknown) => String(a ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-const LOGIC: Record<string, PuzzleLogic> = {
+export const LOGIC: Record<string, EvidenceLogic> = {
   code: {
     serialize: (a) => asArray(a).join(''),
     check: (c: CodeConfig) => (c.length > 0 ? [] : ['code needs length > 0']),
@@ -183,6 +192,10 @@ const LOGIC: Record<string, PuzzleLogic> = {
     check: (c: SpotConfig) => (c.regions?.length > 1 ? [] : ['spot needs at least two regions']),
   },
   riddle: { serialize: letters },
+  caseboard: {
+    serialize: letters,
+    check: (c: CaseboardConfig) => (c.question && /_/.test(c.format ?? '') ? [] : ['caseboard needs a question and an answer format with _ slots']),
+  },
   board: {
     serialize: (a) =>
       Object.entries((a ?? {}) as Record<string, string>)
@@ -192,9 +205,14 @@ const LOGIC: Record<string, PuzzleLogic> = {
     check: (c: BoardConfig) => {
       const errs: string[] = [];
       if (!c.cards?.length) errs.push('board needs cards');
-      for (const p of c.pieces ?? []) if (!c.pinHashes?.[p]) errs.push(`board piece ${p} has no pin hash`);
+      for (const p of c.clues ?? []) if (!c.pinHashes?.[p]) errs.push(`board clue ${p} has no pin hash (run npm run hashes)`);
       return errs;
     },
+    authorConfig: (_caseId, evidenceId, solution) => ({
+      pinHashes: Object.fromEntries(
+        Object.entries((solution ?? {}) as Record<string, string>).map(([clue, at]) => [clue, sha256(`pin:${evidenceId}:${clue}@${at}`)]),
+      ),
+    }),
   },
   assemble: {
     serialize: (a) => asArray(a).map((x) => x ?? '').join('|'),
@@ -202,10 +220,3 @@ const LOGIC: Record<string, PuzzleLogic> = {
   },
 };
 
-export function getLogic(type: string): PuzzleLogic {
-  const l = LOGIC[type];
-  if (!l) throw new Error(`Unknown puzzle type "${type}"`);
-  return l;
-}
-
-export const puzzleTypes = Object.keys(LOGIC);

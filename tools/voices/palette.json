@@ -1,0 +1,18 @@
+{
+  "_about": "Default cast palette. In a case, map a speaker to a role name below or to any raw Kokoro voice id, e.g. voices: { \"Gran\": \"older_woman\", \"Kai\": \"am_puck\" }. An entry can also be an object { \"voice\": \"bf_emma\", \"speed\": 0.9, \"phone\": true }.",
+  "roles": {
+    "narrator":      { "voice": "af_heart",   "speed": 1.0,  "description": "warm, clear American woman; the default narrator (Kokoro's best-rated voice)" },
+    "woman_warm":    { "voice": "af_heart",   "speed": 1.0,  "description": "warm American woman, 30s" },
+    "woman_young":   { "voice": "af_bella",   "speed": 1.03, "description": "bright, youthful American woman, 20s" },
+    "woman_soft":    { "voice": "af_nicole",  "speed": 1.0,  "description": "hushed, close-mic American woman; good for frightened voice notes" },
+    "woman_mature":  { "voice": "af_sarah",   "speed": 0.97, "description": "composed American woman, 40s-50s" },
+    "older_woman":   { "voice": "bf_emma",    "speed": 0.9,  "description": "older British woman, slower and measured" },
+    "woman_british": { "voice": "bf_isabella","speed": 1.0,  "description": "crisp British woman, 30s-40s" },
+    "man_warm":      { "voice": "am_michael", "speed": 1.0,  "description": "steady American man, 40s" },
+    "man_deep":      { "voice": "am_onyx",    "speed": 0.97, "description": "very low, slow-spoken American man (~90 Hz)" },
+    "man_rough":     { "voice": "am_fenrir",  "speed": 1.0,  "description": "edgier, rougher American man, 30s-40s" },
+    "man_young":     { "voice": "am_puck",    "speed": 1.04, "description": "lively younger American man, 20s" },
+    "older_man":     { "voice": "bm_george",  "speed": 0.92, "description": "older British man, slow and grave" },
+    "man_british":   { "voice": "bm_fable",   "speed": 1.0,  "description": "British storyteller, 30s-40s" }
+  }
+}

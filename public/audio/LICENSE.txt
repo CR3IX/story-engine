@@ -1,0 +1,8 @@
+Audio in this folder (public/audio/music, public/audio/sfx) was generated for this project
+by code in tools/music/synth.py. It contains no samples or recordings from third parties.
+
+To the extent possible under law, the authors have dedicated this audio to the public domain
+under Creative Commons CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+
+Case voice clips (cases/<id>/assets/voice) are rendered separately with the Kokoro-82M model
+(Apache-2.0) by tools/voices and are not covered by this file.

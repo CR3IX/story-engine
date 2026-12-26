@@ -1,0 +1,39 @@
+<svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="320" height="300" fill="#3a2418"/>
+  <rect y="0" width="320" height="300" fill="#5a3a22" opacity=".5"/>
+  <g transform="translate(18 26) rotate(-4)">
+    <rect width="104" height="132" fill="#f6efdf"/>
+    <rect width="104" height="18" fill="#c8102e"/>
+    <text x="52" y="13" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#fff" letter-spacing="1">REDIAL CARD</text>
+    <text x="10" y="40" font-family="Georgia, serif" font-size="9" fill="#6b5560">Last number</text>
+    <text x="10" y="52" font-family="Georgia, serif" font-size="9" fill="#6b5560">dialled, 11:58 pm</text>
+    <text x="52" y="84" text-anchor="middle" font-family="'Courier New', monospace" font-size="17" font-weight="700" fill="#2a1a20">7296</text>
+    <text x="52" y="106" text-anchor="middle" font-family="'Courier New', monospace" font-size="17" font-weight="700" fill="#2a1a20">7467</text>
+  </g>
+  <g transform="translate(140 30)">
+    <path d="M10 210 L24 110 Q30 90 50 90 L120 90 Q140 90 146 110 L160 210Z" fill="#141414"/>
+    <path d="M0 70 Q0 40 30 40 L140 40 Q170 40 170 70 L170 86 L130 86 L126 70 L44 70 L40 86 L0 86Z" fill="#1e1e1e"/>
+    <g transform="translate(85 150)">
+      <circle r="56" fill="#202020" stroke="#444" stroke-width="2"/>
+      <circle r="20" fill="#f6efdf"/>
+      <text y="4" text-anchor="middle" font-family="Georgia, serif" font-size="7" fill="#2a1a20">COLABA 41</text>
+      <g font-family="Arial, sans-serif" text-anchor="middle" fill="#f6efdf">
+        <g transform="rotate(-60)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-36" font-size="9" fill="#141414" font-weight="700">1</text></g>
+        <g transform="rotate(-30)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">2</text><text y="-30" font-size="5" fill="#141414">ABC</text></g>
+        <g transform="rotate(0)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">3</text><text y="-30" font-size="5" fill="#141414">DEF</text></g>
+        <g transform="rotate(30)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">4</text><text y="-30" font-size="5" fill="#141414">GHI</text></g>
+        <g transform="rotate(60)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">5</text><text y="-30" font-size="5" fill="#141414">JKL</text></g>
+        <g transform="rotate(90)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">6</text><text y="-30" font-size="5" fill="#141414">MNO</text></g>
+        <g transform="rotate(120)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">7</text><text y="-30" font-size="5" fill="#141414">PRS</text></g>
+        <g transform="rotate(150)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">8</text><text y="-30" font-size="5" fill="#141414">TUV</text></g>
+        <g transform="rotate(180)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-37" font-size="8" fill="#141414" font-weight="700">9</text><text y="-30" font-size="5" fill="#141414">WXY</text></g>
+        <g transform="rotate(210)"><circle cy="-38" r="11" fill="#f6efdf"/><text y="-36" font-size="9" fill="#141414" font-weight="700">0</text></g>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(40 200)">
+    <rect x="0" y="20" width="44" height="54" rx="6" fill="#0d3a22" opacity=".9"/>
+    <rect x="8" y="8" width="28" height="14" rx="3" fill="#222"/>
+    <text x="22" y="56" text-anchor="middle" font-family="Georgia, serif" font-size="8" fill="#9ee0b8">INK</text>
+  </g>
+</svg>
