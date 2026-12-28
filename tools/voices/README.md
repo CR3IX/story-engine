@@ -43,6 +43,12 @@ unchanged clips are skipped. The manifest also records each clip's `seconds` (ha
   is not known at build time. Ink logic in braces (`{a|b}`) needs a `#say`.
 - Clip names: letters, digits, `_`, `-`. One clip = one line; reusing a clip for different text is an error.
 
+## Cutscene lines
+
+Voiced lines of cutscenes (`cutscenes/<id>.json` or `"cutscenes"` in case.json) render the same way:
+every shot line with `"voice": "<clip>"` and a `"speaker"` (cast from `voices`), `"say"` for a different spoken
+text, `"phone": true` for the telephone filter. Clip names share one namespace with the story's clips.
+
 ## Casting (case data)
 
 In `case.json` (or the data `case.ts` builds), or a fallback `voices.json` in the case folder

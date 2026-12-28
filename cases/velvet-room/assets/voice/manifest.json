@@ -1,6 +1,66 @@
 {
   "generator": "tools/voices (Kokoro-82M)",
   "clips": {
+    "cs_kale_1": {
+      "hash": "5023d004aa92702a",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": false,
+      "text": "At ten to three, somebody opened Bhatt's safe.",
+      "seconds": 3.28,
+      "bytes": 20253
+    },
+    "cs_kale_2": {
+      "hash": "c9a39ea0c638f7c3",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": false,
+      "text": "The ledger was gone.",
+      "seconds": 1.72,
+      "bytes": 10893
+    },
+    "cs_kale_3": {
+      "hash": "e8ca708a9401de32",
+      "speaker": "Kale",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": false,
+      "text": "And a photograph says it was her.",
+      "seconds": 2.69,
+      "bytes": 16797
+    },
+    "cs_rosa_1": {
+      "hash": "4fc39bc47721ff71",
+      "speaker": "Rosa",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Forty people watched me sing that night.",
+      "seconds": 2.22,
+      "bytes": 13917
+    },
+    "cs_rosa_2": {
+      "hash": "687bfd34b2b7711a",
+      "speaker": "Rosa",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "I didn't take it.",
+      "seconds": 1.14,
+      "bytes": 7437
+    },
+    "cs_rosa_3": {
+      "hash": "56c754be0c1fae4b",
+      "speaker": "Rosa",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Please. Come before the police do.",
+      "seconds": 1.92,
+      "bytes": 12045
+    },
     "kale_1": {
       "hash": "8bec9a37a473a3a6",
       "speaker": "Kale",

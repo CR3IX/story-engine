@@ -4,7 +4,7 @@
  * The loader never knows any case: it only follows the folder convention.
  */
 import { Registry } from './registry';
-import type { AssetBank, CaseData, CaseDef } from './types';
+import type { AssetBank, CaseData, CaseDef, CutsceneData } from './types';
 import { scanTags } from '../story/storyRunner';
 import type { PluginApi, PluginSetup } from '../plugin-api';
 
@@ -20,6 +20,8 @@ export interface CaseSource {
   svg: Record<string, () => Promise<string>>;
   /** The case's optional plugins.ts. */
   plugins?: () => Promise<{ default?: PluginSetup }>;
+  /** cutscenes/<id>.json files: id → parsed JSON. */
+  cutscenes?: Record<string, unknown>;
 }
 
 const stem = (p: string) => p.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
@@ -70,6 +72,9 @@ export function pluginApi(registry: Registry, assets: AssetBank): PluginApi {
     registerStoryBlock: (tag, Component, options) => registry.registerStoryBlock(tag, Component, options),
     registerEvidenceKind: (id, def) => registry.registerEvidenceKind(id, def),
     registerSound: (id, url) => registry.registerSound(id, url),
+    registerApp: (id, app) => registry.registerApp(id, app),
+    registerCutsceneEffect: (id, Component) => registry.registerExtension('cutscene.effect', id, Component),
+    registerCutsceneMotion: (id, motion) => registry.registerExtension('cutscene.motion', id, motion),
     asset: (path) => {
       const url = assets.files[path];
       if (!url) throw new Error(`[${registry.owner}] plugins.ts asked for missing asset "${path}"`);
@@ -90,8 +95,14 @@ export async function buildCase(src: CaseSource, base: Registry): Promise<CaseDe
     mod.default(pluginApi(registry, assets));
   }
   const handed = [...new Set(scanTags(src.story).filter((t) => t.key === 'evidence').map((t) => t.value))];
+  const cutscenes: Record<string, CutsceneData> = { ...(data.cutscenes ?? {}) };
+  for (const [id, cs] of Object.entries(src.cutscenes ?? {})) {
+    if (id in cutscenes) throw new Error(`case ${src.folder}: cutscene "${id}" is defined in case.json and in cutscenes/${id}.json`);
+    cutscenes[id] = cs as CutsceneData;
+  }
   return {
     ...data,
+    ...(Object.keys(cutscenes).length ? { cutscenes } : {}),
     evidence: data.evidence.map((e) => ({ ...e, config: resolveArt(e.config, assets.art) })),
     story: src.story,
     assets,

@@ -104,6 +104,6 @@ export async function createStore(): Promise<SaveStore> {
 export function migrate(raw: any): CaseSave | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   // Schema 1 (engine v1, puzzles and pieces) can't be followed: those cases start fresh.
-  if (raw.schema === 2) return raw as CaseSave;
+  if (raw.schema === 2) return { ...raw, cutscenes: Array.isArray(raw.cutscenes) ? raw.cutscenes : [] } as CaseSave;
   return undefined;
 }

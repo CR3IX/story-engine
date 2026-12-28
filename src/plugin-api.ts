@@ -8,6 +8,7 @@
  *     registerStoryBlock('radio', RadioMessage);                   // story tag #radio:<art>
  *     registerEvidenceKind('combo', { logic, View: ComboLock });    // evidence kind "combo"
  *     registerSound('clunk', asset('sfx/clunk.mp3'));              // #sfx:clunk
+ *     registerApp('radio', { name: 'Radio', icon: RadioIcon, View: RadioApp }); // "phone": { "apps": ["radio", ...] }
  *   });
  *
  * Registrations go into that case's own registry, so plug-ins never leak into other cases,
@@ -15,7 +16,8 @@
  * exactly like core ones.
  */
 import type { ComponentType } from 'react';
-import type { EvidenceKindDef, SoundDef, StoryBlockOptions } from './engine/registry';
+import type { AppDef, EvidenceKindDef, SoundDef, StoryBlockOptions } from './engine/registry';
+import type { CutsceneEffect, CutsceneMotion } from './blocks/cutscene/effects';
 
 export interface PluginApi {
   /** Adds a story block for lines tagged #<tag> (or #<tag>:<value>). Component gets StoryBlockProps. */
@@ -24,6 +26,15 @@ export interface PluginApi {
   registerEvidenceKind<C = any>(id: string, def: EvidenceKindDef<C>): void;
   /** Adds a sound for #sfx:<id>: a URL (see asset()) or a function that synthesizes it. */
   registerSound(id: string, sound: SoundDef): void;
+  /** Adds a phone app usable in case.json "phone": { "apps": [...] }. View gets AppProps (see src/phone/types.ts). */
+  registerApp(id: string, app: AppDef): void;
+  /**
+   * Adds a cutscene effect (an overlay drawn over a shot, `"effects": [{ "id": "<id>", ...params }]`) or a custom
+   * shot kind (`"kind": "<id>"` on a shot). The component gets CutsceneEffectProps; animate with useCutsceneAnimation.
+   */
+  registerCutsceneEffect(id: string, Component: CutsceneEffect): void;
+  /** Adds a layer motion for cutscenes (`"motion": "<id>"` on a layer): returns keyframes for that layer. */
+  registerCutsceneMotion(id: string, motion: CutsceneMotion): void;
   /** URL of a file in this case's assets/ folder, e.g. asset('sfx/clunk.mp3'). Throws if missing. */
   asset(path: string): string;
 }
@@ -36,9 +47,10 @@ export function definePlugins(setup: PluginSetup): PluginSetup {
 }
 
 // Types a plug-in needs.
-export type { EvidenceKindDef, EvidenceLogic, SoundDef, StoryBlockOptions, CueContext } from './engine/registry';
+export type { AppDef, EvidenceKindDef, EvidenceLogic, SoundDef, StoryBlockOptions, CueContext } from './engine/registry';
+export type { AppProps, PhoneApi, Route } from './phone/types';
 export type { StoryBlockProps, TakeoverProps, EvidenceViewProps, BlockContext, BeatEntry } from './blocks/types';
-export type { Beat, ClueDef, EvidenceDef, Character, Entry } from './engine/types';
+export type { Beat, ClueDef, EvidenceDef, Character, Entry, WebPage, WebBlock, ThreadDef, PhoneConfig } from './engine/types';
 
 // Building blocks a plug-in may reuse, so custom blocks look and sound like the rest of the game.
 export { Art } from './blocks/ui/Art';
@@ -49,6 +61,11 @@ export { ClueStrip } from './blocks/evidence/caseboard';
 export { Scene, SceneTools } from './blocks/evidence/riddle';
 export { drawTool, rayToEdge, lineStroke, addStroke, inRegion, regionCenter, type DrawConfig, type Region, type Stroke } from './blocks/ui/draw';
 export { sfx } from './audio/audio';
+// Cutscene extension points: custom effects / shot kinds and layer motions run on the cutscene's clock.
+export { useCutsceneAnimation, useCutsceneClock, type CutsceneEffect, type CutsceneEffectProps, type CutsceneMotion } from './blocks/cutscene/effects';
+export type { CutsceneDef, Shot as CutsceneShot, Layer as CutsceneLayer, Effect as CutsceneEffectDef } from './blocks/cutscene/schema';
+// Phone pieces, so a plug-in app looks like the standard ones.
+export { AppScreen, AppHeader } from './phone/AppScreen';
 export { normalize } from './engine/answers';
 /** Canonical form for typed word answers: letters and digits only, upper case. */
 export const lettersOnly = (a: unknown) => String(a ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');

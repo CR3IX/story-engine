@@ -15,7 +15,7 @@ export interface SubmitResult {
 }
 
 /** Tags the engine itself acts on when a line arrives (on top of whatever block renders it). */
-export const ENGINE_TAGS = { evidence: 'evidence', clue: 'clue' } as const;
+export const ENGINE_TAGS = { evidence: 'evidence', clue: 'clue', cutscene: 'cutscene' } as const;
 
 export class CaseSession {
   save: CaseSave;
@@ -38,6 +38,9 @@ export class CaseSession {
     const session = new CaseSession(def, save ?? newSave(def), store);
     if (fresh) {
       for (const [k, v] of Object.entries(vars)) session.story.setVar(k, v);
+      // The case's opening cutscene plays before the first line (a #cutscene entry at the top of the feed).
+      const open = def.openingCutscene;
+      if (open) session.save.feed.push({ k: 'beat', block: ENGINE_TAGS.cutscene, text: def.cutscenes?.[open]?.title ?? '', tags: { [ENGINE_TAGS.cutscene]: open } });
       session.absorb(session.story.run('intro'));
       autoUnlock(def, session.save);
       await session.persist();
@@ -126,6 +129,9 @@ export class CaseSession {
   deliver(n = 1) {
     const next = Math.min(this.save.feed.length, this.save.delivered + n);
     if (next === this.save.delivered) return;
+    for (const e of this.save.feed.slice(this.save.delivered, next)) {
+      if (e.k === 'beat' && e.tags[ENGINE_TAGS.cutscene]) this.noteCutscene(e.tags[ENGINE_TAGS.cutscene]);
+    }
     this.save.delivered = next;
     this.changed();
   }
@@ -138,10 +144,33 @@ export class CaseSession {
     return this.save.feed.length - this.save.delivered;
   }
 
+  private noteCutscene(id: string) {
+    const list = this.save.cutscenes ?? [];
+    if (!list.includes(id)) this.save.cutscenes = [...list, id];
+  }
+
+  /** Records that a cutscene was seen (delivering a #cutscene line does this by itself). */
+  recordCutscene(id: string) {
+    if (this.save.cutscenes?.includes(id)) return;
+    this.noteCutscene(id);
+    this.changed();
+  }
+
   /** Records how a takeover (e.g. a call) ended: "answered", "declined"... */
   setTakeover(index: number, outcome: string) {
     if (this.save.takeovers[index] === outcome) return;
     this.save.takeovers = { ...this.save.takeovers, [index]: outcome };
+    this.changed();
+  }
+
+  /** Stores UI shell state (e.g. the phone's read markers) in the save. `quiet` skips listeners (no re-render). */
+  setShell(key: string, value: unknown, quiet = false) {
+    this.save.shell = { ...(this.save.shell ?? {}), [key]: value };
+    if (quiet) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = setTimeout(() => void this.persist(), 1000);
+      return;
+    }
     this.changed();
   }
 

@@ -48,6 +48,31 @@ export interface StoryBlockOptions {
   modifiers?: string[];
   /** What the typing indicator says while this entry is on its way, e.g. "is recording a voice note". */
   indicator?: string;
+  /**
+   * Phone shell: the app that keeps this block's entries (e.g. "phone" for calls) instead of a Messages thread.
+   * Takeover blocks without an app (cutscenes) and interstitials belong to no thread.
+   */
+  app?: string;
+  /** Phone shell: shown full-screen over the phone when it arrives (e.g. a chapter card); the story waits for it. */
+  interstitial?: boolean;
+}
+
+/**
+ * A phone app (Messages, Browser, a case's own app...). The shell draws its icon on the home screen and
+ * mounts View full-screen when opened. Types stay loose here so the engine core stays UI-free;
+ * src/phone/types.ts gives the props (AppProps).
+ */
+export interface AppDef {
+  name: string;
+  /** Icon: a component drawn in the rounded square, or art markup / URL. */
+  icon: ComponentType<any> | string;
+  /** Icon background (any CSS background), e.g. "linear-gradient(#5f5, #0a4)". */
+  tint?: string;
+  View: ComponentType<any>;
+  /** Number on the icon's badge (0 or undefined hides it). Gets the same props as View minus navigation. */
+  badge?(props: any): number;
+  /** Shown in the default home screen when case.json lists no apps (core apps). Default true. */
+  standard?: boolean;
 }
 
 export interface StoryBlockDef extends StoryBlockOptions {
@@ -69,6 +94,8 @@ export class Registry {
   private kinds = new Map<string, EvidenceKindDef>();
   private sounds = new Map<string, SoundDef>();
   private mods = new Set<string>();
+  private appDefs = new Map<string, AppDef>();
+  private ext = new Map<string, Map<string, unknown>>();
 
   constructor(readonly parent?: Registry, readonly owner = 'core') {}
 
@@ -87,6 +114,43 @@ export class Registry {
 
   registerSound(id: string, sound: SoundDef): void {
     this.sounds.set(id, sound);
+  }
+
+  /** Adds a phone app by id (lower-case). Core apps can't be replaced. */
+  registerApp(id: string, def: AppDef): void {
+    if (!/^[a-z][a-z0-9_-]*$/.test(id)) throw new Error(`[${this.owner}] app id "${id}" must be lower-case letters, digits, - or _`);
+    if (this.appDefs.has(id) || this.parent?.app(id)) throw new Error(`[${this.owner}] app "${id}" is registered twice`);
+    if (!def?.View || !def.name || !def.icon) throw new Error(`[${this.owner}] app "${id}" needs a name, an icon and a View`);
+    this.appDefs.set(id, def);
+  }
+
+  app(id: string): AppDef | undefined {
+    return this.appDefs.get(id) ?? this.parent?.app(id);
+  }
+
+  /** Every app id, parent's first, in registration order. */
+  appIds(): string[] {
+    return [...(this.parent?.appIds() ?? []), ...this.appDefs.keys()];
+  }
+
+  /**
+   * Named extensions for blocks with plug-in points of their own (e.g. cutscene effects):
+   * `kind` groups them ("cutscene.effect"), `id` is what case data names. Core ones can't be replaced.
+   */
+  registerExtension(kind: string, id: string, value: unknown): void {
+    if (!/^[a-z][a-z0-9_-]*$/.test(id)) throw new Error(`[${this.owner}] ${kind} "${id}" must be lower-case letters, digits, - or _`);
+    if (this.ext.get(kind)?.has(id) || this.parent?.extension(kind, id) !== undefined) throw new Error(`[${this.owner}] ${kind} "${id}" is registered twice`);
+    if (!this.ext.has(kind)) this.ext.set(kind, new Map());
+    this.ext.get(kind)!.set(id, value);
+  }
+
+  extension<T = unknown>(kind: string, id: string): T | undefined {
+    return (this.ext.get(kind)?.get(id) as T | undefined) ?? this.parent?.extension<T>(kind, id);
+  }
+
+  /** Every id of one extension kind, parent's first. */
+  extensionIds(kind: string): string[] {
+    return [...(this.parent?.extensionIds(kind) ?? []), ...(this.ext.get(kind)?.keys() ?? [])];
   }
 
   /** Tags that never claim a line but are read by blocks (#speaker, #me...). */
@@ -114,12 +178,12 @@ export class Registry {
 
   /** Ids registered here (not in the parent). For tests and docs. */
   own() {
-    return { blocks: [...this.blocks.keys()], kinds: [...this.kinds.keys()], sounds: [...this.sounds.keys()] };
+    return { blocks: [...this.blocks.keys()], kinds: [...this.kinds.keys()], sounds: [...this.sounds.keys()], apps: [...this.appDefs.keys()] };
   }
 
-  all(): { blocks: string[]; kinds: string[]; sounds: string[] } {
+  all(): { blocks: string[]; kinds: string[]; sounds: string[]; apps: string[] } {
     const mine = this.own();
-    const up = this.parent?.all() ?? { blocks: [], kinds: [], sounds: [] };
-    return { blocks: [...up.blocks, ...mine.blocks], kinds: [...up.kinds, ...mine.kinds], sounds: [...up.sounds, ...mine.sounds] };
+    const up = this.parent?.all() ?? { blocks: [], kinds: [], sounds: [], apps: [] };
+    return { blocks: [...up.blocks, ...mine.blocks], kinds: [...up.kinds, ...mine.kinds], sounds: [...up.sounds, ...mine.sounds], apps: [...up.apps, ...mine.apps] };
   }
 }

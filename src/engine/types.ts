@@ -34,6 +34,8 @@ export interface Character {
   role?: string;
   /** Bubble colour for this character's messages. */
   color?: string;
+  /** Phone shell: the Messages thread this character's lines go to by default (default: their own, keyed by name). */
+  thread?: string;
 }
 
 /** What the player learns by examining evidence (or from the story). Lives on the Clue sheet. */
@@ -88,6 +90,77 @@ export interface CaseData {
   voiceVars?: Record<string, string>;
   clues: ClueDef[];
   evidence: EvidenceDef[];
+  /** How the phone shell looks for this case: apps, home screen, threads, browser pages, albums. All optional. */
+  phone?: PhoneConfig;
+  /**
+   * Cutscenes by id (also read from cutscenes/<id>.json files in the case folder).
+   * Format: src/blocks/cutscene/schema.ts (CutsceneDef). Played with #cutscene:<id>.
+   */
+  cutscenes?: Record<string, CutsceneData>;
+  /** A cutscene that plays before the first line of the story. */
+  openingCutscene?: string;
+}
+
+/** The engine's view of a cutscene: the block (src/blocks/cutscene) owns the full format. */
+export interface CutsceneData {
+  title: string;
+  shots: unknown[];
+  [key: string]: unknown;
+}
+
+/** A Messages thread: one contact or a group. Keyed by id; a character's own thread is keyed by their name. */
+export interface ThreadDef {
+  name: string;
+  /** Art key for the thread's picture (default: the character's avatar). */
+  art?: string;
+  /** Character keys in a group thread (for avatars and names). */
+  members?: string[];
+}
+
+/** A page of the in-game web (Browser app). No real internet: every page is case data. */
+export interface WebPage {
+  /** Address shown in the bar, e.g. "ashgroves.example/sale". Unique. */
+  url: string;
+  title: string;
+  /** Site name shown above the title. */
+  site?: string;
+  /** Extra words search should match. */
+  keywords?: string[];
+  /** false keeps the page out of search (reachable by link only). Default true. */
+  indexed?: boolean;
+  blocks: WebBlock[];
+}
+
+export type WebBlock =
+  | { type: 'heading'; text: string; level?: 1 | 2 | 3 }
+  | { type: 'text'; text: string }
+  | { type: 'image'; art: string; caption?: string }
+  | { type: 'link'; url: string; text: string }
+  | { type: 'results'; query?: string; items: { url: string; title: string; snippet?: string }[] };
+
+/** case.json "phone": everything optional; defaults give every standard app and one thread per character. */
+export interface PhoneConfig {
+  /** App ids on the home screen, in order (core apps or plug-in apps). Default: every standard app. */
+  apps?: string[];
+  /** App ids in the dock (up to 4). Default: the first four of apps that are messaging-like. */
+  dock?: string[];
+  /** Art key for the home-screen wallpaper (and the lock screen unless lockWallpaper is set). */
+  wallpaper?: string;
+  lockWallpaper?: string;
+  /** In-game time when the case starts, "HH:MM" (24 h). #time:HH:MM in the story moves it. */
+  clock?: string;
+  /** Date line on the lock screen, e.g. "Friday 12 December". */
+  date?: string;
+  /** Carrier name in the status bar. */
+  carrier?: string;
+  /** Group or renamed threads. Character threads need no entry. */
+  threads?: Record<string, ThreadDef>;
+  /** Thread for narration that has no speaker anywhere near it. Default: the first thread used. */
+  defaultThread?: string;
+  /** Photos app albums (art keys). Received photos are added on their own. */
+  albums?: { id: string; title: string; photos: string[] }[];
+  /** The in-game web. */
+  browser?: { home?: string; bookmarks?: string[]; pages: WebPage[] };
 }
 
 /** Assets of one case after loading. Art is inline SVG markup or a URL; audio is URLs. */
@@ -160,4 +233,8 @@ export interface CaseSave {
   seen: Record<string, true>;
   /** Feed index of a takeover block (e.g. a call) → how it ended. */
   takeovers: Record<number, string>;
+  /** UI shell state (e.g. the phone's read markers and clock), opaque to the engine. */
+  shell?: Record<string, unknown>;
+  /** Cutscene ids in the order the player first saw them (the Cutscenes app replays these). */
+  cutscenes: string[];
 }

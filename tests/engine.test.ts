@@ -25,7 +25,9 @@ describe('story to feed', () => {
   it('claims lines with blocks, keeps cues on their line, folds #incall lines into the call', async () => {
     const def = await loadCase('velvet-room');
     const s = await CaseSession.open(def, new MemoryStore());
-    const intro = beats(s.save.feed);
+    // The case's opening cutscene comes first, then the story's own first line.
+    expect(s.save.feed[0]).toMatchObject({ block: 'cutscene', tags: { cutscene: 'cold_open' } });
+    const intro = beats(s.save.feed).filter((b) => b.block !== 'cutscene');
     expect(intro[0]).toMatchObject({ block: 'title', text: 'The Velvet Room', tags: { music: 'noir_low', recap: expect.any(String) } });
     expect(intro.find((b) => b.tags.voice === 'rosa_1')?.block).toBe('voice');
     s.choose(0);
@@ -108,7 +110,7 @@ describe('plug-ins', () => {
   it('stay inside their own case', async () => {
     const vault = await loadCase('quiet-vault');
     const velvet = await loadCase('velvet-room');
-    expect(vault.registry.own()).toEqual({ blocks: ['cctv'], kinds: ['safedial'], sounds: ['vault'] });
+    expect(vault.registry.own()).toEqual({ blocks: ['cctv'], kinds: ['safedial'], sounds: ['vault'], apps: ['cams'] });
     expect(vault.registry.knowsTag('cctv')).toBe(true);
     expect(velvet.registry.knowsTag('cctv')).toBe(false);
     expect(velvet.registry.evidenceKind('safedial')).toBeUndefined();

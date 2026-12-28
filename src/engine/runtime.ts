@@ -26,6 +26,7 @@ export function newSave(def: CaseDef, now = Date.now()): CaseSave {
     drafts: {},
     seen: {},
     takeovers: {},
+    cutscenes: [],
   };
 }
 

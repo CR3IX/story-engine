@@ -11,6 +11,8 @@ import { AssembleView, CodeView, OrderView, PatternView, PickView } from './evid
 import { BoardView, RiddleView } from './evidence/riddle';
 import { CaseboardView } from './evidence/caseboard';
 import { coreSounds } from '../audio/audio';
+import { registerPhoneApps } from '../apps';
+import { registerCutsceneBlock } from './cutscene';
 
 export const coreRegistry = new Registry(undefined, 'core');
 const r = coreRegistry;
@@ -19,11 +21,12 @@ const r = coreRegistry;
 const typing = (text: string) => Math.min(2600, Math.max(700, 350 + text.length * 26));
 r.registerStoryBlock('text', TextBlock, { pace: (e) => typing(e.text), indicator: 'is typing' });
 r.registerStoryBlock('voice', VoiceBlock, { hold: true, pace: (e) => Math.min(2400, 900 + readMs(e.text) / 6), indicator: 'is recording a voice note' });
-r.registerStoryBlock('call', CallLogBlock, { collect: 'incall', Takeover: CallScreen, pace: () => 1200, modifiers: ['endcall'] });
+r.registerStoryBlock('call', CallLogBlock, { collect: 'incall', Takeover: CallScreen, pace: () => 1200, modifiers: ['endcall'], app: 'phone' });
 r.registerStoryBlock('photo', PhotoBlock, { pace: () => 1300, indicator: 'is sending a photo' });
 r.registerStoryBlock('doc', DocBlock, { pace: () => 1200, indicator: 'is sending a document' });
 r.registerStoryBlock('evidence', EvidenceBlock, { pace: () => 1100 });
-r.registerStoryBlock('title', TitleBlock, { pace: () => 900, modifiers: ['recap'] });
+r.registerStoryBlock('title', TitleBlock, { pace: () => 900, modifiers: ['recap'], interstitial: true });
+registerCutsceneBlock(r); // #cutscene:<id>: full-screen film (src/blocks/cutscene), replayable from the feed and the Cutscenes app
 
 /* ---- cues (side effects; can ride on any line, and run just before it appears) ---- */
 r.registerStoryBlock('music', null, { kind: 'cue', cue: (v, _b, ctx) => ctx.playMusic(v) });
@@ -52,3 +55,6 @@ for (const [id, View] of Object.entries(views)) {
 
 /* ---- sounds ---- */
 for (const [id, play] of Object.entries(coreSounds)) r.registerSound(id, play);
+
+/* ---- phone apps and the phone's story tags (#thread, #time, #link) ---- */
+registerPhoneApps(r);

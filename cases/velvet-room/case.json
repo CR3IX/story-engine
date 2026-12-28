@@ -43,6 +43,7 @@
     "Kale": "man_deep",
     "Max": "man_young"
   },
+  "openingCutscene": "cold_open",
   "clues": [
     {
       "id": "green_dock",

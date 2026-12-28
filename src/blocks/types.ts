@@ -18,6 +18,8 @@ export interface BlockContext {
   /** Full-screen picture viewer. */
   view(item: { title: string; art?: string; text?: string }): void;
   playSound(id: string): void;
+  /** Opens an app of the shell (phone shell only), e.g. openApp('browser', { url }). */
+  openApp?(app: string, params?: Record<string, unknown>): void;
 }
 
 export type BeatEntry = Entry & { k: 'beat' };

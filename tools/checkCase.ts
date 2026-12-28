@@ -10,11 +10,20 @@ import { knotNames, scanTags } from '../src/story/storyRunner';
 import { CaseSession, ENGINE_TAGS } from '../src/engine/session';
 import { MemoryStore } from '../src/storage/saveStore';
 import { status } from '../src/engine/runtime';
+import { checkPhone } from '../src/phone/config';
+import { checkCutscenes } from '../src/blocks/cutscene/validate';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const PUBLIC_AUDIO = join(import.meta.dirname, '..', 'public', 'audio');
+const sharedFile = (dir: string) => (id: string) => ['mp3', 'ogg', 'm4a', 'wav'].some((x) => existsSync(join(PUBLIC_AUDIO, dir, `${id}.${x}`)));
 
 export interface CheckOptions {
   solutions?: Solutions;
   /** Whether a shared music track (public/audio/music/<id>.*) exists. Missing shared music is a warning: it plays as silence. */
   sharedMusic?: (id: string) => boolean;
+  /** Whether a shared sound (public/audio/sfx/<id>.*) exists. Default: looks on disk. */
+  sharedSound?: (id: string) => boolean;
 }
 
 export interface CheckResult {
@@ -102,12 +111,22 @@ export async function checkCase(def: CaseDef, opts: CheckOptions = {}): Promise<
       case 'music':
         if (value !== 'off' && !def.assets.music[value] && !opts.sharedMusic?.(value)) warnings.push(`${where}: track not found (plays as silence)`);
         break;
+      case 'cutscene':
+        if (!def.cutscenes?.[value]) errors.push(`${where}: no such cutscene (cutscenes/${value}.json or "cutscenes" in case.json)`);
+        break;
       case 'sfx':
         if (!reg.sound(value)) errors.push(`${where}: unknown sound (core, assets/sfx/, or registerSound)`);
         break;
     }
   }
+  // The phone: apps, threads, wallpaper, browser pages, #thread and #link targets.
+  errors.push(...checkPhone(def));
   for (const c of def.clues) if (!given.has(c.id)) errors.push(`clue "${c.id}" is never given (no evidence lists it, no #clue tag)`);
+
+  // Cutscenes: format, and every art key, voice clip, sound, track, effect and motion they name.
+  const cs = checkCutscenes(def, { sharedSound: opts.sharedSound ?? sharedFile('sfx'), sharedMusic: opts.sharedMusic ?? sharedFile('music') });
+  errors.push(...cs.errors);
+  warnings.push(...cs.warnings);
 
   if (opts.solutions) {
     for (const e of def.evidence) {

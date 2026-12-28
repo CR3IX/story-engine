@@ -51,23 +51,39 @@ src/engine/       pure core, no UI, no case knowledge
 src/story/        ink adapter: lines come out as { text, tags }; tag meaning lives in the registry
 src/blocks/       the reusable building blocks, registered by id in src/blocks/index.ts
   story/            text, voice, call (+ full-screen takeover), photo, doc, evidence card, title; cues: music, sfx, pause
+  cutscene/         cinematic cutscenes: schema, timeline, clock, Web Audio scheduling, effects, player, checks
   evidence/         riddle, caseboard, board (pins), code, pattern, order, pick, assemble
   ui/               Art, AnswerSlots, Viewer: shared pieces (also offered to plug-ins)
 src/audio/        music (gapless loop, crossfade, ducking, remembered volume/mute), voice clips, sfx
-src/ui/           the shell: library, case screen (Story / Evidence / Clues tabs), drip-feed delivery, sheets
+src/phone/        the phone shell (the case is played on an in-game phone): lock screen, home screen, status bar
+                  with the in-game clock, banners, app transitions, back/home gestures; routing of story lines to
+                  threads and apps (routing.ts, pure), delivery (useDelivery.ts), case.json "phone" (config.ts)
+src/apps/         the standard phone apps, registered by id: messages, phone, browser, notes, evidence, board,
+                  photos, cutscenes, settings (plus the #thread, #time and #link story tags)
+src/ui/           library, name prompt, App (opens a case on the phone)
 src/plugin-api.ts the public extension point (the only engine import a case may use)
 cases/index.ts    folder discovery with import.meta.glob (bundles and precaches every asset)
 cases/<id>/       content only
 tools/            checkCase (validator + runtime playthrough), validate, hashes, voices (Kokoro), music
 ```
 
-**Feed and delivery.** When the story runs, the session turns ink lines into feed entries at once (the first
-tag that names a registered block claims the line; cue tags ride along). The UI then *delivers* them one at a
-time with a typing / recording indicator and reading-time pacing, only while the Story tab and the page are
-visible and nothing is open on top. Tap to skip. A voice note holds the next line until it finishes (it autoplays
-after the first tap, as browsers require). A call takes over the screen; decline it and the call log offers
-"Call back", so nothing is lost. Evidence and story clues stay hidden until the feed has delivered the moment
-they were handed over. A badge counts lines waiting while the player is on another tab.
+**The phone.** A case is played on an in-game phone that fills a phone's screen (and stands centred as a device
+on tablets and desktops): a lock screen with the in-game time and notifications, a home screen with app icons, a
+case widget and a dock, banners that slide in and open the right thread, badges, app transitions, edge-swipe back
+and a home bar. Apps are plug-and-play: the registry holds the standard apps, a case's `plugins.ts` can add its
+own with `registerApp`, and case.json `"phone"` picks which appear, their order, the dock and the wallpaper.
+
+**Feed, threads and delivery.** When the story runs, the session turns ink lines into feed entries at once (the first
+tag that names a registered block claims the line; cue tags ride along). The phone routes each entry
+(`src/phone/routing.ts`): `#thread:<id>`, else the speaker's thread (`characters.<Name>.thread`, else their own),
+and `#me` lines and narration join the conversation around them; calls belong to the Phone app, new evidence to
+Evidence, story clues to Notes, chapter cards and cutscenes to no thread. Entries are *delivered* one at a time
+with a typing / recording indicator and reading-time pacing: live into the open thread, or as a notification
+(banner, badge, lock-screen card) into any other, after which that conversation waits for the player to open it.
+Nothing arrives while the page is hidden or a call, chapter card or cutscene is on screen. Tap a thread to skip
+ahead. A voice note holds the next line until it finishes. A call takes over the screen wherever the player is;
+decline it and the Phone app offers "Call back", so nothing is lost. Evidence and story clues stay hidden until the
+feed has delivered the moment they were handed over.
 
 **Evidence options.** Scene-based kinds share a draw layer (free highlighter, straight lines, or sightlines
 anchored at a point), Zoom, a compare tray (two details side by side) and scene variants; `pick` can use tappable
@@ -96,12 +112,16 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 | *(none)* | text | narration, centred |
 | `#speaker:Name` | text | a message bubble from that character (`characters` in case.json) |
 | `#me` | text | the detective's own bubble |
+| `#thread:<id>` | (phone) | puts the line in that Messages thread (a `phone.threads` id or a character); default: the speaker's |
+| `#link:<url>` | link | a link preview in a message; tap opens that page of the case's in-game web in Browser |
+| `#time:HH:MM` | (phone) | sets the in-game clock (status bar, lock screen, message times) from this line on |
 | `#voice:<clip>` | voice | a voice note with waveform, timer and transcript (the line's text) |
 | `#call:<Name>` | call | the phone rings full-screen; following `#incall` lines play in order with captions and audio; `#endcall` optional |
 | `#photo:<art>` | photo | an image message (with `#speaker`) or a polaroid; tap to zoom |
 | `#doc:<art>` | doc | a document card; tap to read |
 | `#evidence:<id>` | evidence | hands over evidence: a card with Examine |
-| `#title:<kicker>` | title | a chapter card; `#recap:<text>` adds a recap line |
+| `#title:<kicker>` | title | a full-screen chapter card; `#recap:<text>` adds a recap line (also kept in Notes) |
+| `#cutscene:<id>` | cutscene | a full-screen cinematic film (`cutscenes/<id>.json`); the feed keeps a Watch again card |
 | `#clue:<id>` | (engine) | gives a clue from the story (e.g. inside a call) |
 | `#music:<track>` / `#music:off` | cue | switches the background track (crossfade) |
 | `#sfx:<id>` | cue | plays a sound (core, `assets/sfx/`, or a plug-in sound) |
@@ -111,6 +131,53 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 Tags on a line of their own attach to the next line (ink's rule), so cues placed above a line run as it arrives.
 Knots: `intro`, `after_<evidenceId>`, `finale`. Choices (`* [text]`) appear as reply buttons. ink may declare
 `EXTERNAL give(clue)`, `flag(name)`, `solved(evidenceId)`, `has(clue)`; `VAR name` receives the player's name.
+
+## Cutscenes
+
+A case can open with a cinematic cutscene and play more with `#cutscene:<id>`: layered art with camera moves and
+parallax, transitions, Kokoro-voiced lines with subtitles, a music cue, ambience and sound effects, title cards and
+typed captions. Skippable (hold Skip, or tap to pause and choose Skip), captions always on, replayable from the feed
+and from the phone's Cutscenes app (`save.cutscenes` lists them in the order seen). Full format: the Cutscenes
+section of `docs/engine-blocks.md`; types in `src/blocks/cutscene/schema.ts`.
+
+How to author one:
+
+1. Draw layered art into `assets/art/` (e.g. a 900 x 1600 SVG per depth plane: sky, buildings, street, foreground).
+2. Write `cutscenes/<id>.json`: shots with `layers` (`art`, `depth`), a `camera` move, an `in` transition, `lines`
+   (`speaker`, `voice`, `text`), `sfx` from the shared kit (`public/audio/sfx`), `effects` (rain, fog, lightning,
+   grain...), `titles`; `music` and `ambience` beds across shots.
+3. `"openingCutscene": "<id>"` in case.json plays it before the first line; or tag a story line `#cutscene:<id>`.
+4. `npm run voices -- <caseId>` renders the voiced lines; shots without a `duration` follow their lines.
+5. `npm run dev` and open `/tools/cutscene-preview/?case=<caseId>&id=<id>` to watch and scrub (`&t=<ms>`).
+6. `npm test` validates it (every art key, clip, sound, effect and transition) with the rest of the case.
+
+## The phone (case.json "phone", all optional)
+
+```json
+"phone": {
+  "apps": ["messages", "phone", "browser", "notes", "evidence", "board", "photos", "settings"],
+  "dock": ["messages", "phone", "browser", "notes"],
+  "wallpaper": "wallpaper", "lockWallpaper": "wallpaper",
+  "clock": "07:52", "date": "Friday", "carrier": "",
+  "threads": { "staff": { "name": "Ashgrove's", "members": ["Felix", "Ines"] } },
+  "defaultThread": "staff",
+  "albums": [{ "id": "scene", "title": "Crime scene", "photos": ["bay_floor"] }],
+  "browser": { "home": "", "bookmarks": ["site.example"], "pages": [
+    { "url": "site.example/page", "site": "Site", "title": "A page", "keywords": ["word"],
+      "blocks": [{ "type": "heading", "text": "..." }, { "type": "text", "text": "..." },
+                 { "type": "image", "art": "key", "caption": "..." }, { "type": "link", "url": "site.example", "text": "..." },
+                 { "type": "results", "items": [{ "url": "...", "title": "...", "snippet": "..." }] }] } ] }
+}
+```
+
+Without it a case gets every standard app that has something to show (Browser only with pages or `#link`,
+Cutscenes only with cutscenes), the default dock, a thread per character and the default wallpaper. Route a
+character's lines to a group with `"thread": "<id>"` on the character. Standard apps: **Messages** (threads,
+replies are the story's choices), **Phone** (call log, call back, contacts), **Browser** (the case's pages and a
+search over them; no real internet), **Notes** (clue sheet, to-do, the case so far), **Evidence** (examine),
+**Case board** (the final evidence), **Photos** (every picture received, plus albums), **Cutscenes** (replay seen
+cutscenes), **Settings** (music, voices, mute, text speed, restart). The checker reports unknown apps, threads,
+pages and art.
 
 ## Plug-in API
 
@@ -122,6 +189,9 @@ export default definePlugins(({ registerStoryBlock, registerEvidenceKind, regist
   registerStoryBlock('radio', RadioMessage, { modifiers: ['freq'] });  // #radio:<art> #freq:101.4
   registerEvidenceKind('combo', { logic: { serialize: (a) => String(a) }, View: ComboLock });
   registerSound('clunk', asset('sfx/clunk.mp3'));
+  registerApp('radio', { name: 'Radio', icon: RadioIcon, tint: '#223', View: RadioApp });  // then list "radio" in phone.apps
+  registerCutsceneEffect('snow', Snowfall);  // cutscene overlay or shot kind: "effects": [{ "id": "snow" }]
+  registerCutsceneMotion('spin', (p, ms) => ({ keyframes: [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], options: { duration: ms } }));
 });
 ```
 
@@ -129,6 +199,9 @@ Registrations land in that case's own registry (no leaks between cases; core blo
 for story blocks: `kind: 'cue'`, `collect` (fold following tagged lines in, like calls), `Takeover`
 (full-screen component), `hold` (feed waits for `done()`), `pace`, `wait`, `indicator`, `modifiers`. Plug-ins may
 reuse `Art`, `AnswerSlots`, `Viewer` and `sfx` from the API so they look and sound like the rest of the game.
+A plug-in app's View gets `AppProps` (`phone`, `ctx`, `session`, `save`, `params`) and can use `AppScreen` /
+`AppHeader` to look like the standard apps; `badge(props)` puts a number on its icon. The Quiet Vault adds a
+Cameras app this way.
 The validator treats plug-in tags and kinds exactly like core ones. See `cases/quiet-vault/plugins.tsx`.
 
 ## How to add a new case (checklist)
@@ -140,22 +213,27 @@ The validator treats plug-in tags and kinds exactly like core ones. See `cases/q
 4. Pick music: `#music:<id>` from `public/audio/music/` (or drop tracks in `assets/music/`).
 5. `npm run voices -- <new-id>` renders every `#voice` line into `assets/voice/`.
 6. Write `solutions.json` (never bundled), then `npm run hashes -- <new-id>`.
-7. Only if the case needs something new: add `plugins.ts(x)` using `src/plugin-api.ts` only.
-8. `npm test` (the case is discovered, validated, and played end to end automatically). No engine edits.
+7. Optional: a `"phone"` section in case.json (apps, dock, wallpaper art, start time, group threads, web pages).
+8. Only if the case needs something new: add `plugins.ts(x)` using `src/plugin-api.ts` only.
+9. `npm test` (the case is discovered, validated, and played end to end automatically). No engine edits.
 
 ## Cases
 
 - **The Blue Hour** (first in the library; content only, no plug-ins): a forged painting at an auction house,
   nine evidence items and a case board of ten lots. Uses the scene pick, the sightline tool, the compare tray and
-  the case board's lot cards and clue strip, all as config.
+  the case board's lot cards and clue strip, all as config. Its phone (case.json `"phone"`): a staff group chat
+  (Felix, Ines, Margit, Yuki) beside private threads, a harbour wallpaper, the clock from 07:52, and six web pages
+  (the auction house, the lot, phone bidding, a news story, the painter, the insurer) linked from a message.
 
 ## Sample cases (both content only)
 
-- **The Velvet Room** (noir, Bombay 1958): messages, voice notes, an incoming call with a declinable log,
+- **The Velvet Room** (noir, Bombay 1958): opens with a 38-second cutscene (`cutscenes/cold_open.json`), then messages, voice notes, an incoming call with a declinable log,
   photo and document, three visual riddles (a doctored setlist, a mirrored photograph, a rotary-dial redial
   card) and a case board finale. Real Kokoro voices.
 - **The Quiet Vault** (heist): registers a `#cctv` story block (a live camera feed with ticking timestamp)
   and a `safedial` evidence kind (a hundred-number vault dial) through `plugins.tsx`, plus its own sound.
+  It also adds its own phone app, **Cameras** (every camera feed shared so far), with `registerApp`, and puts it
+  in the dock from case.json.
 
 `cases/two-loops` and `cases/sample-study` are engine-v1 content kept in the repo but unlisted (they have no
 case.json, so discovery skips them).

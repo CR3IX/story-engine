@@ -32,6 +32,17 @@
       "bpm": 76,
       "bars": 24,
       "key": "D major"
+    },
+    "noir_theme": {
+      "id": "noir_theme",
+      "url": "audio/music/noir_theme.mp3",
+      "loop": true,
+      "seconds": 68.5714,
+      "lufs": -21.1,
+      "bytes": 823529,
+      "bpm": 56,
+      "bars": 16,
+      "key": "D minor"
     }
   },
   "sfx": {
@@ -67,6 +78,179 @@
       "seconds": 0.7,
       "lufs": -22.1,
       "bytes": 9135
+    },
+    "rain": {
+      "id": "rain",
+      "url": "audio/sfx/rain.mp3",
+      "loop": true,
+      "seconds": 12.0,
+      "lufs": -24.0,
+      "bytes": 144867,
+      "what": "night rain: hiss, droplets, ledge drips"
+    },
+    "thunder": {
+      "id": "thunder",
+      "url": "audio/sfx/thunder.mp3",
+      "loop": false,
+      "seconds": 8.0,
+      "lufs": -18.2,
+      "bytes": 96907,
+      "what": "thunderclap and rolling rumble"
+    },
+    "key_click": {
+      "id": "key_click",
+      "url": "audio/sfx/key_click.mp3",
+      "loop": false,
+      "seconds": 0.3,
+      "lufs": -24.0,
+      "bytes": 4433,
+      "what": "typewriter key strike"
+    },
+    "heartbeat": {
+      "id": "heartbeat",
+      "url": "audio/sfx/heartbeat.mp3",
+      "loop": true,
+      "seconds": 1.6667,
+      "lufs": -22.2,
+      "bytes": 20734,
+      "bpm": 72,
+      "what": "lub-dub heartbeat"
+    },
+    "city_night": {
+      "id": "city_night",
+      "url": "audio/sfx/city_night.mp3",
+      "loop": true,
+      "seconds": 16.0,
+      "lufs": -26.0,
+      "bytes": 192828,
+      "what": "distant traffic, a car on wet tarmac, far horn"
+    },
+    "wind": {
+      "id": "wind",
+      "url": "audio/sfx/wind.mp3",
+      "loop": true,
+      "seconds": 16.0,
+      "lufs": -26.0,
+      "bytes": 192828,
+      "what": "gusting wind with a thin whistle"
+    },
+    "drone": {
+      "id": "drone",
+      "url": "audio/sfx/drone.mp3",
+      "loop": true,
+      "seconds": 20.0,
+      "lufs": -24.0,
+      "bytes": 240789,
+      "key": "D",
+      "what": "low detuned drone with a breathing filter"
+    },
+    "clock_tick": {
+      "id": "clock_tick",
+      "url": "audio/sfx/clock_tick.mp3",
+      "loop": true,
+      "seconds": 2.0,
+      "lufs": -26.3,
+      "bytes": 24809,
+      "what": "tick-tock, 1 per second"
+    },
+    "neon_buzz": {
+      "id": "neon_buzz",
+      "url": "audio/sfx/neon_buzz.mp3",
+      "loop": true,
+      "seconds": 4.0,
+      "lufs": -30.0,
+      "bytes": 48946,
+      "what": "neon sign hum and crackle"
+    },
+    "footsteps": {
+      "id": "footsteps",
+      "url": "audio/sfx/footsteps.mp3",
+      "loop": false,
+      "seconds": 3.8,
+      "lufs": -22.1,
+      "bytes": 46438,
+      "what": "six steps on wet pavement, approaching"
+    },
+    "door_creak": {
+      "id": "door_creak",
+      "url": "audio/sfx/door_creak.mp3",
+      "loop": false,
+      "seconds": 2.6,
+      "lufs": -22.0,
+      "bytes": 32018,
+      "what": "slow wooden door creak"
+    },
+    "door_slam": {
+      "id": "door_slam",
+      "url": "audio/sfx/door_slam.mp3",
+      "loop": false,
+      "seconds": 2.4,
+      "lufs": -18.6,
+      "bytes": 29511,
+      "what": "heavy door slam with latch, stairwell reverb"
+    },
+    "riser": {
+      "id": "riser",
+      "url": "audio/sfx/riser.mp3",
+      "loop": false,
+      "seconds": 6.0,
+      "lufs": -20.1,
+      "bytes": 72769,
+      "what": "rising tension sweep, ends on the cut"
+    },
+    "whoosh": {
+      "id": "whoosh",
+      "url": "audio/sfx/whoosh.mp3",
+      "loop": false,
+      "seconds": 1.4,
+      "lufs": -20.1,
+      "bytes": 17599,
+      "what": "transition whoosh, left to right"
+    },
+    "impact": {
+      "id": "impact",
+      "url": "audio/sfx/impact.mp3",
+      "loop": false,
+      "seconds": 5.0,
+      "lufs": -17.5,
+      "bytes": 60858,
+      "what": "cinematic hit with sub drop and long tail"
+    },
+    "phone_buzz": {
+      "id": "phone_buzz",
+      "url": "audio/sfx/phone_buzz.mp3",
+      "loop": false,
+      "seconds": 1.7,
+      "lufs": -20.1,
+      "bytes": 21360,
+      "what": "phone vibrating on a wooden desk, two buzzes"
+    },
+    "glass": {
+      "id": "glass",
+      "url": "audio/sfx/glass.mp3",
+      "loop": false,
+      "seconds": 1.6,
+      "lufs": -22.1,
+      "bytes": 20107,
+      "what": "glass set down on a bar, ice"
+    },
+    "glass_break": {
+      "id": "glass_break",
+      "url": "audio/sfx/glass_break.mp3",
+      "loop": false,
+      "seconds": 2.5,
+      "lufs": -20.1,
+      "bytes": 30765,
+      "what": "glass shatter with settling shards"
+    },
+    "lighter": {
+      "id": "lighter",
+      "url": "audio/sfx/lighter.mp3",
+      "loop": false,
+      "seconds": 1.4,
+      "lufs": -24.5,
+      "bytes": 17599,
+      "what": "lighter flint and flame"
     }
   }
 }

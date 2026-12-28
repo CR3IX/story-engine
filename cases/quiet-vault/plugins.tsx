@@ -5,7 +5,7 @@
  * Both go through the public plug-in API only. The engine itself has no idea this case exists.
  */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Art, definePlugins, sfx, type EvidenceLogic, type EvidenceViewProps, type StoryBlockProps } from '../../src/plugin-api';
+import { AppScreen, Art, definePlugins, sfx, type AppProps, type EvidenceLogic, type EvidenceViewProps, type StoryBlockProps } from '../../src/plugin-api';
 
 /* ---------------- #cctv story block ---------------- */
 
@@ -199,8 +199,50 @@ const DIAL_CSS = `
 .qv-chip.ok { border-color: #7fd8a6; color: #7fd8a6; }
 `;
 
-export default definePlugins(({ registerStoryBlock, registerEvidenceKind, registerSound, asset }) => {
+/* ---------------- "cams" phone app ---------------- */
+
+/** The bank's camera app on the detective's phone: every feed shared so far, live. */
+function CamsApp({ ctx, save, phone }: AppProps) {
+  const feeds = save.feed.slice(0, save.delivered).flatMap((e, i) => (e.k === 'beat' && e.block === 'cctv' ? [{ e, i }] : []));
+  return (
+    <AppScreen large="Cameras" title="Cameras" className="qv-cams">
+      <style>{CCTV_CSS + CAMS_CSS}</style>
+      {!feeds.length && <p className="qv-none">No camera access yet.</p>}
+      {feeds.map(({ e, i }) => (
+        <div key={i} className="qv-camrow">
+          <Cctv entry={e} value={e.tags.cctv} index={i} live={false} done={() => {}} ctx={ctx} />
+          <span className="qv-camtime">Shared {phone.timeOf(i)}</span>
+        </div>
+      ))}
+    </AppScreen>
+  );
+}
+
+const CAMS_CSS = `
+.qv-cams .qv-camrow { display: grid; gap: 4px; margin-bottom: 18px; }
+.qv-camtime, .qv-none { font: 12px monospace; color: #7fd8a6; text-align: center; }
+.qv-none { padding: 40px 0; }
+`;
+
+function CamsIcon() {
+  // Drawn to fit the shell's icon set: cream glyph, one brass accent, same safe area and stroke weight.
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden="true">
+      <rect x="10" y="17" width="5" height="18" rx="1.5" fill="#f3e7cf" opacity=".6" />
+      <path d="M15 26h6l4 3" fill="none" stroke="#f3e7cf" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="rotate(16 34 30)">
+        <rect x="20" y="22" width="26" height="14" rx="3" fill="#f3e7cf" />
+        <rect x="20" y="32" width="26" height="4" rx="1.5" fill="#f0b24a" />
+        <path d="M46 24.5l6-3v15l-6-3z" fill="#f3e7cf" />
+        <circle cx="25.5" cy="27.5" r="2.2" fill="#e5604f" />
+      </g>
+    </svg>
+  );
+}
+
+export default definePlugins(({ registerStoryBlock, registerEvidenceKind, registerSound, registerApp, asset }) => {
   registerStoryBlock('cctv', Cctv, { pace: () => 1500, modifiers: ['ts'], indicator: 'is pulling camera footage' });
+  registerApp('cams', { name: 'Cameras', icon: CamsIcon, tint: 'linear-gradient(160deg, #3b5a4c 0%, #12221b 100%)', View: CamsApp });
   registerEvidenceKind('safedial', { logic: dialLogic, View: SafeDial, label: 'Vault dial' });
   registerSound('vault', asset('sfx/vault.mp3'));
 });

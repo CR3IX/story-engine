@@ -136,3 +136,29 @@ export function extractVoiceLines(source: string, vars: Record<string, string> =
     });
   return { lines, warnings };
 }
+
+/**
+ * Voiced lines of cutscenes (cases/<id>/cutscenes/*.json or "cutscenes" in case.json): every shot line
+ * with a `voice` clip. `say` overrides the spoken text, `phone` forces the telephone filter.
+ */
+export function extractCutsceneLines(cutscenes: Record<string, any> | undefined, vars: Record<string, string> = {}) {
+  const lines: VoiceLine[] = [];
+  const warnings: string[] = [];
+  for (const [id, cs] of Object.entries(cutscenes ?? {})) {
+    (cs?.shots ?? []).forEach((shot: any, si: number) => {
+      (shot?.lines ?? []).forEach((l: any, li: number) => {
+        if (!l?.voice) return;
+        const where = `cutscene ${id} shot ${shot.id ?? si + 1} line ${li + 1}`;
+        const text = String(l.text ?? '');
+        const spoken = l.say ? String(l.say) : fillVars(text, vars).out;
+        if (!/^[\w-]+$/.test(l.voice)) warnings.push(`${where}: clip name "${l.voice}" should use only letters, digits, _ and -`);
+        if (!spoken) {
+          warnings.push(`${where}: clip "${l.voice}" has no text to speak`);
+          return;
+        }
+        lines.push({ clip: l.voice, text, spoken, speaker: l.speaker, inCall: false, phone: typeof l.phone === 'boolean' ? l.phone : undefined, line: 0, tags: [`cutscene:${id}`] });
+      });
+    });
+  }
+  return { lines, warnings };
+}

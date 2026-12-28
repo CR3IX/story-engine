@@ -28,6 +28,39 @@ numpy + scipy (`MUSIC_PYTHON=...`). Takes about a minute on 4 CPU cores.
 MP3 96 kbps stereo, 44.1 kHz. Music is normalized to -20 LUFS (tension -22), with low loudness range
 (LRA ~3 LU) so it stays unobtrusive for an hour; voice clips sit at -18 LUFS.
 
+## Cinematic kit (`cinematic.py`, for cutscenes and `#sfx`)
+
+Ambience beds are seamless loops (noise shaped by circular zero-phase filters over the whole loop, periodic
+envelopes, events that wrap around the seam); one-shots are physical-ish models (thunder rumble bursts,
+stick-slip door creak, sub-drop impact, motor-and-rattle phone buzz...). Loudness: beds -24 to -30 LUFS so voices
+(-18) stay on top; hits -16 to -20. Each has its own seed, so renders are identical every time.
+
+| id | file | what | length |
+|---|---|---|---|
+| rain | sfx/rain.mp3 | night rain: hiss, droplets, ledge drips | 12 s loop |
+| thunder | sfx/thunder.mp3 | thunderclap and rolling rumble | 8 s |
+| key_click | sfx/key_click.mp3 | typewriter key strike | 0.3 s |
+| heartbeat | sfx/heartbeat.mp3 | lub-dub heartbeat | 1.6667 s loop |
+| city_night | sfx/city_night.mp3 | distant traffic, a car on wet tarmac, far horn | 16 s loop |
+| wind | sfx/wind.mp3 | gusting wind with a thin whistle | 16 s loop |
+| drone | sfx/drone.mp3 | low detuned drone with a breathing filter | 20 s loop |
+| clock_tick | sfx/clock_tick.mp3 | tick-tock, 1 per second | 2 s loop |
+| neon_buzz | sfx/neon_buzz.mp3 | neon sign hum and crackle | 4 s loop |
+| footsteps | sfx/footsteps.mp3 | six steps on wet pavement, approaching | 3.8 s |
+| door_creak | sfx/door_creak.mp3 | slow wooden door creak | 2.6 s |
+| door_slam | sfx/door_slam.mp3 | heavy door slam with latch, stairwell reverb | 2.4 s |
+| riser | sfx/riser.mp3 | rising tension sweep, ends on the cut | 6 s |
+| whoosh | sfx/whoosh.mp3 | transition whoosh, left to right | 1.4 s |
+| impact | sfx/impact.mp3 | cinematic hit with sub drop and long tail | 5 s |
+| phone_buzz | sfx/phone_buzz.mp3 | phone vibrating on a wooden desk, two buzzes | 1.7 s |
+| glass | sfx/glass.mp3 | glass set down on a bar, ice | 1.6 s |
+| glass_break | sfx/glass_break.mp3 | glass shatter with settling shards | 2.5 s |
+| lighter | sfx/lighter.mp3 | lighter flint and flame | 1.4 s |
+| noir_theme | music/noir_theme.mp3 | cutscene underscore, D minor, 56 bpm: sub drone, dark strings, a lonely piano motif, cymbal swells, a pulse from bar 9 | 68.5714 s loop |
+
+`npm run music -- rain thunder` re-renders just those. Add a sound: write a function in `cinematic.py`
+returning `(stereo, info)` and list it in `AMBIENCE` (loops) or `ONESHOTS` with its loudness.
+
 ## Seamless loops
 
 Loops are rendered on a circular timeline: note tails and reverb past the end wrap onto the start,

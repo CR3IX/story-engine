@@ -23,19 +23,22 @@
       "name": "Margit Ashgrove",
       "art": "margit",
       "role": "Director, Ashgrove's",
-      "color": "#9fb4ff"
+      "color": "#9fb4ff",
+      "thread": "ashgrove"
     },
     "Felix": {
       "name": "Felix Moreau",
       "art": "felix",
       "role": "Senior art handler",
-      "color": "#e8b04a"
+      "color": "#e8b04a",
+      "thread": "ashgrove"
     },
     "Ines": {
       "name": "Ines Duarte",
       "art": "ines",
       "role": "Restorer",
-      "color": "#7fa6f0"
+      "color": "#7fa6f0",
+      "thread": "ashgrove"
     },
     "Kofi": {
       "name": "Kofi Mensah",
@@ -53,7 +56,8 @@
       "name": "Yuki Arai",
       "art": "yuki",
       "role": "Catalogue photographer",
-      "color": "#ffb3a7"
+      "color": "#ffb3a7",
+      "thread": "ashgrove"
     },
     "Arthur": {
       "name": "Arthur Penrose",
@@ -70,6 +74,253 @@
     "Theo": "bm_lewis",
     "Yuki": "af_sky",
     "Arthur": "bm_george"
+  },
+  "phone": {
+    "wallpaper": "wallpaper",
+    "clock": "07:52",
+    "date": "Friday",
+    "apps": [
+      "messages",
+      "phone",
+      "browser",
+      "notes",
+      "evidence",
+      "board",
+      "photos",
+      "settings"
+    ],
+    "dock": [
+      "messages",
+      "phone",
+      "browser",
+      "notes"
+    ],
+    "threads": {
+      "ashgrove": {
+        "name": "Ashgrove's · Blue Hour",
+        "members": [
+          "Felix",
+          "Ines",
+          "Margit",
+          "Yuki"
+        ]
+      }
+    },
+    "defaultThread": "ashgrove",
+    "browser": {
+      "bookmarks": [
+        "ashgroves.example",
+        "harbourpost.example/arts/blue-hour-to-auction",
+        "meridianfineart.example"
+      ],
+      "pages": [
+        {
+          "url": "ashgroves.example",
+          "site": "Ashgrove's",
+          "title": "Ashgrove's · Auctioneers on the canal since 1874",
+          "keywords": [
+            "auction",
+            "auction house",
+            "ashgrove",
+            "canal",
+            "sale"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Ashgrove's"
+            },
+            {
+              "type": "image",
+              "art": "ashgrove_front",
+              "caption": "The warehouse on the canal, home of Ashgrove's since 1874."
+            },
+            {
+              "type": "text",
+              "text": "Fine pictures, frames and the contents of good houses, sold in the Long Room by the canal for three generations."
+            },
+            {
+              "type": "heading",
+              "level": 2,
+              "text": "This Saturday at 11:00"
+            },
+            {
+              "type": "text",
+              "text": "Pictures and Frames, including the evening's star lot: Ottilie Brandt's The Blue Hour, offered by the family that has owned it since 1931."
+            },
+            {
+              "type": "link",
+              "url": "ashgroves.example/sale/the-blue-hour",
+              "text": "See The Blue Hour"
+            },
+            {
+              "type": "link",
+              "url": "ashgroves.example/bidding",
+              "text": "How to bid by phone"
+            }
+          ]
+        },
+        {
+          "url": "ashgroves.example/sale/the-blue-hour",
+          "site": "Ashgrove's · Saturday sale",
+          "title": "Ottilie Brandt, The Blue Hour (1911)",
+          "keywords": [
+            "blue hour",
+            "brandt",
+            "ottilie",
+            "painting",
+            "lot",
+            "estimate"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Ottilie Brandt, The Blue Hour, 1911"
+            },
+            {
+              "type": "text",
+              "text": "Oil on canvas, 61 x 46 cm. A woman leans on the sill of an open window above a harbour at dusk: a thin moon, the lighthouse beam, three small boats, a vase of white flowers, a blue curtain."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Estimate 1.2 to 1.8 million"
+            },
+            {
+              "type": "text",
+              "text": "Provenance: Greta Lindqvist, a friend of the artist, from 1931; by descent to the present owner."
+            },
+            {
+              "type": "text",
+              "text": "On view in the Long Room until Friday evening. Sold Saturday at 11:00."
+            },
+            {
+              "type": "link",
+              "url": "ashgroves.example/bidding",
+              "text": "Bidding by phone"
+            }
+          ]
+        },
+        {
+          "url": "ashgroves.example/bidding",
+          "site": "Ashgrove's",
+          "title": "Bidding by phone at Ashgrove's",
+          "keywords": [
+            "phone bid",
+            "bidding",
+            "bids box",
+            "form"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Bidding by phone"
+            },
+            {
+              "type": "text",
+              "text": "Can't be in the room? Fill in a phone bid form with the lots you want and the most you will pay. We ring you as your lots come up."
+            },
+            {
+              "type": "text",
+              "text": "Forms for Saturday's sale go in the brass bids box in the yard gate pillar, on the canal path, by Friday night. Our staff open the box on sale morning."
+            }
+          ]
+        },
+        {
+          "url": "harbourpost.example/arts/blue-hour-to-auction",
+          "site": "The Harbour Post · Arts",
+          "title": "Brandt's 'Blue Hour' to be sold after ninety years in one family",
+          "keywords": [
+            "news",
+            "brandt",
+            "blue hour",
+            "lindqvist",
+            "theo",
+            "greta"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Brandt's 'Blue Hour' to be sold after ninety years in one family"
+            },
+            {
+              "type": "text",
+              "text": "The Blue Hour, the best known of Ottilie Brandt's window paintings, goes under the hammer at Ashgrove's this Saturday, with an estimate of up to 1.8 million."
+            },
+            {
+              "type": "text",
+              "text": "The picture belonged to Greta Lindqvist, the painter's friend, from 1931. It is being sold by her grandson, Theo Lindqvist. Members of the family are said to have opposed the sale."
+            },
+            {
+              "type": "text",
+              "text": "Ashgrove's director, Margit Ashgrove, called it \"the most important picture this house has offered in my lifetime\"."
+            },
+            {
+              "type": "link",
+              "url": "ashgroves.example/sale/the-blue-hour",
+              "text": "The lot on Ashgrove's site"
+            }
+          ]
+        },
+        {
+          "url": "harbourpost.example/arts/ottilie-brandt",
+          "site": "The Harbour Post · Arts",
+          "title": "Ottilie Brandt, painter of windows",
+          "keywords": [
+            "brandt",
+            "ottilie",
+            "painter",
+            "artist",
+            "biography"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Ottilie Brandt, painter of windows"
+            },
+            {
+              "type": "text",
+              "text": "Brandt painted the harbour city from inside: open windows, curtains, the sea beyond. Few of her pictures stayed in the city. The Blue Hour, painted in 1911, is the one most people know."
+            },
+            {
+              "type": "text",
+              "text": "Her friend Greta Lindqvist kept it all her life and, her grandson says, moved it from room to room to follow the light."
+            }
+          ]
+        },
+        {
+          "url": "meridianfineart.example",
+          "site": "Meridian Fine Art",
+          "title": "Meridian Fine Art · Insurance for collections",
+          "keywords": [
+            "meridian",
+            "insurer",
+            "insurance",
+            "penrose",
+            "loss adjuster"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Meridian Fine Art"
+            },
+            {
+              "type": "text",
+              "text": "Insurance for collections, galleries and auction houses. When a work goes missing, our loss adjusters and the independent investigators we retain work to bring it home."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Loss adjusting"
+            },
+            {
+              "type": "text",
+              "text": "Arthur Penrose, senior loss adjuster."
+            }
+          ]
+        }
+      ]
+    }
   },
   "clues": [
     {

@@ -13,6 +13,7 @@ const datas = import.meta.glob<CaseData>('./*/case.json', { eager: true, import:
 const stories = import.meta.glob<string>('./*/story.ink', { import: 'default' });
 const plugins = import.meta.glob<{ default?: PluginSetup }>('./*/plugins.{ts,tsx}');
 const svgs = import.meta.glob<string>('./*/assets/**/*.svg', { query: '?raw', import: 'default' });
+const cutsceneFiles = import.meta.glob<unknown>('./*/cutscenes/*.json', { eager: true, import: 'default' });
 const files = import.meta.glob<string>('./*/assets/**/*.{svg,png,jpg,jpeg,webp,mp3,ogg,m4a,wav}', { eager: true, query: '?url', import: 'default' });
 
 const folderOf = (path: string) => path.split('/')[1];
@@ -36,6 +37,11 @@ export function caseSource(folder: string): () => Promise<CaseSource> {
     files: inFolder(files, folder),
     svg: inFolder(svgs, folder),
     plugins: plugins[`./${folder}/plugins.ts`] ?? plugins[`./${folder}/plugins.tsx`],
+    cutscenes: Object.fromEntries(
+      Object.entries(cutsceneFiles)
+        .filter(([p]) => p.startsWith(`./${folder}/cutscenes/`))
+        .map(([p, v]) => [p.replace(/^.*\//, '').replace(/\.json$/, ''), v]),
+    ),
   });
 }
 

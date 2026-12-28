@@ -5,7 +5,7 @@ import { createStore, type SaveStore } from '../storage/saveStore';
 import { CaseSession } from '../engine/session';
 import type { CaseSave } from '../engine/types';
 import { Library } from './Library';
-import { CaseScreen } from './CaseScreen';
+import { Phone } from '../phone/Phone';
 
 const NAME_KEY = 'nightdesk:name';
 const savedName = () => {
@@ -114,7 +114,7 @@ export function App() {
     );
   if (session) {
     return (
-      <CaseScreen
+      <Phone
         key={session.def.meta.id}
         session={session}
         onExit={() => (location.hash = '')}

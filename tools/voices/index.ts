@@ -20,7 +20,7 @@ import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compileInk } from '../vite-plugin-ink';
-import { extractVoiceLines, type VoiceLine } from './extract';
+import { extractCutsceneLines, extractVoiceLines, type VoiceLine } from './extract';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
@@ -63,6 +63,16 @@ function parseArgs(argv: string[]) {
   }
   if (!o.caseId && !o.caseDir) throw new Error('usage: npm run voices -- <caseId> [--force] [--dry-run] [--only a,b] [--prune]');
   return o;
+}
+
+/** Cutscenes of a case: "cutscenes" in case.json plus cutscenes/<id>.json files. */
+function loadCutscenes(caseDir: string): Record<string, any> {
+  const out: Record<string, any> = {};
+  const json = join(caseDir, 'case.json');
+  if (existsSync(json)) Object.assign(out, JSON.parse(readFileSync(json, 'utf8')).cutscenes ?? {});
+  const dir = join(caseDir, 'cutscenes');
+  if (existsSync(dir)) for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) out[f.slice(0, -5)] = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+  return out;
 }
 
 async function loadCaseVoices(caseDir: string): Promise<{ voices: Record<string, VoiceSpec>; vars: Record<string, string>; from: string[] }> {
@@ -141,6 +151,10 @@ async function main() {
   const { voices, vars, from } = await loadCaseVoices(caseDir);
   const palette = loadPalette();
   const { lines, warnings } = extractVoiceLines(source, vars);
+  // Cutscene lines are voiced the same way (same cast, same clip folder).
+  const cut = extractCutsceneLines(loadCutscenes(caseDir), vars);
+  lines.push(...cut.lines);
+  warnings.push(...cut.warnings);
   warnings.forEach((w) => console.warn('! ' + w));
 
   const outDir = join(caseDir, 'assets', 'voice');

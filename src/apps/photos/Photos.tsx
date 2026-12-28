@@ -1,0 +1,66 @@
+/**
+ * Photos: every picture the player has received (photos, documents, photos on voice notes), newest first,
+ * plus albums the case provides in case.json "phone": { "albums": [...] }. Tap for full screen with zoom.
+ */
+import { useEffect, useState } from 'react';
+import type { AppProps, BadgeProps } from '../../phone/types';
+import { AppScreen, CoverArt } from '../../phone/AppScreen';
+
+interface Pic {
+  art: string;
+  title: string;
+  index: number;
+  from?: string;
+}
+
+export function received(p: BadgeProps): Pic[] {
+  const out: Pic[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < p.save.delivered; i++) {
+    const e = p.save.feed[i];
+    if (e.k !== 'beat') continue;
+    const art = e.tags.photo ?? e.tags.doc;
+    if (!art || seen.has(art)) continue;
+    seen.add(art);
+    out.push({ art, title: e.text || (e.tags.doc ? 'Document' : 'Photo'), index: i, from: e.tags.speaker ? p.ctx.character(e.tags.speaker).name : undefined });
+  }
+  return out.reverse();
+}
+
+export const photosBadge = (p: BadgeProps) => received(p).filter((x) => x.index >= p.phone.seen('photos')).length;
+
+export function PhotosApp(props: AppProps) {
+  const { phone, ctx } = props;
+  const [album, setAlbum] = useState<string | null>(null);
+  const recents = received(props);
+  const onTop = phone.current?.app === 'photos';
+  useEffect(() => {
+    if (onTop) phone.markSeen('photos');
+  });
+  const albums = [{ id: '__recents', title: 'Recents', photos: recents.map((r) => r.art) }, ...phone.setup.albums];
+  const shown = album ? (albums.find((a) => a.id === album)?.photos ?? []).map((art) => recents.find((r) => r.art === art) ?? { art, title: '', index: -1 }) : recents;
+  return (
+    <AppScreen className="photosapp" large={album ? albums.find((a) => a.id === album)?.title : 'Library'} back={album ? 'Albums' : undefined} onBack={() => setAlbum(null)}>
+      {!album && albums.length > 1 && (
+        <div className="albums">
+          {albums.map((a) => (
+            <button key={a.id} className="albumcard" onClick={() => setAlbum(a.id)}>
+              <span className="albumcover">{a.photos[0] ? <CoverArt src={ctx.art(a.photos[0])} /> : null}</span>
+              <strong>{a.title}</strong>
+              <span className="muted">{a.photos.length}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {!shown.length && <p className="empty">No photos yet. Pictures people send you land here.</p>}
+      <div className="photogrid">
+        {shown.map((p, i) => (
+          <button key={`${p.art}-${i}`} className="photothumb" onClick={() => ctx.view({ title: p.title || 'Photo', art: p.art, text: p.from ? `From ${p.from}${phone.timeOf(p.index) ? ` · ${phone.timeOf(p.index)}` : ''}` : undefined })} aria-label={`Open ${p.title || 'photo'}`}>
+            <CoverArt src={ctx.art(p.art)} />
+          </button>
+        ))}
+      </div>
+      {!album && shown.length > 0 && <p className="photocount">{shown.length} {shown.length === 1 ? 'Photo' : 'Photos'}</p>}
+    </AppScreen>
+  );
+}

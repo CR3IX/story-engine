@@ -53,6 +53,7 @@ class AudioEngine {
    * iOS only lets an element play without a fresh tap once it has played from one. */
   private voicePlayer?: HTMLAudioElement;
   private ducks = 0;
+  private hushes = 0;
   private listeners = new Set<Listener>();
 
   subscribe(fn: Listener) {
@@ -122,16 +123,29 @@ class AudioEngine {
     this.emit();
   }
 
+  setVoiceVolume(v: number) {
+    this.settings.voice = Math.max(0, Math.min(1, v));
+    if (this.voiceEl) this.voiceEl.volume = this.settings.voice;
+    this.save();
+    this.emit();
+  }
+
   private applyVolumes() {
     if (!this.ctx || !this.musicBus || !this.duckBus) return;
     const t = this.ctx.currentTime;
     this.musicBus.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.music, t, 0.05);
-    this.duckBus.gain.setTargetAtTime(this.ducks > 0 ? 0.25 : 1, t, 0.25);
+    this.duckBus.gain.setTargetAtTime(this.hushes > 0 ? 0 : this.ducks > 0 ? 0.25 : 1, t, this.hushes > 0 ? 0.3 : 0.25);
   }
 
   /** Lowers the music while a voice note or call plays. Nested calls are counted. */
   duck(on: boolean) {
     this.ducks = Math.max(0, this.ducks + (on ? 1 : -1));
+    this.applyVolumes();
+  }
+
+  /** Silences the background music (fades it out) while something owns the screen, e.g. a cutscene. Counted. */
+  hush(on: boolean) {
+    this.hushes = Math.max(0, this.hushes + (on ? 1 : -1));
     this.applyVolumes();
   }
 
@@ -332,6 +346,18 @@ export const coreSounds: Record<string, () => void> = {
     })();
   },
   hangup: () => [480, 360].forEach((f, i) => audio.tone(f, 0.12, 'square', 0.02, i * 0.13)),
+  // Phone shell
+  unlock: () => {
+    audio.tone(1800, 0.025, 'square', 0.012);
+    audio.tone(2400, 0.02, 'square', 0.01, 0.03);
+    buzz(8);
+  },
+  send: () => {
+    audio.tone(520, 0.05, 'sine', 0.03);
+    audio.tone(1040, 0.09, 'sine', 0.025, 0.04);
+    buzz(6);
+  },
+  key: () => audio.tone(1200, 0.015, 'square', 0.008),
 };
 
 /** Back-compat helper for blocks: sfx.tap(), sfx.right()... */

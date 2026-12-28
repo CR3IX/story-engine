@@ -37,6 +37,11 @@ export function sourceFromDisk(folder: string): CaseSource {
     files,
     svg: Object.fromEntries(Object.entries(files).filter(([p]) => p.endsWith('.svg')).map(([p, f]) => [p, async () => readFileSync(f, 'utf8')])),
     plugins: plugin ? () => import(pathToFileURL(plugin).href) : undefined,
+    cutscenes: Object.fromEntries(
+      (existsSync(join(dir, 'cutscenes')) ? readdirSync(join(dir, 'cutscenes')) : [])
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(dir, 'cutscenes', f), 'utf8'))]),
+    ),
   };
 }
 

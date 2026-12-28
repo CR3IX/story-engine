@@ -38,6 +38,26 @@
       "color": "#9fc2ad"
     }
   },
+  "phone": {
+    "clock": "07:10",
+    "date": "Tuesday",
+    "apps": [
+      "messages",
+      "phone",
+      "cams",
+      "notes",
+      "evidence",
+      "board",
+      "photos",
+      "settings"
+    ],
+    "dock": [
+      "messages",
+      "phone",
+      "cams",
+      "notes"
+    ]
+  },
   "voices": {
     "Kapoor": "older_man",
     "Ananya": "woman_young",

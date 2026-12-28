@@ -13,8 +13,9 @@ Detective? Margit Ashgrove. Ashgrove's, on the canal. Arthur Penrose gave me you
 We sell The Blue Hour tomorrow at eleven. Ottilie Brandt, nineteen eleven. Estimate one point two million. #speaker:Margit #incall #voice:margit_call_02
 Our restorer just put it under her lamp. It's a copy. A good one. #speaker:Margit #incall #voice:margit_call_03
 Nobody broke in. The alarms were quiet all night. Please come now. #speaker:Margit #incall #voice:margit_call_05
-08:31. Ashgrove's, on the canal. #photo:ashgrove_front #endcall
+08:31. Ashgrove's, on the canal. #photo:ashgrove_front #endcall #time:08:31
 Felix Moreau, handler, twenty-two years. I'm your legs today. Ines found it, top floor. Mind her, she bites. #speaker:Felix
+Our sale page, if you want the official version. #speaker:Felix #link:ashgroves.example/sale/the-blue-hour
 On the easel: a woman at a window, above a harbour at dusk. #photo:copy_easel
 Under UV, old varnish glows green. This glows nothing. Somebody painted it last month. #speaker:Ines
 * [Could you have painted it?]
@@ -26,8 +27,8 @@ Under UV, old varnish glows green. This glows nothing. Somebody painted it last 
 - Too perfect, though. Like it was painted from a photo. #speaker:Ines
 Here's my catalogue shot, three weeks ago. Sorry about the reflection. I always get one off the varnish. #speaker:Yuki #voice:yuki_vn_01 #photo:yuki_catalogue
 Theo Lindqvist, the seller. My grandmother's hallway, nineteen seventy-eight. The only photo of the real one. Please find it. #speaker:Theo #voice:theo_vn_01 #photo:theo_1978
-Three versions of one harbour. A copyist always leaves fingerprints. #me
-Evidence: The copy #evidence:glare
+Three versions of one harbour. A copyist always leaves fingerprints. #me #thread:ashgrove
+Evidence: The copy #evidence:glare #thread:ashgrove
 -> DONE
 
 === after_glare ===
@@ -158,8 +159,8 @@ Evidence: R. Vey #evidence:bidform
 === after_bidform ===
 A phone bidder who will pay up to a fixed sum, for a lot she won't name. #music:noir_low
 She isn't buying a picture. She's buying what's inside it.
-Felix sends a voice note.
-Detective, I've been thinking. If it's still in the building, could it be inside something that sells tomorrow? Margit's printing a list of every frame big enough. I'll bring it up. #speaker:Felix #voice:felix_vn_03
+Felix sends a voice note. #thread:Felix
+Detective, I've been thinking. If it's still in the building, could it be inside something that sells tomorrow? Margit's printing a list of every frame big enough. I'll bring it up. #speaker:Felix #voice:felix_vn_03 #thread:Felix
 Before he arrives, your phone rings.
 Incoming call: Theo Lindqvist #call:Theo
 I'm sorry about the voice note. I'd had two drinks. #speaker:Theo #incall #voice:theo_call_01
@@ -167,7 +168,7 @@ My grandmother used to say the painting didn't need a wall, it needed a window. 
 She said you never really see a picture until you've seen it in the wrong place. #speaker:Theo #incall #voice:theo_call_03
 Is it close? You sound like it's close. #speaker:Theo #incall #voice:theo_call_04
 Closer than it's been all day. #me
-Felix lays Margit's list on the table: ten lots big enough to hide a painting. #endcall
+Felix lays Margit's list on the table: ten lots big enough to hide a painting. #endcall #thread:ashgrove
 Every clue you've found goes up beside them.
 Ten lots. Nine clues. One of them has a passenger. #me
 Case board: Where is The Blue Hour? #evidence:caseboard #music:reveal
@@ -185,16 +186,16 @@ Size forty-four, chevron soles. Dara wears thirty-eights.
 And R. Vey, Margit says, is Rosa Vey. Married name. Her brother is Felix Moreau. #speaker:Margit
 The handler who carried your coffee. Who sent you the log, the bay floor, the umbrella. #me
 He showed you every door except the one he used. #me #pause:700
-A voice note arrives. Felix. #music:noir_low
-They're outsourcing the handling in January. Twenty-two years and a letter. I carried every great picture this house ever sold, and not one of them ever knew my name. #speaker:Felix #voice:felix_vn_04
-I wanted one to leave with me. That's all. Just one. #speaker:Felix #voice:felix_vn_05
-You made it look easy, Detective. It wasn't easy. #speaker:Felix #voice:felix_vn_06
+A voice note arrives. Felix. #music:noir_low #thread:Felix
+They're outsourcing the handling in January. Twenty-two years and a letter. I carried every great picture this house ever sold, and not one of them ever knew my name. #speaker:Felix #voice:felix_vn_04 #thread:Felix
+I wanted one to leave with me. That's all. Just one. #speaker:Felix #voice:felix_vn_05 #thread:Felix
+You made it look easy, Detective. It wasn't easy. #speaker:Felix #voice:felix_vn_06 #thread:Felix
 Kofi sends a photo: noodles, steaming, a spoon. And a thumbs up from the roof. #speaker:Kofi #photo:kofi_thanks
 Ama says you are a very clever person. I told her I knew it this morning. #speaker:Kofi #voice:kofi_vn_03
 Ines, standing at the easel with the real thing. #speaker:Ines
 She's warmer than the copy. You can see the choices. #speaker:Ines #voice:ines_vn_04
 Arthur Penrose, by text. #speaker:Arthur
 Recovered before Monday. Meridian is in your debt, Detective. So, I suspect, is Mrs Ashgrove. #speaker:Arthur #voice:arthur_vn_01
-Saturday, 11:00. The Blue Hour sells to a museum by the harbour, where the light comes in across it at dusk.
+Saturday, 11:00. The Blue Hour sells to a museum by the harbour, where the light comes in across it at dusk. #time:11:00
 Case closed. #title #recap:The Blue Hour never left Ashgrove's. Felix Moreau hid it on its side behind lot 21, Orchard, for his sister to buy by phone.
 -> END

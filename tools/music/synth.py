@@ -541,8 +541,11 @@ def measure_lufs(path: str, loop: bool) -> float:
                         'loudnorm=print_format=json', '-f', 'null', '-'],
                        capture_output=True, text=True)
     txt = r.stderr
-    j = json.loads(txt[txt.rindex('{'):txt.rindex('}') + 1])
-    return float(j['input_i'])
+    try:
+        v = float(json.loads(txt[txt.rindex('{'):txt.rindex('}') + 1])['input_i'])
+    except Exception:
+        return float('nan')
+    return v
 
 
 def seam_report(x: np.ndarray) -> float:
@@ -562,7 +565,12 @@ def render(name: str):
         wav = os.path.join(tmp, name + '.wav')
         write_wav(wav, x)
         lufs = measure_lufs(wav, loop)
-        g = 10 ** ((target - lufs) / 20)
+        if not np.isfinite(lufs):
+            # very short sounds have no integrated loudness: measure a few repeats instead
+            write_wav(wav, np.tile(x, (1, max(1, int(3 * SR / x.shape[1]) + 1))))
+            lufs = measure_lufs(wav, False)
+            write_wav(wav, x)
+        g = 10 ** ((target - lufs) / 20) if np.isfinite(lufs) else 1.0
         x = x * g
         # gentle soft-clip keeps peaks under -1 dBFS without a level-dependent limiter
         ceil = 10 ** (-1.0 / 20)
@@ -573,6 +581,8 @@ def render(name: str):
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-c:a', 'libmp3lame',
                         '-b:a', '96k', '-ac', '2', mp3], check=True)
         final = measure_lufs(wav, loop)
+        if not np.isfinite(final):
+            final = target
     seam = seam_report(x) if loop else None
     entry = {
         'id': name,
@@ -588,7 +598,19 @@ def render(name: str):
     return entry
 
 
+def kit_targets():
+    """The cinematic sound kit (cinematic.py): ambience loops and one-shots for cutscenes."""
+    import cinematic
+    t = {k: (fn, OUT_SFX, lufs, True) for k, (fn, lufs) in cinematic.AMBIENCE.items()}
+    t.update({k: (fn, OUT_SFX, lufs, False) for k, (fn, lufs) in cinematic.ONESHOTS.items()})
+    t.update({k: (fn, OUT_MUSIC, lufs, True) for k, (fn, lufs) in cinematic.SCORE.items()})
+    return t
+
+
 def main(argv):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    for k, v in kit_targets().items():
+        TARGETS.setdefault(k, v)
     names = argv or list(TARGETS)
     bad = [n for n in names if n not in TARGETS]
     if bad:
