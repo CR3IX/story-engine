@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { StoryBlockProps, TakeoverProps } from '../types';
 import { Avatar } from './messages';
 import { usePlayer } from './voice';
+import { TermText } from '../ui/Terms';
 import { audio, coreSounds } from '../../audio/audio';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -119,7 +120,7 @@ export function CallScreen({ entry, ctx, replay, close }: TakeoverProps) {
           return (
             <p key={at - arr.length + 1 + i} className={`caption ${i === arr.length - 1 ? 'now' : 'past'} ${me ? 'mine' : ''}`}>
               <span className="who">{me ? ctx.me : ch.name}</span>
-              {l.text}
+              <TermText text={l.text} />
             </p>
           );
         })}

@@ -2,6 +2,7 @@
   "format": 2,
   "meta": {
     "id": "velvet-room",
+    "hidden": true,
     "version": 1,
     "title": "The Velvet Room",
     "blurb": "Bombay, 1958. A jazz singer is accused of stealing the club owner's ledger. She was on stage all night. Prove it before dawn.",

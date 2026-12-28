@@ -1,0 +1,7 @@
+<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a33"/><stop offset="1" stop-color="#05060c"/></linearGradient></defs>
+<rect width="300" height="300" fill="url(#g)"/>
+<rect x="105" y="60" width="90" height="170" rx="16" fill="#0c0d14" stroke="#3a3f66" stroke-width="3"/>
+<rect x="113" y="76" width="74" height="132" rx="6" fill="#1c2352"/>
+<path d="M124 110h52M124 124h40M124 138h46" stroke="#8fa0ff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<circle cx="150" cy="180" r="12" fill="#f0b24a"/>
+<text x="150" y="262" fill="#f3e7cf" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle">THE NIGHT LINE</text></svg>

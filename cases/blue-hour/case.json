@@ -2,6 +2,7 @@
   "format": 2,
   "meta": {
     "id": "blue-hour",
+    "hidden": true,
     "version": 2,
     "title": "The Blue Hour",
     "blurb": "The night before it goes under the hammer, a famous painting turns out to be a copy. Everyone is hunting for the thief who carried it off. You're the only one who thinks it never left the building.",

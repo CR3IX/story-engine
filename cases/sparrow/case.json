@@ -1,0 +1,819 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "sparrow",
+    "version": 1,
+    "title": "Sparrow",
+    "blurb": "A volunteer on a night listening line is found dead at the foot of her stairs. For six weeks an anonymous caller wrote to her, and his last message was read after she died. The police call it a fall. You have her phone.",
+    "minutes": [
+      95,
+      120
+    ],
+    "difficulty": 3,
+    "tags": [
+      "psychological",
+      "phone mystery"
+    ],
+    "cover": "sp_cover",
+    "order": 0,
+    "chapters": 4,
+    "released": 1
+  },
+  "me": "You",
+  "characters": {
+    "Agnes": {
+      "name": "Agnes Mbeki",
+      "art": "sp_agnes",
+      "role": "Coordinator, Lamplight",
+      "color": "#e9c46a"
+    },
+    "Daniel": {
+      "name": "Daniel Achterberg",
+      "art": "sp_daniel",
+      "role": "Ruth's husband",
+      "color": "#9fc5e8"
+    },
+    "Okafor": {
+      "name": "Sgt Femi Okafor",
+      "art": "sp_okafor",
+      "role": "River Division police",
+      "color": "#b7c4b0"
+    },
+    "Unknown": {
+      "name": "Unknown number",
+      "role": "No caller ID",
+      "color": "#b9a6ff",
+      "contact": false
+    }
+  },
+  "voices": {
+    "Ruth": "af_heart",
+    "Daniel": {
+      "voice": "bm_fable",
+      "speed": 0.96
+    },
+    "Agnes": "older_woman",
+    "Okafor": "man_deep"
+  },
+  "openingCutscene": "opening",
+  "phone": {
+    "apps": [
+      "messages",
+      "phone",
+      "archive",
+      "browser",
+      "notes",
+      "evidence",
+      "photos",
+      "cutscenes",
+      "settings"
+    ],
+    "dock": [
+      "messages",
+      "phone",
+      "archive",
+      "notes"
+    ],
+    "wallpaper": "sp_wallpaper",
+    "lockWallpaper": "sp_lock",
+    "clock": "21:40",
+    "date": "Saturday 12 December",
+    "carrier": "",
+    "defaultThread": "Agnes",
+    "albums": [
+      {
+        "id": "agnes",
+        "title": "From Agnes",
+        "photos": [
+          "sp_ruth_id",
+          "sp_workphone_bag"
+        ]
+      }
+    ],
+    "browser": {
+      "home": "lamplight.example",
+      "bookmarks": [
+        "lamplight.example",
+        "lamplight.example/volunteers",
+        "rivercourier.example/news/wren-steps"
+      ],
+      "pages": [
+        {
+          "url": "lamplight.example",
+          "site": "Lamplight",
+          "title": "Lamplight · Someone's still up",
+          "keywords": [
+            "lamplight",
+            "listening line",
+            "night line",
+            "lonely",
+            "volunteer",
+            "how it works",
+            "opened"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Lamplight"
+            },
+            {
+              "type": "image",
+              "art": "sp_web_lamplight",
+              "caption": "The night room."
+            },
+            {
+              "type": "text",
+              "text": "A night line for anyone who's lonely. Type or talk to us from eight until midnight, and a volunteer answers with their voice."
+            },
+            {
+              "type": "text",
+              "text": "We're a listening line, not a crisis service. If you're in danger, call your local emergency number."
+            },
+            {
+              "type": "heading",
+              "level": 2,
+              "text": "How it works"
+            },
+            {
+              "type": "text",
+              "text": "Ask for a volunteer by first name if you like. We keep every conversation for ninety days, so everyone stays safe. Nobody can delete them, not even us."
+            },
+            {
+              "type": "text",
+              "text": "Callers never see when a message has been opened. Nobody should feel kept waiting. Our log keeps the time, so we can see how long you waited."
+            },
+            {
+              "type": "link",
+              "url": "lamplight.example/volunteers",
+              "text": "Meet our volunteers"
+            }
+          ]
+        },
+        {
+          "url": "lamplight.example/volunteers",
+          "site": "Lamplight",
+          "title": "Our volunteers",
+          "keywords": [
+            "volunteers",
+            "ruth",
+            "pim",
+            "agnes",
+            "profile",
+            "sober"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Our volunteers"
+            },
+            {
+              "type": "text",
+              "text": "First names only. Real voices."
+            },
+            {
+              "type": "image",
+              "art": "sp_web_ruth",
+              "caption": "Ruth · Tuesdays and Thursdays"
+            },
+            {
+              "type": "text",
+              "text": "Ruth: \"Six years sober and a terrible singer. Ask me about either.\""
+            },
+            {
+              "type": "text",
+              "text": "Ruth answered here for three years. She died last week. We are heartbroken, and we are still here."
+            },
+            {
+              "type": "text",
+              "text": "Pim · Mondays and Thursdays: \"Night owl, day sleeper, cat person.\""
+            },
+            {
+              "type": "text",
+              "text": "Agnes · coordinator: \"I started Lamplight at my kitchen table. Now we have a kettle each.\""
+            },
+            {
+              "type": "link",
+              "url": "lamplight.example",
+              "text": "About Lamplight"
+            }
+          ]
+        },
+        {
+          "url": "rivercourier.example/news/wren-steps",
+          "site": "The River Courier",
+          "title": "Woman, 44, dies after fall at home on Wren Steps",
+          "keywords": [
+            "ruth",
+            "achterberg",
+            "wren steps",
+            "fall",
+            "death",
+            "police",
+            "news",
+            "daniel"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Woman, 44, dies after fall at home on Wren Steps"
+            },
+            {
+              "type": "image",
+              "art": "sp_web_wrensteps",
+              "caption": "Wren Steps, on the north bank."
+            },
+            {
+              "type": "text",
+              "text": "A 44-year-old woman has died after a fall at her home on Wren Steps late on Thursday night."
+            },
+            {
+              "type": "text",
+              "text": "Police said the death is not being treated as suspicious. A source said a broken wine glass was found on the stairs."
+            },
+            {
+              "type": "text",
+              "text": "Ruth Achterberg was a ward clerk at the city hospital. Her husband, Daniel, a music teacher, said: \"She heard everyone. That was Ruth.\""
+            }
+          ]
+        }
+      ]
+    },
+    "names": {
+      "archive": "Lamplight"
+    },
+    "icons": {
+      "archive": "sp_lamplight_icon"
+    }
+  },
+  "terms": [
+    {
+      "id": "daniel",
+      "text": "Daniel",
+      "kind": "person"
+    },
+    {
+      "id": "marek",
+      "text": "Marek",
+      "kind": "person"
+    },
+    {
+      "id": "sparrow",
+      "text": "Sparrow",
+      "kind": "person"
+    },
+    {
+      "id": "okafor",
+      "text": "Okafor",
+      "kind": "person"
+    },
+    {
+      "id": "front_door",
+      "text": "front door",
+      "kind": "place"
+    },
+    {
+      "id": "back_door",
+      "text": "back door",
+      "kind": "place"
+    },
+    {
+      "id": "box_room",
+      "text": "box room",
+      "kind": "place"
+    },
+    {
+      "id": "landing",
+      "text": "landing",
+      "kind": "place"
+    },
+    {
+      "id": "wine_glass",
+      "text": "wine glass",
+      "kind": "object"
+    },
+    {
+      "id": "work_phone",
+      "text": "work phone",
+      "kind": "object"
+    },
+    {
+      "id": "tablets",
+      "text": "tablets",
+      "kind": "object",
+      "aliases": [
+        "tablet"
+      ]
+    },
+    {
+      "id": "chain",
+      "text": "chain",
+      "kind": "object"
+    },
+    {
+      "id": "step",
+      "text": "step that sings",
+      "kind": "object"
+    },
+    {
+      "id": "t2336",
+      "text": "23:36",
+      "kind": "time"
+    },
+    {
+      "id": "t2348",
+      "text": "23:48",
+      "kind": "time"
+    }
+  ],
+  "archives": {
+    "lamplight": {
+      "title": "Lamplight · Ruth's volunteer log",
+      "records": [
+        {
+          "id": "a01",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 29 Oct, 21:12 · opened 21:12",
+          "text": "is this where you talk to someone"
+        },
+        {
+          "id": "a02",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 29 Oct, 21:13 · voice reply to Sparrow",
+          "voice": "ruth_log_a02",
+          "text": "It is. Hello, I'm Ruth. You can type, or talk, or just sit here a minute. I'm not going anywhere."
+        },
+        {
+          "id": "a03",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 29 Oct, 21:20 · opened 21:20",
+          "text": "i dont use my voice. is that ok"
+        },
+        {
+          "id": "a04",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 29 Oct, 21:21 · voice reply to Sparrow",
+          "voice": "ruth_log_a04",
+          "text": "That's fine. Type away. What should I call you?"
+        },
+        {
+          "id": "a05",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 29 Oct, 21:24 · opened 21:24",
+          "text": "sparrow. small brown bird. nobody looks at it"
+        },
+        {
+          "id": "g01",
+          "title": "Gull",
+          "speaker": "Gull",
+          "date": "Thu 29 Oct, 22:05 · opened 22:06",
+          "text": "Evening, Ruth. Fog on the water tonight. Dead slow. Gull."
+        },
+        {
+          "id": "g02",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 29 Oct, 22:07 · voice reply to Gull",
+          "voice": "ruth_log_g02",
+          "text": "Evening, Gull. Dead slow it is. Tell me about the fog."
+        },
+        {
+          "id": "a07",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Tue 3 Nov, 21:40 · opened 21:41",
+          "text": "i asked for you by name. is that strange"
+        },
+        {
+          "id": "a08",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Tue 3 Nov, 21:41 · voice reply to Sparrow",
+          "voice": "ruth_log_a08",
+          "text": "People do. It's nice to be asked for. How was your day, Sparrow?"
+        },
+        {
+          "id": "a09",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Tue 3 Nov, 21:47 · opened 21:47",
+          "text": "my wife talks to everyone but me. strangers get the best of her"
+        },
+        {
+          "id": "a10",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 5 Nov, 22:30 · opened 22:30",
+          "text": "she definately has someone. i can hear it in her voice when she comes to bed"
+        },
+        {
+          "id": "a11",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 5 Nov, 22:34 · voice reply to Sparrow",
+          "voice": "ruth_log_a11",
+          "text": "Sparrow. Can I ask you something? Does she know how you feel?"
+        },
+        {
+          "id": "m01",
+          "title": "Moth",
+          "speaker": "Moth",
+          "date": "Thu 5 Nov, 23:40 · opened 23:41",
+          "text": "cant sleep again. my flatmate sings in the shower at midnight. who DOES that"
+        },
+        {
+          "id": "m02",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 5 Nov, 23:42 · voice reply to Moth",
+          "voice": "ruth_log_m02",
+          "text": "Someone happy, Moth. Pillow over your head, and think about something boring. Tax forms."
+        },
+        {
+          "id": "a12a",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Tue 10 Nov, 21:03 · opened 21:04",
+          "text": "do you think about me when youre not on"
+        },
+        {
+          "id": "a12",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Tue 10 Nov, 21:05 · voice reply to Sparrow",
+          "voice": "ruth_log_a12",
+          "text": "You know, I think I'd know your voice anywhere, Sparrow. Even when you type."
+        },
+        {
+          "id": "a13",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Tue 10 Nov, 21:09 · opened 21:09",
+          "text": "you dont know me"
+        },
+        {
+          "id": "a14",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 12 Nov, 23:10 · opened 23:10",
+          "text": "some nights i think i could hurt the woman who never hears me"
+        },
+        {
+          "id": "a15",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 12 Nov, 23:11 · voice reply to Sparrow",
+          "voice": "ruth_log_a15",
+          "text": "I'm hearing you now. Every word. Stay with me, Sparrow."
+        },
+        {
+          "id": "g03",
+          "title": "Gull",
+          "speaker": "Gull",
+          "date": "Tue 17 Nov, 21:30 · opened 21:31",
+          "text": "Who is this Sparrow? The others say you have a favourite now. Not like you, Ruth. Gull."
+        },
+        {
+          "id": "g04",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Tue 17 Nov, 21:33 · voice reply to Gull",
+          "voice": "ruth_log_g04",
+          "text": "No favourites, Gull. Just a lot of night. Mind your step on the ferry stairs."
+        },
+        {
+          "id": "a18a",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 19 Nov, 22:16 · voice reply to Sparrow",
+          "voice": "ruth_log_a18a",
+          "text": "Tell me one good thing from today. Just one. I'll wait."
+        },
+        {
+          "id": "a18",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 19 Nov, 22:17 · opened 22:17",
+          "text": "shes in the next room. talking to someone. not me. never me"
+        },
+        {
+          "id": "a19",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 19 Nov, 22:20 · voice reply to Sparrow",
+          "voice": "ruth_log_a19",
+          "text": "Then go and knock. Sometimes what we need is closer than we think."
+        },
+        {
+          "id": "a20",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Tue 24 Nov, 21:52 · opened 21:52",
+          "text": "does it rain where you are"
+        },
+        {
+          "id": "a21",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Tue 24 Nov, 21:53 · voice reply to Sparrow",
+          "voice": "ruth_log_a21",
+          "text": "Pouring. Rain on the skylight like gravel. I like it. It means nobody's out."
+        },
+        {
+          "id": "m03",
+          "title": "Moth",
+          "speaker": "Moth",
+          "date": "Tue 24 Nov, 22:58 · opened 22:58",
+          "text": "thirteen hours till my exam and i know nothing lol"
+        },
+        {
+          "id": "m04",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Tue 24 Nov, 23:00 · voice reply to Moth",
+          "voice": "ruth_log_m04",
+          "text": "Thirteen hours is plenty. Sleep for eight of them. Ruth's orders."
+        },
+        {
+          "id": "a22s",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 26 Nov, 22:38 · opened 22:39",
+          "text": "what do you keep safe. everyone keeps something"
+        },
+        {
+          "id": "a22",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 26 Nov, 22:40 · voice reply to Sparrow",
+          "voice": "ruth_log_a22",
+          "text": "Everyone does. Mine's an old blue tin by the door. Silly, isn't it. A thing you never open."
+        },
+        {
+          "id": "a23",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 26 Nov, 22:44 · opened 22:44",
+          "text": "whats in it"
+        },
+        {
+          "id": "a24",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 26 Nov, 22:45 · voice reply to Sparrow",
+          "voice": "ruth_log_a24",
+          "text": "Nothing anyone would want. Buttons. Keys. Old voices."
+        },
+        {
+          "id": "a25",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Tue 1 Dec, 23:58 · opened 23:58",
+          "text": "do you count them going up. thirteen. the fourth is the step that sings. funny what we both know",
+          "findBy": [
+            "sings",
+            "thirteen",
+            "fourth"
+          ]
+        },
+        {
+          "id": "a26",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Tue 1 Dec, 23:59 · voice reply to Sparrow",
+          "voice": "ruth_log_a26",
+          "text": "How do you know that, Sparrow?"
+        },
+        {
+          "id": "a27",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Wed 2 Dec, 00:03 · opened 00:03",
+          "text": "every house has one"
+        },
+        {
+          "id": "a28",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 3 Dec, 22:02 · opened 22:02",
+          "text": "i definately didnt mean to scare you"
+        },
+        {
+          "id": "a29",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 3 Dec, 22:03 · voice reply to Sparrow",
+          "voice": "ruth_log_a29",
+          "text": "You didn't. I'm still here. I'm always here on Thursdays."
+        },
+        {
+          "id": "g05",
+          "title": "Gull",
+          "speaker": "Gull",
+          "date": "Thu 10 Dec, 21:52 · opened 21:53",
+          "text": "Goodnight, Ruth. Mind the steps on Wren hill in this rain. Dead slow. Gull."
+        },
+        {
+          "id": "g06",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 10 Dec, 21:58 · voice reply to Gull",
+          "voice": "ruth_log_g06",
+          "text": "Goodnight, Gull. Warm milk, and the radio low."
+        },
+        {
+          "id": "z01",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 10 Dec, 22:51 · opened 22:51",
+          "text": "long day. are you there"
+        },
+        {
+          "id": "z02",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 10 Dec, 22:52 · voice reply to Sparrow",
+          "voice": "ruth_log_z02",
+          "text": "I'm here. Long day here too. Talk to me."
+        },
+        {
+          "id": "z03",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 10 Dec, 23:19 · opened 23:19",
+          "text": "do you ever think about leaving"
+        },
+        {
+          "id": "z04",
+          "title": "Ruth",
+          "speaker": "Ruth",
+          "date": "Thu 10 Dec, 23:21 · voice reply to Sparrow",
+          "voice": "ruth_log_z04",
+          "text": "Every day, Sparrow. I'm going to make some tea. Stay with me. I'm not going anywhere tonight."
+        },
+        {
+          "id": "z05",
+          "title": "Sparrow",
+          "speaker": "Sparrow",
+          "date": "Thu 10 Dec, 23:47 · opened 23:48",
+          "text": "are you still there ruth",
+          "terms": [
+            "t2348"
+          ]
+        }
+      ]
+    }
+  },
+  "clues": [
+    {
+      "id": "sober",
+      "title": "Six years sober",
+      "text": "Agnes: Ruth hadn't had a drink in six years. The police found a broken wine glass on her stairs."
+    },
+    {
+      "id": "knew_the_step",
+      "title": "Sparrow knew the singing step",
+      "text": "Tue 1 Dec, 23:58, Sparrow: \"thirteen. the fourth is the step that sings.\" That is what Ruth called her own stair. Sparrow has been inside her house."
+    },
+    {
+      "id": "awake_2348",
+      "title": "Someone was awake at 23:48",
+      "text": "Ruth's watch stopped at 23:36. Sparrow's last message was opened on her work phone at 23:48, with the front door chained from inside. Daniel said he slept from eleven to seven."
+    },
+    {
+      "id": "marek_key",
+      "title": "Marek's old key",
+      "text": "Daniel: Marek lived at 14 Wren Steps with Ruth before him, and she never changed the back door lock."
+    },
+    {
+      "id": "staged",
+      "title": "The fall was dressed up",
+      "text": "Anyone else came and went by the back door, and only Marek still has a key. Ruth was sober: someone put the wine glass on the stairs."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "archive",
+      "kind": "search",
+      "title": "Ruth's Lamplight log",
+      "prompt": "Six weeks of Ruth's shifts, as Lamplight's server kept them. The police read the last night.",
+      "thumb": "sp_ev_archive",
+      "config": {
+        "archive": "lamplight",
+        "cap": 5,
+        "title": "Ruth's log",
+        "placeholder": "Search words in messages and replies"
+      },
+      "answerHash": "40f157f004670ad9214cc9ef7a0639f8c15547163924107a21ffea0cd9875bb5",
+      "clues": [
+        "knew_the_step"
+      ],
+      "hints": [
+        "Agnes thinks Sparrow knew Ruth's house. What would only someone inside it know?",
+        "Listen to Daniel's voice notes again.",
+        "Ruth had a name for one step on her stairs.",
+        "Search for: step that sings."
+      ],
+      "wrongFeedback": "Nothing there gives him away. What would only someone who'd been inside her house know?"
+    },
+    {
+      "id": "account",
+      "kind": "contradiction",
+      "title": "Daniel's account",
+      "prompt": "Daniel's account of Thursday night, as he gave it to you on the phone.",
+      "thumb": "sp_ev_account",
+      "config": {
+        "statement": {
+          "title": "Daniel's account",
+          "source": "Call, Saturday 12 Dec",
+          "speaker": "Daniel",
+          "lines": [
+            {
+              "id": "d1",
+              "text": "Thursday was one of her line nights. She was in the box room from eight, with that phone."
+            },
+            {
+              "id": "d2",
+              "text": "I went up at half ten. I had a headache, so I took one of my tablets."
+            },
+            {
+              "id": "d3",
+              "text": "I was asleep before eleven. I didn't wake until my alarm at seven."
+            },
+            {
+              "id": "d4",
+              "text": "I came down at ten past seven and found her at the bottom of the stairs."
+            },
+            {
+              "id": "d5",
+              "text": "The chain was still on the front door. The ambulance crew had to wait while I took it off."
+            },
+            {
+              "id": "d6",
+              "text": "She never told me about this Sparrow. Not one word."
+            }
+          ]
+        },
+        "feedback": {
+          "wrongItem": "That doesn't prove it's false.",
+          "wrongLine": "Is that the line that's wrong?"
+        },
+        "lineHash": "d1cfc60b6e07523947de4c2a5d214419c391c292ef75084436ae0f3c8eba1758"
+      },
+      "answerHash": "0bbed4510ad27439faa22a48cf528f58eb1c34188a69ffbd48ee3ce9b7838f2c",
+      "clues": [
+        "awake_2348"
+      ],
+      "hints": [
+        "Lay his account beside the police note and Agnes's screenshot.",
+        "When did Ruth die, by her watch?",
+        "Look under Sparrow's last message, in small grey type.",
+        "Someone opened it at 23:48, behind a chained door. Which line can't be true?",
+        "\"I was asleep before eleven...\" and Agnes's screenshot of the last message."
+      ],
+      "wrongFeedback": "That doesn't prove it's false.",
+      "altHashes": [
+        "f77fcbbffda2021142fc101281c5c178b1f81ddd9965d563067518f9638887cd"
+      ]
+    },
+    {
+      "id": "page1",
+      "kind": "casefile",
+      "title": "Case file, page 1",
+      "prompt": "Your case file. Page 1: what the police missed.",
+      "thumb": "sp_ev_page1",
+      "config": {
+        "title": "Page 1 · What the police missed",
+        "typing": false,
+        "groups": [
+          {
+            "id": "g1",
+            "sentences": [
+              "The front door was chained from inside, so anyone else came and went by the {way_in:place}. Only {keyholder:person} still has a key.",
+              "Ruth was six years sober, so someone put the {planted:object} on the stairs."
+            ]
+          }
+        ],
+        "wrongLine": "Not quite. Read the police note again, and what Daniel and Agnes told you.",
+        "groupHashes": {
+          "g1": "ff240f2af20f8f35c5e26995bd7394ecb07c5943317ec42f1508ec416c1ea624"
+        }
+      },
+      "answerHash": "830012f74f2566b3fef5531c4029df487eb42315bf8ab6ba4d50855c3dd46ea6",
+      "clues": [
+        "staged"
+      ],
+      "hints": [
+        "If the front door was chained from inside, how could anyone else get in or out?",
+        "The police note says which doors were locked, and whether anything was forced.",
+        "Who did Daniel say still has a key?",
+        "Ruth hadn't had a drink in six years. What was found on the stairs?",
+        "back door · Marek · wine glass"
+      ]
+    }
+  ]
+}

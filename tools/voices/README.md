@@ -49,6 +49,12 @@ Voiced lines of cutscenes (`cutscenes/<id>.json` or `"cutscenes"` in case.json) 
 every shot line with `"voice": "<clip>"` and a `"speaker"` (cast from `voices`), `"say"` for a different spoken
 text, `"phone": true` for the telephone filter. Clip names share one namespace with the story's clips.
 
+## Voices in case data
+
+Records of `archives` in case.json (the `search` kind) with `"voice": "<clip>"` render with their `speaker`'s
+voice, as does any object inside an evidence config that has `voice` and `text`. `say` and `phone` work as on
+cutscene lines. Same clip namespace as the story.
+
 ## Casting (case data)
 
 In `case.json` (or the data `case.ts` builds), or a fallback `voices.json` in the case folder

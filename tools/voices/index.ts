@@ -3,6 +3,8 @@
  *
  * Pre-renders every voiced line of a case's story.ink with Kokoro TTS:
  *   - lines tagged #voice:<clip> (with their #speaker), including #incall lines inside a #call
+ *   - cutscene lines with a `voice`, archive records with a `voice` (search evidence), and any object in an
+ *     evidence config with a `voice` and `text`
  *   - each speaker's Kokoro voice comes from the case data: `voices` in case.json or case.ts,
  *     falling back to cases/<id>/voices.json; a value is a palette role (tools/voices/palette.json),
  *     a raw Kokoro voice id, or { voice, speed?, phone? }. A '*' key is the default voice.
@@ -20,7 +22,7 @@ import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compileInk } from '../vite-plugin-ink';
-import { extractCutsceneLines, extractVoiceLines, type VoiceLine } from './extract';
+import { extractCutsceneLines, extractDataLines, extractVoiceLines, type VoiceLine } from './extract';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
@@ -155,6 +157,11 @@ async function main() {
   const cut = extractCutsceneLines(loadCutscenes(caseDir), vars);
   lines.push(...cut.lines);
   warnings.push(...cut.warnings);
+  // Voices carried by case data: archive records (search evidence) and voiced objects in evidence configs.
+  const caseJson = join(caseDir, 'case.json');
+  const data = extractDataLines(existsSync(caseJson) ? JSON.parse(readFileSync(caseJson, 'utf8')) : undefined, vars);
+  lines.push(...data.lines);
+  warnings.push(...data.warnings);
   warnings.forEach((w) => console.warn('! ' + w));
 
   const outDir = join(caseDir, 'assets', 'voice');

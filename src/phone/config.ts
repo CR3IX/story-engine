@@ -9,7 +9,7 @@ import { scanTags } from '../story/storyRunner';
 import type { PhoneSetup } from './types';
 
 /** Standard apps in their default home-screen order. */
-export const STANDARD_APPS = ['messages', 'phone', 'browser', 'notes', 'evidence', 'board', 'photos', 'cutscenes', 'settings'] as const;
+export const STANDARD_APPS = ['messages', 'phone', 'browser', 'archive', 'notes', 'evidence', 'board', 'photos', 'cutscenes', 'settings'] as const;
 /** Default dock, when case.json gives none. */
 export const DEFAULT_DOCK = ['messages', 'phone', 'browser', 'notes'];
 
@@ -30,6 +30,7 @@ export function defaultApps(def: CaseDef, reg: Registry = def.registry): string[
     if (!reg.app(id)) return false;
     if (id === 'browser') return !!def.phone?.browser?.pages?.length || tags.has('link');
     if (id === 'cutscenes') return tags.has('cutscene') || !!def.openingCutscene || Object.keys(def.cutscenes ?? {}).length > 0;
+    if (id === 'archive') return def.evidence.some((e) => (e.app ?? reg.evidenceKind(e.kind)?.app) === 'archive');
     return true;
   });
 }
@@ -52,6 +53,9 @@ export function resolvePhone(def: CaseDef): PhoneSetup {
     threads: p.threads ?? {},
     defaultThread: p.defaultThread,
     albums: p.albums ?? [],
+    locks: p.locks ?? {},
+    names: p.names ?? {},
+    icons: Object.fromEntries(Object.entries(p.icons ?? {}).flatMap(([id, k]) => (art(k) ? [[id, art(k)!]] : []))),
     browser: { home: p.browser?.home, bookmarks: p.browser?.bookmarks ?? [], pages: p.browser?.pages ?? [] },
   };
 }
@@ -68,6 +72,10 @@ export function checkPhone(def: CaseDef): string[] {
   for (const id of p?.dock ?? []) if (!(p?.apps ?? defaultApps(def)).includes(id)) errs.push(`phone.dock: "${id}" is not in phone.apps`);
   if ((p?.dock?.length ?? 0) > 4) errs.push('phone.dock: at most 4 apps');
   if (p?.clock && !/^\d{1,2}:\d{2}$/.test(p.clock)) errs.push(`phone.clock: "${p.clock}" is not HH:MM`);
+  for (const [id, k] of Object.entries(p?.icons ?? {})) {
+    if (!reg.app(id)) errs.push(`phone.icons: unknown app "${id}"`);
+    art(k, `icons.${id}`);
+  }
   art(p?.wallpaper, 'wallpaper');
   art(p?.lockWallpaper, 'lockWallpaper');
   for (const [id, t] of Object.entries(p?.threads ?? {})) {

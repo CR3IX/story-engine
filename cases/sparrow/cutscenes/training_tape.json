@@ -1,0 +1,68 @@
+{
+  "title": "The training film",
+  "blurb": "Ruth, last spring, for new volunteers.",
+  "thumb": "sp_tape_ruth",
+  "aspect": 0.5625,
+  "fadeOut": 1200,
+  "music": { "id": "noir_low", "volume": 0.55, "fadeIn": 1800, "fadeOut": 1500 },
+  "effects": [
+    { "id": "grain", "opacity": 0.16 },
+    { "id": "vignette", "strength": 0.55 },
+    { "id": "tint", "color": "#f3d9a8", "opacity": 0.12, "blend": "soft-light" }
+  ],
+  "shots": [
+    {
+      "id": "room",
+      "in": { "type": "white", "ms": 900 },
+      "lead": 1200,
+      "tail": 900,
+      "camera": { "from": { "zoom": 1.02, "x": -1 }, "to": { "zoom": 1.1, "x": 1 }, "ease": "dolly", "drift": 0.35 },
+      "layers": [
+        { "art": "sp_tape_office", "depth": 0.3 },
+        { "art": "sp_tape_ruth", "depth": 0.7, "motion": { "id": "breathe", "amount": 0.008, "period": 3800 } },
+        { "art": "sp_tape_viewfinder", "depth": 0, "blend": "screen", "motion": { "id": "flicker", "period": 2600 } }
+      ],
+      "effects": [{ "id": "lightleak", "at": 0, "dur": 1800 }],
+      "sfx": [{ "id": "key_click", "at": 150, "volume": 0.5, "rate": 0.5 }],
+      "lines": [{ "speaker": "Ruth", "voice": "tape_ruth_01", "text": "We don't fix anyone. That's not the job." }]
+    },
+    {
+      "id": "close",
+      "in": { "type": "crossfade", "ms": 900 },
+      "lead": 600,
+      "tail": 1000,
+      "camera": { "from": { "zoom": 1.05 }, "to": { "zoom": 1.14, "y": -1 }, "ease": "push", "drift": 0.3 },
+      "layers": [
+        { "art": "sp_tape_ruth_close", "depth": 0.7, "motion": { "id": "breathe", "amount": 0.01, "period": 3600 } },
+        { "art": "sp_tape_viewfinder", "depth": 0, "blend": "screen" }
+      ],
+      "lines": [
+        { "speaker": "Ruth", "voice": "tape_ruth_02", "text": "The job is to stay." },
+        { "speaker": "Ruth", "voice": "tape_ruth_03", "text": "When someone types 'are you still there', you answer.", "gap": 500 }
+      ]
+    },
+    {
+      "id": "hands",
+      "in": { "type": "crossfade", "ms": 800 },
+      "lead": 500,
+      "tail": 1200,
+      "camera": { "from": { "zoom": 1.0, "x": 1 }, "to": { "zoom": 1.1, "x": -1 }, "ease": "dolly", "drift": 0.3 },
+      "layers": [
+        { "art": "sp_tape_hands", "depth": 0.7 },
+        { "art": "sp_tape_viewfinder", "depth": 0, "blend": "screen" }
+      ],
+      "lines": [{ "speaker": "Ruth", "voice": "tape_ruth_04", "text": "And listen. Not just to the words. To the room they're in." }]
+    },
+    {
+      "id": "stop",
+      "duration": 3200,
+      "in": { "type": "cut" },
+      "layers": [
+        { "art": "sp_tape_ruth_close", "depth": 0, "from": { "blur": 0 }, "to": { "blur": 3, "opacity": 0.6 }, "at": 600, "dur": 2200 },
+        { "art": "sp_tape_stop", "depth": 0, "blend": "screen" }
+      ],
+      "effects": [{ "id": "lightleak", "at": 400, "dur": 2400 }],
+      "sfx": [{ "id": "key_click", "at": 0, "volume": 0.7, "rate": 0.45 }]
+    }
+  ]
+}

@@ -1,0 +1,505 @@
+{
+  "generator": "tools/voices (Kokoro-82M)",
+  "clips": {
+    "agnes_01": {
+      "hash": "c99e76c0bfbf3957",
+      "speaker": "Agnes",
+      "voice": "bf_emma",
+      "speed": 0.9,
+      "phone": false,
+      "text": "The police say he's a stranger online. I don't believe it. I think he knew her. I think he knew her house.",
+      "seconds": 5.64,
+      "bytes": 34365
+    },
+    "cs_agnes_01": {
+      "hash": "b67a27cc82b84a49",
+      "speaker": "Agnes",
+      "voice": "bf_emma",
+      "speed": 0.9,
+      "phone": true,
+      "text": "The police say she fell.",
+      "seconds": 1.76,
+      "bytes": 11181
+    },
+    "cs_agnes_02": {
+      "hash": "8a4784eb3a5f06b2",
+      "speaker": "Agnes",
+      "voice": "bf_emma",
+      "speed": 0.9,
+      "phone": true,
+      "text": "I don't think she did.",
+      "seconds": 1.68,
+      "bytes": 10605
+    },
+    "cs_ruth_01": {
+      "hash": "d3c2576faf84bf64",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Hello. You're through to Lamplight. I'm Ruth.",
+      "seconds": 2.37,
+      "bytes": 14781
+    },
+    "cs_ruth_02": {
+      "hash": "611f446ef14d9b41",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Take your time. I'm not going anywhere.",
+      "seconds": 2.17,
+      "bytes": 13629
+    },
+    "daniel_01": {
+      "hash": "d7275dd7bc3cea88",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "Detective, this is Daniel. Ruth's husband. Agnes said you'd have her work phone.",
+      "seconds": 5.49,
+      "bytes": 33501
+    },
+    "daniel_02": {
+      "hash": "c942a1b2a3f22141",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "Whatever you need, ask me. She did her shifts in the box room, next to ours.",
+      "seconds": 4.9,
+      "bytes": 30045
+    },
+    "daniel_02b": {
+      "hash": "25f88557ce0a5257",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "Every morning she went down first, counting the stairs so she wouldn't wake me. The step that sings, she called it.",
+      "seconds": 6.6,
+      "bytes": 40125
+    },
+    "daniel_03": {
+      "hash": "e1f7a435f57094dd",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "You're right. I'm sorry. I lied to the police, and I lied to you.",
+      "seconds": 4.1,
+      "bytes": 25149
+    },
+    "daniel_04": {
+      "hash": "8be047120e8d00e5",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "I got up for water. Quarter to twelve. Her work phone was buzzing on the landing table, over and over.",
+      "seconds": 6.49,
+      "bytes": 39549
+    },
+    "daniel_05": {
+      "hash": "57c9a1b8b65d9211",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "I read it. I wanted to know who she talked to all night instead of me. Then I went back to bed.",
+      "seconds": 5.37,
+      "bytes": 32781
+    },
+    "daniel_06": {
+      "hash": "9e706f963f3ff74b",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "The landing light was off. I never looked down the stairs. I have to live with that.",
+      "seconds": 5.05,
+      "bytes": 30909
+    },
+    "daniel_call_01": {
+      "hash": "2fa6a5d2b5c1bdc4",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "Detective? Sorry. Agnes said you're asking about the house.",
+      "seconds": 4.31,
+      "bytes": 26445
+    },
+    "daniel_call_02": {
+      "hash": "e650ed0fdf23b250",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "The singing step? Ruth told everyone about that step. Half the street knows it.",
+      "seconds": 5.07,
+      "bytes": 31053
+    },
+    "daniel_call_03": {
+      "hash": "03e096ff39077deb",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "Thursday was one of her line nights. She was in the box room from eight, with that phone.",
+      "seconds": 5.18,
+      "bytes": 31629
+    },
+    "daniel_call_04": {
+      "hash": "f526d2500ca864d0",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "I went up at half ten. I had a headache, so I took one of my tablets.",
+      "seconds": 4.55,
+      "bytes": 27885
+    },
+    "daniel_call_05": {
+      "hash": "27c84f53ddb274d9",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "I was asleep before eleven. I didn't wake until my alarm at seven.",
+      "seconds": 4.61,
+      "bytes": 28317
+    },
+    "daniel_call_06": {
+      "hash": "e42b7c2a656a3eb2",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "I came down at ten past seven and found her at the bottom of the stairs.",
+      "seconds": 4.58,
+      "bytes": 28029
+    },
+    "daniel_call_07": {
+      "hash": "d937f405fb6bcf46",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "The chain was still on the front door. The ambulance crew had to wait while I took it off.",
+      "seconds": 5.1,
+      "bytes": 31197
+    },
+    "daniel_call_08": {
+      "hash": "fe7be0b3142fb2a8",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "She never told me about this Sparrow. Not one word.",
+      "seconds": 3.74,
+      "bytes": 22989
+    },
+    "daniel_call_09": {
+      "hash": "060688da67761960",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "Find him. Please.",
+      "seconds": 1.97,
+      "bytes": 12477
+    },
+    "okafor_call_01": {
+      "hash": "e14b1c1b44ce4872",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "Okafor. Agnes forwarded your page.",
+      "seconds": 3.06,
+      "bytes": 18957
+    },
+    "okafor_call_02": {
+      "hash": "80415740b8edf360",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "A chained front door. A wine glass. An old key to the back.",
+      "seconds": 3.93,
+      "bytes": 24141
+    },
+    "okafor_call_03": {
+      "hash": "2c4cb26d60571666",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "It's not enough to reopen a sudden death.",
+      "seconds": 3.06,
+      "bytes": 18957
+    },
+    "okafor_call_04": {
+      "hash": "39cee6beea68df6b",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "But I've asked for her bloods to be rushed. And I'll find out where Marek Lind was on Thursday night.",
+      "seconds": 5.71,
+      "bytes": 34797
+    },
+    "okafor_call_05": {
+      "hash": "fcaa62788006740b",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "Don't go near that house without me.",
+      "seconds": 2.71,
+      "bytes": 16797
+    },
+    "ruth_log_a02": {
+      "hash": "3ebfc624d4217087",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "It is. Hello, I'm Ruth. You can type, or talk, or just sit here a minute. I'm not going anywhere.",
+      "seconds": 5.53,
+      "bytes": 33789
+    },
+    "ruth_log_a04": {
+      "hash": "9118485b72d3d1a7",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "That's fine. Type away. What should I call you?",
+      "seconds": 2.53,
+      "bytes": 15789
+    },
+    "ruth_log_a08": {
+      "hash": "a5af6460bbd50941",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "People do. It's nice to be asked for. How was your day, Sparrow?",
+      "seconds": 3.47,
+      "bytes": 21405
+    },
+    "ruth_log_a11": {
+      "hash": "c2c1e014660acfc3",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Sparrow. Can I ask you something? Does she know how you feel?",
+      "seconds": 3.13,
+      "bytes": 19389
+    },
+    "ruth_log_a12": {
+      "hash": "14b266701e1bf21c",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "You know, I think I'd know your voice anywhere, Sparrow. Even when you type.",
+      "seconds": 3.71,
+      "bytes": 22845
+    },
+    "ruth_log_a15": {
+      "hash": "3a5d996798cbc48c",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "I'm hearing you now. Every word. Stay with me, Sparrow.",
+      "seconds": 3.18,
+      "bytes": 19677
+    },
+    "ruth_log_a18a": {
+      "hash": "b63827046c127037",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Tell me one good thing from today. Just one. I'll wait.",
+      "seconds": 3.22,
+      "bytes": 19965
+    },
+    "ruth_log_a19": {
+      "hash": "03a1cc472108a1cd",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Then go and knock. Sometimes what we need is closer than we think.",
+      "seconds": 3.75,
+      "bytes": 23133
+    },
+    "ruth_log_a21": {
+      "hash": "83c0bb86b40ee914",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Pouring. Rain on the skylight like gravel. I like it. It means nobody's out.",
+      "seconds": 4.36,
+      "bytes": 26733
+    },
+    "ruth_log_a22": {
+      "hash": "d9c349997371bbb5",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Everyone does. Mine's an old blue tin by the door. Silly, isn't it. A thing you never open.",
+      "seconds": 5.72,
+      "bytes": 34941
+    },
+    "ruth_log_a24": {
+      "hash": "da151c01ec40b21e",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Nothing anyone would want. Buttons. Keys. Old voices.",
+      "seconds": 3.53,
+      "bytes": 21837
+    },
+    "ruth_log_a26": {
+      "hash": "c3905def689750e8",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "How do you know that, Sparrow?",
+      "seconds": 1.41,
+      "bytes": 9021
+    },
+    "ruth_log_a29": {
+      "hash": "a16a8bcd290a3f83",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "You didn't. I'm still here. I'm always here on Thursdays.",
+      "seconds": 3.29,
+      "bytes": 20397
+    },
+    "ruth_log_g02": {
+      "hash": "c2587d8ec874e1c9",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Evening, Gull. Dead slow it is. Tell me about the fog.",
+      "seconds": 3.22,
+      "bytes": 19965
+    },
+    "ruth_log_g04": {
+      "hash": "4f7e7a9dc0ff0ba1",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "No favourites, Gull. Just a lot of night. Mind your step on the ferry stairs.",
+      "seconds": 4.51,
+      "bytes": 27597
+    },
+    "ruth_log_g06": {
+      "hash": "bd05ba6857e1fe2e",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Goodnight, Gull. Warm milk, and the radio low.",
+      "seconds": 2.77,
+      "bytes": 17229
+    },
+    "ruth_log_m02": {
+      "hash": "225752ef884b656d",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Someone happy, Moth. Pillow over your head, and think about something boring. Tax forms.",
+      "seconds": 4.87,
+      "bytes": 29757
+    },
+    "ruth_log_m04": {
+      "hash": "ea2e43c9f2309270",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Thirteen hours is plenty. Sleep for eight of them. Ruth's orders.",
+      "seconds": 3.87,
+      "bytes": 23853
+    },
+    "ruth_log_z02": {
+      "hash": "ea0f368bd9a9ed57",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "I'm here. Long day here too. Talk to me.",
+      "seconds": 2.43,
+      "bytes": 15213
+    },
+    "ruth_log_z04": {
+      "hash": "80e7b36749b84b93",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Every day, Sparrow. I'm going to make some tea. Stay with me. I'm not going anywhere tonight.",
+      "seconds": 5.06,
+      "bytes": 30909
+    },
+    "tape_ruth_01": {
+      "hash": "d935ac62861e837a",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "We don't fix anyone. That's not the job.",
+      "seconds": 2.42,
+      "bytes": 15069
+    },
+    "tape_ruth_02": {
+      "hash": "2a511ef567e8f6ea",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "The job is to stay.",
+      "seconds": 1.29,
+      "bytes": 8301
+    },
+    "tape_ruth_03": {
+      "hash": "b46ffd23a00901f3",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "When someone types 'are you still there', you answer.",
+      "seconds": 2.48,
+      "bytes": 15501
+    },
+    "tape_ruth_04": {
+      "hash": "6562d046d4042364",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "And listen. Not just to the words. To the room they're in.",
+      "seconds": 3.2,
+      "bytes": 19821
+    }
+  }
+}

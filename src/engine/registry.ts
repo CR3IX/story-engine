@@ -5,13 +5,18 @@
  * React is referenced for types only, so the engine core stays UI-free.
  */
 import type { ComponentType } from 'react';
-import type { Beat, Entry } from './types';
+import type { Beat, CaseDef, Entry } from './types';
+import type { Lockout } from './guard';
 
 /** How an evidence kind turns an answer into the canonical string its hash is made from. */
 export interface EvidenceLogic<C = any> {
   serialize(answer: unknown, config: C): string;
-  /** Problems with a config; empty means fine. Run by the case checker. */
-  check?(config: C): string[];
+  /** Problems with a config; empty means fine. Run by the case checker (with the case, for cross-references). */
+  check?(config: C, def?: CaseDef): string[];
+  /** Problems with a written solution beyond its hash (e.g. an item the player can never hold). Run by the checker. */
+  checkSolution?(solution: unknown, config: C, def: CaseDef): string[];
+  /** Anti-brute-force rule: wrong tries before a lockout. The session refuses answers while locked. */
+  lockout?(config: C): Lockout | undefined;
   /**
    * Extra config fields derived from the solution at authoring time (e.g. per-pin hashes).
    * `npm run hashes` merges the result into the evidence's config.
@@ -24,6 +29,13 @@ export interface EvidenceKindDef<C = any> {
   View: ComponentType<any>;
   /** Shown on evidence cards, e.g. "Photo", "Safe". */
   label?: string;
+  /** Phone shell: the app this kind opens in by default (evidence can override with "app"). */
+  app?: string;
+  /**
+   * "sheet" (default): title, prompt, the view, hints and the result in a scrolling sheet.
+   * "full": the view fills the app screen and draws its own chrome (a lock screen, an archive); hints sit in the bar.
+   */
+  layout?: 'sheet' | 'full';
 }
 
 export interface StoryBlockOptions {

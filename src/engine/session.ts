@@ -4,18 +4,21 @@
  * UI subscribes and re-renders on every change.
  */
 import type { Beat, CaseDef, CaseSave, Entry, EvidenceDef } from './types';
-import { applySolve, autoUnlock, evidenceById, giveClue, newSave, revealHint } from './runtime';
+import { applySolve, autoUnlock, chapterInfo, chapterOf, evidenceById, gateHolds, giveClue, giveTerm, newSave, openedRecord, revealHint } from './runtime';
 import { isCorrect } from './answers';
+import { afterMiss, lockedFor, type Lockout } from './guard';
 import { StoryRunner, type StoryStep } from '../story/storyRunner';
 import { migrate, type SaveStore } from '../storage/saveStore';
 
 export interface SubmitResult {
   correct: boolean;
   opened: string[];
+  /** Set when the answer was refused because the evidence is locked out (ms left). */
+  lockedFor?: number;
 }
 
 /** Tags the engine itself acts on when a line arrives (on top of whatever block renders it). */
-export const ENGINE_TAGS = { evidence: 'evidence', clue: 'clue', cutscene: 'cutscene' } as const;
+export const ENGINE_TAGS = { evidence: 'evidence', clue: 'clue', cutscene: 'cutscene', term: 'term', chapter: 'chapter' } as const;
 
 export class CaseSession {
   save: CaseSave;
@@ -24,10 +27,20 @@ export class CaseSession {
   private persistTimer: ReturnType<typeof setTimeout> | undefined;
   /** The open collecting entry (e.g. a call gathering its #incall lines) while absorbing. */
   private collector: (Entry & { k: 'beat' }) | null = null;
+  /** The clock lockouts run on (tests replace it). */
+  now: () => number = () => Date.now();
 
   private constructor(readonly def: CaseDef, save: CaseSave, private store: SaveStore) {
     this.save = save;
-    this.story = new StoryRunner(def.story, this.host(), save.ink);
+    // A save that stopped at a chapter this build now releases may hold ink state from the older story;
+    // if that state no longer loads, the story restarts its state (the feed and the engine state stay).
+    const resumable = !!save.awaiting && save.awaiting.chapter <= chapterInfo(def).released;
+    try {
+      this.story = new StoryRunner(def.story, this.host(), save.ink);
+    } catch (e) {
+      if (!resumable) throw e;
+      this.story = new StoryRunner(def.story, this.host());
+    }
   }
 
   static async open(def: CaseDef, store: SaveStore, vars: Record<string, string> = {}): Promise<CaseSession> {
@@ -44,8 +57,26 @@ export class CaseSession {
       session.absorb(session.story.run('intro'));
       autoUnlock(def, session.save);
       await session.persist();
+    } else if (session.resumeRelease(vars)) {
+      await session.persist();
     }
     return session;
+  }
+
+  /**
+   * A save that reached a release stop ("Chapter 2 coming soon") carries over once a build releases that
+   * chapter: the story goes on from knot `chapter_<n>`. Returns whether it resumed.
+   */
+  private resumeRelease(vars: Record<string, string>): boolean {
+    const a = this.save.awaiting;
+    if (!a || a.chapter > chapterInfo(this.def).released) return false;
+    delete this.save.awaiting;
+    for (const [k, v] of Object.entries(vars)) this.story.setVar(k, v);
+    this.collector = null;
+    this.absorb(this.story.run(`chapter_${a.chapter}`));
+    autoUnlock(this.def, this.save);
+    this.save = { ...this.save };
+    return true;
   }
 
   private host() {
@@ -123,6 +154,11 @@ export class CaseSession {
     if (ev && this.save.found[ev] === undefined) this.save.found[ev] = at;
     const clue = beat.tags[ENGINE_TAGS.clue];
     if (clue) for (const c of clue.split(/[\s,]+/).filter(Boolean)) giveClue(this.save, c, at);
+    const term = beat.tags[ENGINE_TAGS.term];
+    if (term) for (const t of term.split(/[\s,]+/).filter(Boolean)) giveTerm(this.save, t, at);
+    // #chapter:<n> for a chapter this build doesn't release yet is the release stop.
+    const ch = chapterOf(beat.tags);
+    if (ch > chapterInfo(this.def).released && !this.save.awaiting) this.save.awaiting = { chapter: ch, at };
   }
 
   /** Shows the next `n` feed entries to the player. */
@@ -203,13 +239,41 @@ export class CaseSession {
     this.changed();
   }
 
+  /** The kind's anti-brute-force rule for this evidence, if any. */
+  lockout(id: string): Lockout | undefined {
+    const ev = this.evidence(id);
+    return this.def.registry.evidenceKind(ev.kind)?.logic.lockout?.(ev.config);
+  }
+
+  /** Milliseconds this evidence stays locked out (0: answers are taken). */
+  lockedFor(id: string): number {
+    return lockedFor(this.save.guard?.[id], this.now());
+  }
+
+  /** Records a wrong check that isn't a full answer (e.g. a case-file group): a mistake, and a step toward a lockout. */
+  miss(id: string) {
+    this.save.mistakes[id] = (this.save.mistakes[id] ?? 0) + 1;
+    this.save.guard = { ...(this.save.guard ?? {}), [id]: afterMiss(this.save.guard?.[id], this.lockout(id), this.now()) };
+    this.changed();
+  }
+
+  /** Whether an answer is right, without recording anything (e.g. whether an opened record is the key one). */
+  check(id: string, answer: unknown): boolean {
+    return isCorrect(this.def.registry, this.def.meta.id, this.evidence(id), answer);
+  }
+
   submit(id: string, answer: unknown): SubmitResult {
     const ev = this.evidence(id);
     if (this.save.solved[id]) return { correct: true, opened: [] };
+    const wait = this.lockedFor(id);
+    if (wait > 0) return { correct: false, opened: [], lockedFor: wait };
     if (!isCorrect(this.def.registry, this.def.meta.id, ev, answer)) {
-      this.save.mistakes[id] = (this.save.mistakes[id] ?? 0) + 1;
-      this.changed();
-      return { correct: false, opened: [] };
+      this.miss(id);
+      return { correct: false, opened: [], lockedFor: this.lockedFor(id) || undefined };
+    }
+    if (this.save.guard?.[id]) {
+      const { [id]: _, ...rest } = this.save.guard;
+      this.save.guard = rest;
     }
     // Feed order: solved, new clues, the story's reaction, then anything that opened.
     applySolve(this.def, this.save, ev, answer);
@@ -219,6 +283,39 @@ export class CaseSession {
     this.changed();
     void this.persist();
     return { correct: true, opened };
+  }
+
+  /** The player collects a term from text on the phone. Returns false if it was already in the word list. */
+  collectTerm(id: string): boolean {
+    if (!this.def.terms?.some((t) => t.id === id)) return false;
+    if (!giveTerm(this.save, id, -1)) return false;
+    this.changed();
+    return true;
+  }
+
+  /** The player opened an archive record: it joins the evidence locker and gives its terms. */
+  openRecord(id: string) {
+    const r = openedRecord(this.def, id);
+    if (!r) return;
+    let changed = false;
+    if (!this.save.opened?.includes(id)) {
+      this.save.opened = [...(this.save.opened ?? []), id];
+      changed = true;
+    }
+    for (const t of r.terms ?? []) changed = giveTerm(this.save, t, -1) || changed;
+    if (changed) this.changed();
+  }
+
+  /** Recovers a deleted message (feed index) once its gate holds. Returns whether it is recovered now. */
+  recover(index: number): boolean {
+    const e = this.save.feed[index];
+    if (!e || e.k !== 'beat' || !('deleted' in e.tags)) return false;
+    if (this.save.recovered?.includes(index)) return true;
+    // A bare #deleted can't be recovered; #deleted:<gate> can, once the gate holds.
+    if (!e.tags.deleted || !gateHolds(e.tags.deleted, this.save)) return false;
+    this.save.recovered = [...(this.save.recovered ?? []), index];
+    this.changed();
+    return true;
   }
 
   hint(id: string): number {

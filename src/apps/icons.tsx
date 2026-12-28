@@ -147,3 +147,17 @@ export const SettingsIcon = () => (
     </g>
   </G>
 );
+
+/** Archive: a box file with a waveform on its label and a brass search lens. */
+export const ArchiveIcon = () => (
+  <G>
+    <rect x="12" y="15" width="30" height="34" rx="3.5" fill={C} />
+    <rect x="16" y="11" width="22" height="7" rx="2" fill={C} opacity=".55" />
+    <rect x="17" y="23" width="20" height="10" rx="2" fill="#1c2352" />
+    <g stroke={C} strokeWidth="1.8" strokeLinecap="round">
+      <path d="M21 28v0M24 25.5v5M27 26.5v3M30 24.8v6.4M33 27v2" />
+    </g>
+    <circle cx="40" cy="40" r="7.5" fill="none" stroke={B} strokeWidth="3.4" />
+    <path d="M45.5 45.5l4.5 4.5" stroke={B} strokeWidth="4" strokeLinecap="round" />
+  </G>
+);

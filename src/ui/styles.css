@@ -383,7 +383,9 @@ button.big { min-height: 54px; font-size: 18px; }
 .viewerpane .art img { width: 100%; height: auto; display: block; }
 .viewercap { padding: 10px 16px max(14px, env(safe-area-inset-bottom)); color: var(--muted); text-align: center; background: #1f1119; }
 .slots.many .slot { flex-basis: 26px; font-size: 17px; height: 34px; }
-.cover { aspect-ratio: 8 / 5; background: #2c1824; }
+.cover { aspect-ratio: 8 / 5; background: #2c1824; overflow: hidden; }
+/* Any cover art fills the frame (a tall poster is cropped to its middle, as its preserveAspectRatio says). */
+.cover .art { display: block; width: 100%; height: 100%; }
 .cover .art svg, .cover img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .coverph { width: 100%; height: 100%; }
 

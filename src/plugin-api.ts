@@ -69,3 +69,9 @@ export { AppScreen, AppHeader } from './phone/AppScreen';
 export { normalize } from './engine/answers';
 /** Canonical form for typed word answers: letters and digits only, upper case. */
 export const lettersOnly = (a: unknown) => String(a ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Evidence kinds v3 pieces, so a plug-in kind can use terms, the evidence locker, sheets and lockouts like the core ones.
+export { TermText, TermChips, matchTerms, useTerms } from './blocks/ui/Terms';
+export { Sheet, LockerPicker, LockerCard, LockedBanner, useCountdown } from './blocks/evidence/v3/ui';
+export { lockerItems, visibleTerms, gateHolds, type LockerItem } from './engine/runtime';
+export { lockoutFrom, type Lockout } from './engine/guard';
+export type { TermDef, ArchiveDef, ArchiveRecord } from './engine/types';

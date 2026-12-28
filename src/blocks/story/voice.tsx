@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StoryBlockProps } from '../types';
 import { Bubble } from './messages';
 import { Art } from '../ui/Art';
+import { TermText } from '../ui/Terms';
 import { audio } from '../../audio/audio';
 
 /** Deterministic waveform bars from the clip name. */
@@ -76,9 +77,18 @@ export function usePlayer(url: string | undefined, text: string) {
   return { state, pos, dur, play, stop };
 }
 
-export function VoiceBlock({ entry, value, live, done, ctx }: StoryBlockProps) {
+/**
+ * A voice note: `#voice:<clip>`. With `#bg:<clip or sound>` it has a background layer the player can isolate
+ * (the room the speaker was in: a tram bell, a door chime); `#bgtext:<what it sounds like>` is its caption.
+ */
+export function VoiceBlock({ entry, value, live, done, ctx, index }: StoryBlockProps) {
   const url = ctx.voiceUrl(value);
   const p = usePlayer(url, entry.text);
+  const bgId = entry.tags.bg;
+  const bgUrl = bgId ? (ctx.voiceUrl(bgId) ?? ctx.soundUrl?.(bgId)) : undefined;
+  const bg = usePlayer(bgUrl, entry.tags.bgtext || 'background');
+  const bgShape = useMemo(() => bars(`${bgId}-bg`, 28).map((h) => h * 0.55), [bgId]);
+  const [layer, setLayer] = useState<'voice' | 'bg'>('voice');
   const shape = useMemo(() => bars(value || entry.text), [value, entry.text]);
   const [showText, setShowText] = useState(true);
   useEffect(() => {
@@ -87,33 +97,61 @@ export function VoiceBlock({ entry, value, live, done, ctx }: StoryBlockProps) {
     else done();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const toggle = () => (p.state === 'playing' ? p.stop() : void p.play());
+  const cur = layer === 'bg' ? bg : p;
+  const toggle = () => (cur.state === 'playing' ? cur.stop() : void cur.play());
+  const switchLayer = () => {
+    p.stop();
+    bg.stop();
+    setLayer(layer === 'bg' ? 'voice' : 'bg');
+  };
+  const wave = layer === 'bg' ? bgShape : shape;
   return (
-    <Bubble entry={entry} ctx={ctx} className={`hasvoice ${entry.tags.photo ? 'hasphoto' : ''}`}>
+    <Bubble entry={entry} ctx={ctx} className={`hasvoice ${entry.tags.photo ? 'hasphoto' : ''}`} index={index}>
       {entry.tags.photo && (
         // A voice note may carry a photo on the same line (#voice:<clip> #photo:<art>).
         <button className="photo" onClick={() => ctx.view({ title: 'Photo', art: entry.tags.photo })} aria-label="Open photo">
           <Art src={ctx.art(entry.tags.photo)} />
         </button>
       )}
-      <div className={`voicenote ${p.state}`}>
-        <button className="vplay" onClick={toggle} aria-label={p.state === 'playing' ? 'Pause voice note' : 'Play voice note'}>
-          {p.state === 'playing' ? (
+      <div className={`voicenote ${cur.state} ${layer === 'bg' ? 'bglayer' : ''}`}>
+        <button className="vplay" onClick={toggle} aria-label={cur.state === 'playing' ? 'Pause voice note' : layer === 'bg' ? 'Play background sound' : 'Play voice note'}>
+          {cur.state === 'playing' ? (
             <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
           ) : (
             <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
           )}
         </button>
         <div className="vwave" aria-hidden="true">
-          {shape.map((h, i) => (
-            <span key={i} style={{ height: `${h * 100}%` }} className={i / shape.length < p.pos ? 'on' : ''} />
+          {wave.map((h, i) => (
+            <span key={i} style={{ height: `${h * 100}%` }} className={i / wave.length < cur.pos ? 'on' : ''} />
           ))}
         </div>
-        <span className="vtime">{fmt(p.state === 'playing' ? p.pos * p.dur : p.dur)}</span>
+        <span className="vtime">{fmt(cur.state === 'playing' ? cur.pos * cur.dur : cur.dur)}</span>
       </div>
-      <button className="vtext" onClick={() => setShowText(!showText)} aria-expanded={showText}>
-        {showText ? <span>“{entry.text}”</span> : <span className="muted">Show transcript</span>}
-      </button>
+      {bgId !== undefined && (
+        <div className="vlayers" role="group" aria-label="Sound layers">
+          <button className={layer === 'voice' ? 'on' : ''} onClick={() => layer !== 'voice' && switchLayer()}>Voice</button>
+          <button className={layer === 'bg' ? 'on' : ''} onClick={() => layer !== 'bg' && switchLayer()}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 9v-2M5 11V5M8 13V3M11 10V6M14 9V7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            Background
+          </button>
+        </div>
+      )}
+      {layer === 'bg' ? (
+        <p className="vbgtext">
+          <TermText text={entry.tags.bgtext || 'Room sound, voice removed.'} />
+        </p>
+      ) : (
+        <button className="vtext" onClick={() => setShowText(!showText)} aria-expanded={showText}>
+          {showText ? (
+            <span>
+              “<TermText text={entry.text} />”
+            </span>
+          ) : (
+            <span className="muted">Show transcript</span>
+          )}
+        </button>
+      )}
     </Bubble>
   );
 }

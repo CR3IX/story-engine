@@ -225,3 +225,14 @@ describe('in-game web search', () => {
     expect(searchPages([{ ...pages[0], indexed: false }], pages[0].title)).toEqual([]);
   });
 });
+
+describe('phone.icons and contacts', () => {
+  it('puts case art on an app icon, and reports unknown apps or art', async () => {
+    const def = await mini(STORY, { phone: { icons: { notes: 'nope', nosuchapp: 'nope' } } });
+    const errs = checkPhone(def).join('\n');
+    expect(errs).toMatch(/phone.icons: unknown app "nosuchapp"/);
+    expect(errs).toMatch(/icons.notes: art "nope" not found/);
+    def.assets.art.nope = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+    expect(resolvePhone(def).icons.notes).toBe(def.assets.art.nope);
+  });
+});

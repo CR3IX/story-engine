@@ -162,3 +162,39 @@ export function extractCutsceneLines(cutscenes: Record<string, any> | undefined,
   }
   return { lines, warnings };
 }
+
+/**
+ * Voiced lines carried by case data rather than the story: every record of every archive (`archives` in
+ * case.json, used by the `search` kind) with a `voice` clip, and any object inside an evidence config that
+ * has a string `voice` and `text` (a plug-in kind's voiced statement, a recording's segments...).
+ * The speaker is the record's `speaker` (cast from `voices`); `say` overrides the spoken text and `phone`
+ * forces the telephone filter on or off, as in cutscenes.
+ */
+export function extractDataLines(data: { archives?: Record<string, any>; evidence?: any[] } | undefined, vars: Record<string, string> = {}) {
+  const lines: VoiceLine[] = [];
+  const warnings: string[] = [];
+  const add = (o: any, where: string, tag: string) => {
+    const text = String(o.text ?? '');
+    const spoken = o.say ? String(o.say) : fillVars(text, vars).out;
+    if (!/^[\w-]+$/.test(o.voice)) warnings.push(`${where}: clip name "${o.voice}" should use only letters, digits, _ and -`);
+    if (!spoken) {
+      warnings.push(`${where}: clip "${o.voice}" has no text to speak`);
+      return;
+    }
+    lines.push({ clip: o.voice, text, spoken, speaker: o.speaker, inCall: false, phone: typeof o.phone === 'boolean' ? o.phone : undefined, line: 0, tags: [tag] });
+  };
+  for (const [aid, a] of Object.entries(data?.archives ?? {})) {
+    (a?.records ?? []).forEach((r: any, i: number) => {
+      if (typeof r?.voice === 'string' && r.voice) add(r, `archive ${aid} record ${r.id ?? i + 1}`, `archive:${aid}`);
+    });
+  }
+  const walk = (node: any, where: string, tag: string) => {
+    if (Array.isArray(node)) node.forEach((x, i) => walk(x, `${where}[${i}]`, tag));
+    else if (node && typeof node === 'object') {
+      if (typeof node.voice === 'string' && node.voice && typeof node.text === 'string') add(node, where, tag);
+      for (const [k, v] of Object.entries(node)) if (v && typeof v === 'object') walk(v, `${where}.${k}`, tag);
+    }
+  };
+  for (const e of data?.evidence ?? []) walk(e?.config, `evidence ${e?.id} config`, `evidence:${e?.id}`);
+  return { lines, warnings };
+}

@@ -53,12 +53,13 @@ src/blocks/       the reusable building blocks, registered by id in src/blocks/i
   story/            text, voice, call (+ full-screen takeover), photo, doc, evidence card, title; cues: music, sfx, pause
   cutscene/         cinematic cutscenes: schema, timeline, clock, Web Audio scheduling, effects, player, checks
   evidence/         riddle, caseboard, board (pins), code, pattern, order, pick, assemble
-  ui/               Art, AnswerSlots, Viewer: shared pieces (also offered to plug-ins)
+  evidence/v3/      detective work on the phone: search, unlock, contradiction, timeline, casefile, trace
+  ui/               Art, AnswerSlots, Viewer, Terms (collectable words): shared pieces (also offered to plug-ins)
 src/audio/        music (gapless loop, crossfade, ducking, remembered volume/mute), voice clips, sfx
 src/phone/        the phone shell (the case is played on an in-game phone): lock screen, home screen, status bar
                   with the in-game clock, banners, app transitions, back/home gestures; routing of story lines to
                   threads and apps (routing.ts, pure), delivery (useDelivery.ts), case.json "phone" (config.ts)
-src/apps/         the standard phone apps, registered by id: messages, phone, browser, notes, evidence, board,
+src/apps/         the standard phone apps, registered by id: messages, phone, browser, archive, notes, evidence, board,
                   photos, cutscenes, settings (plus the #thread, #time and #link story tags)
 src/ui/           library, name prompt, App (opens a case on the phone)
 src/plugin-api.ts the public extension point (the only engine import a case may use)
@@ -121,8 +122,15 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 | `#doc:<art>` | doc | a document card; tap to read |
 | `#evidence:<id>` | evidence | hands over evidence: a card with Examine |
 | `#title:<kicker>` | title | a full-screen chapter card; `#recap:<text>` adds a recap line (also kept in Notes) |
+| `#chapter:<n>` | (engine) | marks where chapter n starts; for a chapter not released yet, the release stop ("Coming soon") |
 | `#cutscene:<id>` | cutscene | a full-screen cinematic film (`cutscenes/<id>.json`); the feed keeps a Watch again card |
 | `#clue:<id>` | (engine) | gives a clue from the story (e.g. inside a call) |
+| `#term:<id>` | (engine) | gives a collectable term (word list in Notes) when the line arrives |
+| `#item:<id>` | (locker) | puts the message in the evidence locker as `msg:<id>` (to present or attach) |
+| `#deleted` / `#deleted:<gate>` | (forensics) | "This message was deleted"; with a gate (`clue:x`, `flag:x`, `evidence:x`, `term:x`) a Recover button once it holds |
+| `#edited:<earlier>` | (forensics) | an Edited label with the earlier versions (several: ` \| ` between them) |
+| `#read:HH:MM` | (forensics) | a read receipt under the bubble |
+| `#bg:<clip or sound>` `#bgtext:<caption>` | (forensics) | a voice note's Background layer: the room sound alone, and what it is |
 | `#music:<track>` / `#music:off` | cue | switches the background track (crossfade) |
 | `#sfx:<id>` | cue | plays a sound (core, `assets/sfx/`, or a plug-in sound) |
 | `#pause:<ms>` | cue | an extra beat before the line |
@@ -131,6 +139,46 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 Tags on a line of their own attach to the next line (ink's rule), so cues placed above a line run as it arrives.
 Knots: `intro`, `after_<evidenceId>`, `finale`. Choices (`* [text]`) appear as reply buttons. ink may declare
 `EXTERNAL give(clue)`, `flag(name)`, `solved(evidenceId)`, `has(clue)`; `VAR name` receives the player's name.
+
+## Releasing a case chapter by chapter
+
+A case can ship one chapter at a time. In case.json `meta`, `"chapters": 4` is how many the whole case will have and
+`"released": 1` how many this build plays. The story marks where each chapter starts with `#chapter:<n>` (usually
+on its `#title` line). In a partial build the line of the first unreleased chapter is the **release stop**:
+
+```ink
+Chapter 2 · The Regulars #title:Coming soon #chapter:2 #recap:...
+-> DONE
+```
+
+The phone shows the card, then an "End of chapter 1 · Chapter 2 of 4 is coming soon" sheet; the home widget and the
+library ("Chapter 1 of 4", "Chapter 2 coming soon") say the same. No evidence is `final` until the last chapter
+ships (the checker enforces it, `finale` isn't required, and the checker and tests play to the stop instead of
+"Case closed"). When chapter 2 ships: move the stop line to the top of a new knot `chapter_2` (as `#title #chapter:2`),
+end chapter 1 with `-> chapter_2`, raise `released`, and **keep `meta.version`**: a save waiting at the stop
+resumes at knot `chapter_2` with its feed, clues and evidence intact (if the old ink state can't load into the new
+story, the story state restarts and the save still carries over).
+
+## Evidence kinds v3: detective work on the phone
+
+Evidence is something on the phone the player chooses to look at, notices something in, and uses as a move
+(spec: `docs/evidence-kinds-v3.md`; exact JSON for each kind: the v3 section of `docs/engine-blocks.md`;
+demo: `cases/kinds-demo`, open it with `#case-kinds-demo`). Each kind opens full screen in its app (`"app"` on
+the evidence, or the kind's default), answers are hashed, wrong tries are counted and can lock out.
+
+| kind | config, in one line | solution |
+| --- | --- | --- |
+| `search` | `{ "archive": "<id in case.json archives>", "cap": 5 }` (records: `id`, `text`, `speaker`, `date`, `voice`, `art`, `findBy`, `requires`, `terms`) | the key record id |
+| `unlock` | `{ "lock": "pin" \| "password" \| "question" \| "pattern", "length": 4, "question": "...", "hint": "...", "owner": "...", "wallpaper": "@art:x", "tries": 3, "cooldown": 30, "opens": { "app": "photos" } }` | `"1108"`, a word, or a dot list |
+| `contradiction` | `{ "statement": { "speaker": "X", "source": "...", "lines": [{ "id": "l1", "text": "..." }] }, "present": ["clue","photo","msg","rec"] }` | `{ "line": "l2", "item": "msg:readlog" }` |
+| `timeline` | `{ "items": [{ "id": "a", "title": "...", "time": "23:2?", "art": "x", "info": [{ "label": "Taken", "value": "23:39" }] }], "slots": [...], "start": [...], "feedbackAfter": 2 }` | the ids in order |
+| `casefile` | `{ "groups": [{ "id": "who", "title": "Who", "sentences": ["{who:person} wrote as {handle:person}."] }], "typing": false }` | `{ "who": "Daniel", "handle": "Sparrow" }` |
+| `trace` | `{ "handle": { "name": "Sparrow", "sub": "..." }, "people": ["A", "B"], "need": 2 }` | `{ "person": "A", "items": ["clue:x", "photo:y"] }` |
+
+Also: `"terms"` (collectable words: tap underlined words anywhere; chips in every kind that takes input),
+`"archives"`, `"flags"` on evidence (set on solve), `phone.locks` / album `lock` / page `lock` (a lock over an app,
+an album or a page), `phone.names` (rename an app), `phone.icons` (case art as an app's icon), several right answers as `{ "$any": [...] }` in solutions.json,
+and lockouts on any kind with `"tries"`, `"cooldown"`, `"growth"`.
 
 ## Cutscenes
 
@@ -170,7 +218,8 @@ How to author one:
 }
 ```
 
-Without it a case gets every standard app that has something to show (Browser only with pages or `#link`,
+Characters are contacts from the start; `"contact": false` on a character keeps them out of Contacts until they
+have written or called (an anonymous number that turns up later). Without it a case gets every standard app that has something to show (Browser only with pages or `#link`,
 Cutscenes only with cutscenes), the default dock, a thread per character and the default wallpaper. Route a
 character's lines to a group with `"thread": "<id>"` on the character. Standard apps: **Messages** (threads,
 replies are the story's choices), **Phone** (call log, call back, contacts), **Browser** (the case's pages and a
@@ -219,13 +268,20 @@ The validator treats plug-in tags and kinds exactly like core ones. See `cases/q
 
 ## Cases
 
-- **The Blue Hour** (first in the library; content only, no plug-ins): a forged painting at an auction house,
+The library shows only cases without `meta.hidden`; open it with `?all=1` (e.g. `/?all=1`) to see every case,
+hidden ones included (marked Hidden).
+
+- **Sparrow** (the library's only listed case; content only): a volunteer on a night listening line found dead at
+  the foot of her stairs. Released chapter by chapter (chapter 1 of 4): a search archive of her line's log with her
+  voice replies, a contradiction on the husband's account, a case-file page, an opening film and a training film.
+  Bible: `docs/sparrow-bible.md`.
+- **The Blue Hour** (hidden; content only, no plug-ins): a forged painting at an auction house,
   nine evidence items and a case board of ten lots. Uses the scene pick, the sightline tool, the compare tray and
   the case board's lot cards and clue strip, all as config. Its phone (case.json `"phone"`): a staff group chat
   (Felix, Ines, Margit, Yuki) beside private threads, a harbour wallpaper, the clock from 07:52, and six web pages
   (the auction house, the lot, phone bidding, a news story, the painter, the insurer) linked from a message.
 
-## Sample cases (both content only)
+## Sample cases (both content only, hidden from the library)
 
 - **The Velvet Room** (noir, Bombay 1958): opens with a 38-second cutscene (`cutscenes/cold_open.json`), then messages, voice notes, an incoming call with a declinable log,
   photo and document, three visual riddles (a doctored setlist, a mirrored photograph, a rotary-dial redial

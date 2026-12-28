@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { library, type LibraryEntry } from '../../cases/index';
+import { libraryWith, type LibraryEntry } from '../../cases/index';
+import { chapterInfo } from '../engine/runtime';
 import { Art } from '../blocks/ui/Art';
 import type { CaseSave } from '../engine/types';
 
@@ -9,7 +10,17 @@ interface Props {
   onOpen: (id: string) => void;
 }
 
+/** ?all=1 also lists hidden cases (earlier cases, samples, demos). */
+const showAll = () => {
+  try {
+    return new URLSearchParams(location.search).get('all') === '1';
+  } catch {
+    return false;
+  }
+};
+
 export function Library({ saves, loading, onOpen }: Props) {
+  const list = libraryWith(showAll());
   return (
     <main className="library">
       <header className="hero">
@@ -40,17 +51,29 @@ export function Library({ saves, loading, onOpen }: Props) {
       </header>
 
       <section className="cases">
-        {library.map((entry) => {
+        {list.map((entry) => {
           const { meta } = entry;
           const s = saves[meta.id];
-          const state = s?.finishedAt ? 'Closed' : s ? 'In progress' : 'New';
+          const ch = chapterInfo(entry);
+          const waiting = s?.awaiting && !s.finishedAt ? s.awaiting.chapter : 0;
+          const state = s?.finishedAt
+            ? 'Closed'
+            : waiting && waiting > ch.released
+              ? `Chapter ${waiting} coming soon`
+              : waiting
+                ? `Chapter ${waiting} is here`
+                : s
+                  ? 'In progress'
+                  : 'New';
           return (
             <article key={meta.id} className="casecard">
               <Cover entry={entry} />
               <div className="cardbody">
                 <div className="pills">
                   <span className={`pill ${state === 'Closed' ? 'good' : ''}`}>{state}</span>
+                  {ch.partial && <span className="pill">{ch.released === 1 ? 'Chapter 1' : `Chapters 1 to ${ch.released}`} of {ch.total}</span>}
                   {meta.sample && <span className="pill">Sample</span>}
+                  {meta.hidden && <span className="pill">Hidden</span>}
                 </div>
                 <h2>{meta.title}</h2>
                 <p>{meta.blurb}</p>
@@ -58,7 +81,7 @@ export function Library({ saves, loading, onOpen }: Props) {
                   {meta.minutes[0]} to {meta.minutes[1]} min · difficulty {meta.difficulty} of 5
                 </p>
                 <button className="primary" onClick={() => onOpen(meta.id)} disabled={loading === meta.id}>
-                  {loading === meta.id ? 'Opening…' : state === 'New' ? 'Take the case' : state === 'Closed' ? 'Read it again' : 'Continue'}
+                  {loading === meta.id ? 'Opening…' : state === 'New' ? 'Take the case' : state === 'Closed' ? 'Read it again' : waiting > ch.released ? 'Open the phone' : 'Continue'}
                 </button>
               </div>
             </article>

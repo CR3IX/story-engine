@@ -2,7 +2,7 @@
  * Pure functions over a CaseSave: what is found, open, solved; what solving does; hints.
  * No UI and no storage here, so it is easy to test and reuse.
  */
-import type { CaseDef, CaseSave, ClueDef, EvidenceDef, Requirement } from './types';
+import type { ArchiveRecord, CaseDef, CaseSave, ClueDef, EvidenceDef, Requirement, TermDef } from './types';
 
 export type EvidenceStatus = 'hidden' | 'locked' | 'open' | 'solved';
 
@@ -66,8 +66,25 @@ export function evidenceById(def: CaseDef, id: string): EvidenceDef {
   return p;
 }
 
-export function finalEvidence(def: CaseDef): EvidenceDef {
-  return def.evidence.find((e) => e.final) ?? def.evidence[def.evidence.length - 1];
+/** The evidence that closes the case. A case released chapter by chapter has none until its last chapter ships. */
+export function finalEvidence(def: CaseDef): EvidenceDef | undefined {
+  return def.evidence.find((e) => e.final);
+}
+
+/** Chapters the whole case will have, and how many this build releases. */
+export function chapterInfo(def: Pick<CaseDef, 'meta'>): { total: number; released: number; partial: boolean } {
+  const total = Math.max(1, Math.floor(def.meta.chapters ?? 1));
+  const released = Math.min(total, Math.max(1, Math.floor(def.meta.released ?? total)));
+  return { total, released, partial: released < total };
+}
+
+/** The `#chapter:<n>` tag value of a story line, as a number (NaN when the line has none). */
+export const chapterOf = (tags: Record<string, string>) => ('chapter' in tags ? Number(tags.chapter) : NaN);
+
+/** Whether the player has reached the end of what this build releases (delivered the stop line). */
+export function atReleaseStop(def: CaseDef, save: CaseSave): boolean {
+  const a = save.awaiting;
+  return !!a && a.chapter > chapterInfo(def).released && save.delivered > a.at;
 }
 
 /** Clues the player can see on the Clue sheet, in case order. */
@@ -83,6 +100,7 @@ export function applySolve(def: CaseDef, save: CaseSave, ev: EvidenceDef, answer
   if (save.found[ev.id] === undefined) save.found[ev.id] = save.feed.length;
   save.feed.push({ k: 'sys', event: 'solved', id: ev.id });
   for (const c of ev.clues) giveClue(save, c, -1);
+  for (const f of ev.flags ?? []) if (!save.flags.includes(f)) save.flags.push(f);
   if (ev.final) save.finishedAt = now;
 }
 
@@ -131,4 +149,111 @@ export function rating(def: CaseDef, save: CaseSave): 1 | 2 | 3 {
   if (cost <= total * 0.25) return 3;
   if (cost <= total) return 2;
   return 1;
+}
+
+/* ---------------- terms, archives, gates, the evidence locker (evidence kinds v3) ---------------- */
+
+/** Collects a term. `at` is the feed index that gives it, or -1 when the player collected it (shown at once). */
+export function giveTerm(save: CaseSave, term: string, at: number): boolean {
+  const terms = save.terms ?? {};
+  if (terms[term] !== undefined) return false;
+  save.terms = { ...terms, [term]: at };
+  return true;
+}
+
+/** Terms in the player's word list, in the order they were collected. */
+export function visibleTerms(def: CaseDef, save: CaseSave): TermDef[] {
+  const t = save.terms ?? {};
+  const ids = Object.keys(t).filter((id) => t[id] === -1 || seenAt(save, t[id]));
+  return ids.map((id) => def.terms?.find((x) => x.id === id)).filter(Boolean) as TermDef[];
+}
+
+/**
+ * A gate written in case data or a story tag: "clue:<id>", "flag:<id>", "evidence:<id>" (solved), "term:<id>"
+ * (collected), or a bare name (a flag).
+ */
+export function gateHolds(gate: string | undefined, save: CaseSave): boolean {
+  if (!gate) return true;
+  const i = gate.indexOf(':');
+  const [k, v] = i < 0 ? ['flag', gate] : [gate.slice(0, i), gate.slice(i + 1)];
+  if (k === 'clue') return save.clues[v] !== undefined && (save.clues[v] === -1 || seenAt(save, save.clues[v]));
+  if (k === 'evidence') return !!save.solved[v];
+  if (k === 'term') return save.terms?.[v] !== undefined;
+  return save.flags.includes(v);
+}
+
+/** Archive records a search can show now (their requires hold). */
+export function searchableRecords(def: CaseDef, archive: string, save: CaseSave): ArchiveRecord[] {
+  return (def.archives?.[archive]?.records ?? []).filter((r) => meets(r.requires, save));
+}
+
+/** Records the player opened, from any archive. */
+export function openedRecord(def: CaseDef, id: string): ArchiveRecord | undefined {
+  for (const a of Object.values(def.archives ?? {})) {
+    const r = a.records.find((x) => x.id === id);
+    if (r) return r;
+  }
+  return undefined;
+}
+
+/** Something the player holds and can present or attach: a clue, a picture, a message, an opened record. */
+export interface LockerItem {
+  /** "clue:<id>", "photo:<art>", "msg:<id>", "rec:<id>". */
+  id: string;
+  type: 'clue' | 'photo' | 'msg' | 'rec';
+  title: string;
+  text?: string;
+  art?: string;
+  /** Who said or sent it. */
+  from?: string;
+}
+
+/** The evidence locker: everything the player holds right now, newest last. `types` filters. */
+export function lockerItems(def: CaseDef, save: CaseSave, types?: LockerItem['type'][]): LockerItem[] {
+  const out: LockerItem[] = [];
+  const name = (k?: string) => (k ? (def.characters?.[k]?.name ?? k) : undefined);
+  const want = (t: LockerItem['type']) => !types || types.includes(t);
+  if (want('clue')) for (const c of visibleClues(def, save)) out.push({ id: `clue:${c.id}`, type: 'clue', title: c.title, text: c.text, art: c.art });
+  const pics = new Set<string>();
+  for (let i = 0; i < save.delivered; i++) {
+    const e = save.feed[i];
+    if (e.k !== 'beat') continue;
+    const art = e.tags.photo ?? e.tags.doc;
+    if (want('photo') && art && !pics.has(art)) {
+      pics.add(art);
+      out.push({ id: `photo:${art}`, type: 'photo', title: e.text || (e.tags.doc ? 'Document' : 'Photo'), art, from: name(e.tags.speaker) });
+    }
+    const item = e.tags.item;
+    if (want('msg') && item) {
+      const deleted = 'deleted' in e.tags && !save.recovered?.includes(i);
+      if (!deleted) out.push({ id: `msg:${item}`, type: 'msg', title: e.text, from: 'me' in e.tags ? def.me ?? 'You' : name(e.tags.speaker) });
+    }
+  }
+  if (want('photo'))
+    for (const a of def.phone?.albums ?? [])
+      if (!a.lock || save.solved[a.lock])
+        for (const art of a.photos)
+          if (!pics.has(art)) {
+            pics.add(art);
+            out.push({ id: `photo:${art}`, type: 'photo', title: `${a.title} album`, art });
+          }
+  if (want('rec'))
+    for (const id of save.opened ?? []) {
+      const r = openedRecord(def, id);
+      if (r) out.push({ id: `rec:${r.id}`, type: 'rec', title: r.title ?? ([name(r.speaker), r.date].filter(Boolean).join(' · ') || 'Record'), text: r.text, from: r.title ? name(r.speaker) : undefined, art: r.art });
+    }
+  return out;
+}
+
+/** Every locker id a case could ever produce (for the checker). */
+export function possibleLockerIds(def: CaseDef, storyTags: { key: string; value: string }[]): Set<string> {
+  const ids = new Set<string>();
+  for (const c of def.clues) ids.add(`clue:${c.id}`);
+  for (const t of storyTags) {
+    if (t.key === 'photo' || t.key === 'doc') ids.add(`photo:${t.value}`);
+    if (t.key === 'item') ids.add(`msg:${t.value}`);
+  }
+  for (const a of def.phone?.albums ?? []) for (const p of a.photos) ids.add(`photo:${p}`);
+  for (const a of Object.values(def.archives ?? {})) for (const r of a.records) ids.add(`rec:${r.id}`);
+  return ids;
 }

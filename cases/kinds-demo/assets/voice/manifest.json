@@ -1,0 +1,15 @@
+{
+  "generator": "tools/voices (Kokoro-82M)",
+  "clips": {
+    "kd_daniel_1": {
+      "hash": "4c97672c940b5732",
+      "speaker": "Daniel",
+      "voice": "am_michael",
+      "speed": 1,
+      "phone": false,
+      "text": "Sorry. I can't sleep. I keep listening to the house.",
+      "seconds": 3.34,
+      "bytes": 20685
+    }
+  }
+}

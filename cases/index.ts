@@ -58,5 +58,8 @@ export const allCases: LibraryEntry[] = Object.entries(datas)
   })
   .sort((a, b) => (a.meta.order ?? 100) - (b.meta.order ?? 100) || a.meta.title.localeCompare(b.meta.title));
 
-/** What players see in the library. */
+/** What players see in the library: every case not marked hidden. */
 export const library = allCases.filter((c) => !c.meta.hidden);
+
+/** The library with hidden cases too (earlier cases, samples, demos), for the library's ?all=1. */
+export const libraryWith = (all: boolean) => (all ? allCases : library);

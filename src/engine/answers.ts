@@ -18,9 +18,24 @@ export function answerHash(registry: Registry, caseId: string, ev: EvidenceDef, 
 }
 
 export function isCorrect(registry: Registry, caseId: string, ev: EvidenceDef, answer: unknown): boolean {
+  return matchesAny(registry, caseId, ev, answer);
+}
+
+/** Whether an answer matches the evidence's hash or one of its other accepted answers (altHashes). */
+export function matchesAny(registry: Registry, caseId: string, ev: EvidenceDef, answer: unknown): boolean {
   try {
-    return answerHash(registry, caseId, ev, answer) === ev.answerHash;
+    const h = answerHash(registry, caseId, ev, answer);
+    return h === ev.answerHash || !!ev.altHashes?.includes(h);
   } catch {
     return false;
   }
+}
+
+/**
+ * A solution in solutions.json is the answer itself, or { "$any": [answer, other, ...] } when several answers
+ * are right (e.g. two different pairs of evidence prove the same thing). The first is the main one.
+ */
+export function solutionList(sol: unknown): unknown[] {
+  if (sol && typeof sol === 'object' && !Array.isArray(sol) && Array.isArray((sol as { $any?: unknown[] }).$any)) return (sol as { $any: unknown[] }).$any;
+  return [sol];
 }

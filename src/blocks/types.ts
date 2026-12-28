@@ -20,6 +20,15 @@ export interface BlockContext {
   playSound(id: string): void;
   /** Opens an app of the shell (phone shell only), e.g. openApp('browser', { url }). */
   openApp?(app: string, params?: Record<string, unknown>): void;
+  /** Whether a gate holds: "clue:<id>", "flag:<id>", "evidence:<id>", "term:<id>" or a bare flag. */
+  gate?(gate: string): boolean;
+  /** Message forensics: recover a deleted message (feed index), and whether it was. */
+  recover?(index: number): boolean;
+  isRecovered?(index: number): boolean;
+  /** Archive records: the player opened one (it joins the evidence locker, gives its terms). */
+  openRecord?(id: string): void;
+  /** URL of a sound by id (case sfx or the shared kit), for players that need a URL. */
+  soundUrl?(id: string): string | undefined;
 }
 
 export type BeatEntry = Entry & { k: 'beat' };
@@ -58,6 +67,18 @@ export interface EvidenceViewProps<C = any> {
   /** Clues the player holds right now. */
   clues: ClueDef[];
   ctx: BlockContext;
+  /** Whether an answer is right, recording nothing (e.g. is this opened record the key one). */
+  check?(answer: unknown): boolean;
+  /** Records a wrong partial check (e.g. a case-file group): a mistake, and a step toward a lockout. */
+  miss?(): void;
+  /** Milliseconds left in a lockout (0: open). Views show a cooldown. */
+  lockedFor?: number;
+  /** Wrong tries so far (mistakes) on this evidence. */
+  attempts?: number;
+  /** Wrong tries left before the next lockout (undefined: no lockout rule). */
+  triesLeft?: number;
+  /** Full-layout views: leave the evidence (back to where it was opened). */
+  onBack?(): void;
 }
 
 export type { Beat };

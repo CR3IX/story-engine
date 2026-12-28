@@ -2,9 +2,10 @@
  * Core feed blocks: narration and text messages, photos, documents, evidence cards, chapter titles.
  * Each is a plain component over StoryBlockProps; src/blocks/index.ts registers them by tag.
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { BlockContext, StoryBlockProps } from '../types';
 import { Art } from '../ui/Art';
+import { TermText } from '../ui/Terms';
 import { status } from '../../engine/runtime';
 
 export function Avatar({ name, ctx, size = 32 }: { name?: string; ctx: BlockContext; size?: number }) {
@@ -23,42 +24,105 @@ export function Avatar({ name, ctx, size = 32 }: { name?: string; ctx: BlockCont
   );
 }
 
-/** A chat bubble: left with avatar for a character, right for the detective. */
-export function Bubble({ entry, ctx, children, className = '' }: { entry: StoryBlockProps['entry']; ctx: BlockContext; children: ReactNode; className?: string }) {
+/**
+ * Message forensics, read from modifiers on any message line:
+ * `#deleted` (a "This message was deleted" marker; `#deleted:<gate>` adds Recover once the gate holds:
+ * "clue:<id>", "flag:<id>", "evidence:<id>", "term:<id>" or a bare flag), `#edited:<earlier text>`
+ * (several versions separated by " | ", oldest first; tap "Edited" to see them) and `#read:HH:MM` (a read receipt).
+ */
+function Forensics({ entry, ctx, index, children }: { entry: StoryBlockProps['entry']; ctx: BlockContext; index?: number; children: ReactNode }) {
+  const [history, setHistory] = useState(false);
+  const t = entry.tags;
+  const deleted = 'deleted' in t;
+  const recovered = deleted && index !== undefined && !!ctx.isRecovered?.(index);
+  const canRecover = deleted && !recovered && !!t.deleted && index !== undefined && !!ctx.gate?.(t.deleted) && !!ctx.recover;
+  const versions = 'edited' in t ? t.edited.split(/\s+\|\s+/).filter(Boolean) : [];
+  return (
+    <>
+      {deleted && !recovered ? (
+        <p className="deletedmsg">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M3.8 12.2l8.4-8.4" stroke="currentColor" strokeWidth="1.5" /></svg>
+          {'me' in t ? 'You deleted this message' : 'This message was deleted'}
+        </p>
+      ) : (
+        children
+      )}
+      {recovered && <span className="forensic recovered">Recovered</span>}
+      {canRecover && (
+        <button className="forensic recover" onClick={() => ctx.recover!(index!)}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Recover
+        </button>
+      )}
+      {versions.length > 0 && !(deleted && !recovered) && (
+        <button className={`forensic edited ${history ? 'open' : ''}`} onClick={() => setHistory(!history)} aria-expanded={history}>
+          Edited
+        </button>
+      )}
+      {history && (
+        <ol className="edithistory" aria-label="Earlier versions">
+          {versions.map((v, i) => (
+            <li key={i}>
+              <TermText text={v} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
+/** A chat bubble: left with avatar for a character, right for the detective. `index` enables recovering deleted messages. */
+export function Bubble({ entry, ctx, children, className = '', index }: { entry: StoryBlockProps['entry']; ctx: BlockContext; children: ReactNode; className?: string; index?: number }) {
   const me = 'me' in entry.tags;
   const speaker = entry.tags.speaker;
+  const del = 'deleted' in entry.tags && !(index !== undefined && ctx.isRecovered?.(index)) ? 'isdeleted' : '';
+  const body = (
+    <Forensics entry={entry} ctx={ctx} index={index}>
+      {children}
+    </Forensics>
+  );
+  const receipt = entry.tags.read ? <span className="readreceipt">Read {entry.tags.read}</span> : null;
   if (me)
     return (
-      <div className={`msg me ${className}`}>
-        <div className="bubble">{children}</div>
+      <div className={`msg me ${className} ${del}`}>
+        <div className="bubble">{body}</div>
+        {receipt}
       </div>
     );
-  if (!speaker) return <div className={`msg plain ${className}`}>{children}</div>;
+  if (!speaker) return <div className={`msg plain ${className}`}>{body}</div>;
   const ch = ctx.character(speaker);
   return (
-    <div className={`msg them ${className}`}>
+    <div className={`msg them ${className} ${del}`}>
       <Avatar name={speaker} ctx={ctx} />
       <div className="bubble">
         <span className="who" style={ch.color ? { color: ch.color } : undefined}>
           {ch.name}
         </span>
-        {children}
+        {body}
       </div>
+      {receipt}
     </div>
   );
 }
 
-export function TextBlock({ entry, ctx }: StoryBlockProps) {
+export function TextBlock({ entry, ctx, index }: StoryBlockProps) {
   if ('speaker' in entry.tags || 'me' in entry.tags)
     return (
-      <Bubble entry={entry} ctx={ctx}>
-        <p>{entry.text}</p>
+      <Bubble entry={entry} ctx={ctx} index={index}>
+        <p>
+          <TermText text={entry.text} />
+        </p>
       </Bubble>
     );
-  return <p className={`narration ${'note' in entry.tags ? 'note' : ''}`}>{entry.text}</p>;
+  return (
+    <p className={`narration ${'note' in entry.tags ? 'note' : ''}`}>
+      <TermText text={entry.text} />
+    </p>
+  );
 }
 
-export function PhotoBlock({ entry, value, ctx }: StoryBlockProps) {
+export function PhotoBlock({ entry, value, ctx, index }: StoryBlockProps) {
   const src = ctx.art(value);
   const open = () => ctx.view({ title: entry.text || 'Photo', art: value });
   const pic = (
@@ -74,14 +138,18 @@ export function PhotoBlock({ entry, value, ctx }: StoryBlockProps) {
       </figure>
     );
   return (
-    <Bubble entry={entry} ctx={ctx} className="hasphoto">
+    <Bubble entry={entry} ctx={ctx} className="hasphoto" index={index}>
       {pic}
-      {entry.text && <p>{entry.text}</p>}
+      {entry.text && (
+        <p>
+          <TermText text={entry.text} />
+        </p>
+      )}
     </Bubble>
   );
 }
 
-export function DocBlock({ entry, value, ctx }: StoryBlockProps) {
+export function DocBlock({ entry, value, ctx, index }: StoryBlockProps) {
   const open = () => ctx.view({ title: entry.text || 'Document', art: value });
   const card = (
     <button className="doccard" onClick={open}>
@@ -96,7 +164,7 @@ export function DocBlock({ entry, value, ctx }: StoryBlockProps) {
     </button>
   );
   return entry.tags.speaker ? (
-    <Bubble entry={entry} ctx={ctx} className="hasdoc">
+    <Bubble entry={entry} ctx={ctx} className="hasdoc" index={index}>
       {card}
     </Bubble>
   ) : (

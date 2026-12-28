@@ -25,7 +25,12 @@ export interface PhoneSetup {
   carrier: string;
   threads: Record<string, ThreadDef>;
   defaultThread?: string;
-  albums: { id: string; title: string; photos: string[] }[];
+  albums: { id: string; title: string; photos: string[]; lock?: string }[];
+  /** Locks over apps (app id → evidence id) and app renames, from case.json "phone". */
+  locks: Record<string, string>;
+  names: Record<string, string>;
+  /** App id → icon art (inline SVG or URL) from case.json phone.icons. */
+  icons: Record<string, string>;
   browser: { home?: string; bookmarks: string[]; pages: WebPage[] };
 }
 

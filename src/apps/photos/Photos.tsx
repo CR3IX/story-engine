@@ -43,13 +43,23 @@ export function PhotosApp(props: AppProps) {
     <AppScreen className="photosapp" large={album ? albums.find((a) => a.id === album)?.title : 'Library'} back={album ? 'Albums' : undefined} onBack={() => setAlbum(null)}>
       {!album && albums.length > 1 && (
         <div className="albums">
-          {albums.map((a) => (
-            <button key={a.id} className="albumcard" onClick={() => setAlbum(a.id)}>
-              <span className="albumcover">{a.photos[0] ? <CoverArt src={ctx.art(a.photos[0])} /> : null}</span>
-              <strong>{a.title}</strong>
-              <span className="muted">{a.photos.length}</span>
-            </button>
-          ))}
+          {albums.map((a) => {
+            // An album with a lock (case.json albums[].lock) opens its lock evidence until that is solved.
+            const lock = a.lock && !props.save.solved[a.lock] ? a.lock : undefined;
+            return (
+              <button key={a.id} className={`albumcard ${lock ? 'locked' : ''}`} onClick={() => (lock ? ctx.openEvidence(lock) : setAlbum(a.id))}>
+                <span className="albumcover">
+                  {lock ? (
+                    <svg viewBox="0 0 24 24" className="albumlock" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                  ) : a.photos[0] ? (
+                    <CoverArt src={ctx.art(a.photos[0])} />
+                  ) : null}
+                </span>
+                <strong>{a.title}</strong>
+                <span className="muted">{lock ? 'Locked' : a.photos.length}</span>
+              </button>
+            );
+          })}
         </div>
       )}
       {!shown.length && <p className="empty">No photos yet. Pictures people send you land here.</p>}

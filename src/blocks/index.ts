@@ -13,6 +13,7 @@ import { CaseboardView } from './evidence/caseboard';
 import { coreSounds } from '../audio/audio';
 import { registerPhoneApps } from '../apps';
 import { registerCutsceneBlock } from './cutscene';
+import { registerV3Kinds } from './evidence/v3';
 
 export const coreRegistry = new Registry(undefined, 'core');
 const r = coreRegistry;
@@ -36,6 +37,10 @@ r.registerStoryBlock('pause', null, { kind: 'cue', wait: (v) => Math.max(0, Math
 /* ---- modifiers read by blocks, and engine tags ---- */
 // say / phone / nophone are read by `npm run voices` (spoken text override, telephone filter).
 for (const m of ['speaker', 'me', 'note', 'clue', 'say', 'phone', 'nophone']) r.registerModifier(m);
+// Message forensics (read by every message bubble): #deleted[:<gate>], #edited:<earlier text>, #read:HH:MM;
+// a voice note's background layer (#bg:<clip or sound>, #bgtext:<caption>); #item:<id> puts a message in the
+// evidence locker (to present or attach). #term:<ids> gives terms (an engine tag, like #clue).
+for (const m of ['deleted', 'edited', 'read', 'bg', 'bgtext', 'item']) r.registerModifier(m);
 
 /* ---- evidence kinds ---- */
 const views = {
@@ -52,6 +57,9 @@ const labels: Record<string, string> = { riddle: 'Examine', caseboard: 'Case boa
 for (const [id, View] of Object.entries(views)) {
   if (LOGIC[id]) r.registerEvidenceKind(id, { logic: LOGIC[id], View, label: labels[id] });
 }
+
+// v3: detective work on the phone (search, unlock, contradiction, timeline, casefile, trace).
+registerV3Kinds(r);
 
 /* ---- sounds ---- */
 for (const [id, play] of Object.entries(coreSounds)) r.registerSound(id, play);

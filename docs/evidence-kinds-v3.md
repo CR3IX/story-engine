@@ -1,0 +1,20 @@
+# Evidence kinds v3: detective work on a phone (Dec 28, 2026)
+
+Why: the owner hated abstract picture riddles ("definitely not interesting"). Evidence now means working a phone like a detective. See docs/rethink-2026-12-28.md. Every kind is a generic, reusable block (registerEvidenceKind), configured by case content only. Each keeps exactly one valid answer, rewards noticing, resists brute force, and its result changes the investigation (opens a thread, a page, a person, a call), not just a box.
+
+Shared rules
+- No typed-answer riddles as a main mechanic. Answers come from things in the phone: words the player taps or types after noticing them, photos/messages they attach, events they order.
+- A "term" is a word or phrase the player has seen; any text in the phone (messages, transcripts, pages, notes) can be long-pressed/tapped to "collect" it into the Notes app's word list. Kinds that need input offer those collected terms as chips plus free typing.
+- Feedback never confirms partial guesses one at a time where that would allow brute force; batch checks or limited tries are used instead, as each kind says.
+- Every kind reports completion through the engine as today (clues, story knot after_<id>, unlocks).
+
+Kinds
+1. `search`: a searchable archive (call-log transcripts, voice notes, emails, a cloud drive, the in-game web). Config: corpus id (items with text, speaker, date, media), result cap (e.g. 5 shown, "N more" count hidden beyond), optional required terms. Solving: an item marked `key` is found and opened (opening key items can complete the evidence or reveal clues). The player searches words they noticed; results show snippets with the term highlighted. Unlockable items need a term found elsewhere.
+2. `unlock`: a lock screen, app lock, locked note or account security question. Config: kind of lock (pin N digits, pattern, password, security question), the answer (hashed), hint text shown on the lock ("Hint: first pet"), tries before lockout (e.g. 3, then a 30-second in-game cooldown with a sly line), what it opens (an app, an album, a thread, a page). The answer comes from details elsewhere (a birthday in a photo, a pet's name in a message).
+3. `contradiction`: a statement (message thread, call transcript, interview note) with selectable lines, and the player's evidence locker (photos, messages, documents, clues). Solving: pick the one line that is false and attach the one item that proves it. Config: lines with ids, the false line id, the proving item id(s) (hashed pair). Wrong attempts cost nothing but say "That doesn't prove it's false." / "Is that the line that's wrong?" (no pair-level feedback beyond that). Limit unlimited, but every attempt is recorded (rating).
+4. `timeline`: drag event cards (photos with timestamps hidden or partial, messages, call logs) into order; some carry metadata the player must read (shadows, battery %, a clock in the background, EXIF panel in Photos info). Checked as a whole; feedback "N in the right place" only after 2 tries, never which.
+5. `casefile`: the case file in Notes: sentences with blanks ("___ called the line at ___ from ___"), filled by tapping collected terms (people, places, times, objects). Checked in batches: when every blank in a group of 2-3 sentences is filled, the group locks green if all are right; otherwise nothing is revealed. This is also the finale form (a larger case file with the final "who and why").
+6. `trace` (identity): link an anonymous handle/number/voice to a person by attaching two independent pieces of evidence that each point to them. Config: handle, person id, sets of acceptable evidence pairs.
+7. Message forensics (block features, not a kind): deleted-message markers ("This message was deleted" with a recover action once a tool/clue is unlocked), edited-message history, read receipts with times, voice notes whose background sounds matter (a waveform with a tappable "background" layer that isolates ambient sound).
+
+Finale: `casefile` with the full who/how/why, using collected terms only; one valid filling, batch-checked; the story never states the answer before.

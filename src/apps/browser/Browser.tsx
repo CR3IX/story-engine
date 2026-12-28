@@ -10,6 +10,7 @@ import type { WebBlock, WebPage } from '../../engine/types';
 import { normUrl } from '../../phone/config';
 import { Art } from '../../blocks/ui/Art';
 import { Bubble } from '../../blocks/story/messages';
+import { TermText } from '../../blocks/ui/Terms';
 
 const SEARCH = 'search:';
 
@@ -80,7 +81,11 @@ export function BrowserApp({ phone, ctx, params }: AppProps) {
       case 'heading':
         return b.level === 1 || !b.level ? <h2 key={i} className="wb-h1">{b.text}</h2> : <h3 key={i} className={`wb-h${b.level}`}>{b.text}</h3>;
       case 'text':
-        return <p key={i} className="wb-text">{b.text}</p>;
+        return (
+          <p key={i} className="wb-text">
+            <TermText text={b.text} />
+          </p>
+        );
       case 'image':
         return (
           <figure key={i} className="wb-img">
@@ -131,7 +136,17 @@ export function BrowserApp({ phone, ctx, params }: AppProps) {
             })()}
           </div>
         )}
-        {cur && !query && page && (
+        {cur && !query && page && page.lock && !ctx.save.solved[page.lock] && (
+          <div className="weblocked" key={`lock-${cur}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+            <h2>{page.site ?? page.title}</h2>
+            <p className="muted">This page is protected.</p>
+            <button className="primary" onClick={() => ctx.openEvidence(page.lock!)}>
+              Unlock
+            </button>
+          </div>
+        )}
+        {cur && !query && page && !(page.lock && !ctx.save.solved[page.lock]) && (
           <article className="webpage" key={cur}>
             {page.site && <p className="wb-site">{page.site}</p>}
             {page.blocks.map(render)}
@@ -197,7 +212,7 @@ function Results({ items, onOpen }: { items: { url: string; title: string; snipp
 }
 
 /** Story block #link:<url>: a link preview in a message; tap opens the page in the Browser. */
-export function LinkBlock({ entry, value, ctx }: StoryBlockProps) {
+export function LinkBlock({ entry, value, ctx, index }: StoryBlockProps) {
   const page = ctx.def.phone?.browser?.pages?.find((p) => normUrl(p.url) === normUrl(value));
   const img = page?.blocks.find((b) => b.type === 'image') as { art: string } | undefined;
   const card = (
@@ -214,8 +229,12 @@ export function LinkBlock({ entry, value, ctx }: StoryBlockProps) {
     </button>
   );
   return (
-    <Bubble entry={entry} ctx={ctx} className="haslink">
-      {entry.text && <p>{entry.text}</p>}
+    <Bubble entry={entry} ctx={ctx} className="haslink" index={index}>
+      {entry.text && (
+        <p>
+          <TermText text={entry.text} />
+        </p>
+      )}
       {card}
     </Bubble>
   );

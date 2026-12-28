@@ -10,12 +10,14 @@ import type { CaseSession } from '../engine/session';
 import type { CaseDef, CaseSave, Entry } from '../engine/types';
 import type { AppDef, CueContext } from '../engine/registry';
 import type { BlockContext } from '../blocks/types';
-import { finalEvidence, progress, rating, status, visibleClues } from '../engine/runtime';
+import { atReleaseStop, chapterInfo, finalEvidence, gateHolds, progress, rating, status, visibleClues } from '../engine/runtime';
 import { useSave } from '../ui/useSession';
 import { usePageVisible } from '../ui/hooks';
 import { audio, coreSounds } from '../audio/audio';
 import { Art } from '../blocks/ui/Art';
 import { Viewer } from '../blocks/ui/Viewer';
+import { TermsProvider } from '../blocks/ui/Terms';
+import { EvidenceDetail, hostApp } from '../apps/evidence/Evidence';
 import { fmtClock, parseClock, resolvePhone } from './config';
 import { conversationAt, routeFeed, threadInfo, threadOf } from './routing';
 import { useDelivery, shows } from './useDelivery';
@@ -42,6 +44,8 @@ interface PhoneShell {
   /** Play time when each feed entry arrived. */
   stamps?: number[];
   closed?: boolean;
+  /** The release stop ("Chapter 2 coming soon") card was dismissed for this chapter. */
+  stopSeen?: number;
 }
 
 interface Props {
@@ -76,6 +80,7 @@ export function Phone({ session, onExit, onReset }: Props) {
   const [speed, setSpeedState] = useState(loadSpeed);
   const [, tick] = useState(0);
   const keyRef = useRef(1);
+  const lockLayers = useRef(new Set<number>());
   const iconRects = useRef<Record<string, DOMRect>>({});
   const liveFrom = useRef(save.delivered);
 
@@ -155,8 +160,10 @@ export function Phone({ session, onExit, onReset }: Props) {
       const s = reg.sound(id);
       if (typeof s === 'function') s();
       else if (typeof s === 'string') audio.playUrl(s);
+      // The case's own assets/sfx/, else the shared cinematic kit (public/audio/sfx/), as cutscenes use it.
+      else audio.playUrl(def.assets.sfx[id] ?? `${BASE}audio/sfx/${id}.mp3`);
     },
-    [reg],
+    [reg, def],
   );
   const cues: CueContext = useMemo(() => ({ playMusic, playSound }), [playMusic, playSound]);
 
@@ -217,6 +224,8 @@ export function Phone({ session, onExit, onReset }: Props) {
   const prog = progress(def, save);
   const allIn = save.delivered >= save.feed.length;
   const showClosed = prog.finished && allIn && !shell.closed && interstitial === null && !takeover;
+  const stopAt = atReleaseStop(def, save) ? save.awaiting!.chapter : 0;
+  const showStop = !!stopAt && allIn && shell.stopSeen !== stopAt && interstitial === null && !takeover;
 
   const banner = useCallback((b: Omit<Banner, 'id'>) => {
     setBanners((list) => [...list.filter((x) => x.open.app !== b.open.app || JSON.stringify(x.open.params) !== JSON.stringify(b.open.params)), { ...b, id: keyRef.current++ }].slice(-3));
@@ -247,9 +256,17 @@ export function Phone({ session, onExit, onReset }: Props) {
       } else if (e.k === 'sys' && e.event === 'unlock') {
         const ev = def.evidence.find((x) => x.id === e.id);
         const fin = ev?.final;
-        const app = fin && setup.apps.includes('board') ? 'board' : 'evidence';
+        // Evidence that opens in another app (a case file in Notes) is announced by that app.
+        const host = ev ? hostApp(def, ev, setup.apps) : 'evidence';
+        const app = host !== 'evidence' ? host : fin && setup.apps.includes('board') ? 'board' : 'evidence';
         if (topRef.current?.app === app || onLock) return;
-        banner({ app, title: fin ? 'Case board' : 'Evidence', body: fin ? 'Every clue is in. The case board is ready.' : `New evidence: ${ev?.title ?? e.id}`, open: { app, params: {} } });
+        const name = setup.names[app] ?? reg.app(app)?.name ?? 'Evidence';
+        banner({
+          app,
+          title: host !== 'evidence' ? name : fin ? 'Case board' : 'Evidence',
+          body: fin ? (host !== 'evidence' ? `Every clue is in. ${ev?.title ?? 'The case file'} is ready.` : 'Every clue is in. The case board is ready.') : `New evidence: ${ev?.title ?? e.id}`,
+          open: { app, params: host !== 'evidence' && ev ? { evidence: ev.id } : {} },
+        });
       } else if (e.k === 'sys' && e.event === 'clue' && session.save.clues[e.id] !== -1) {
         // Story clues chime; a clue just earned by solving was already shown by the evidence screen.
         playSound('clue');
@@ -260,7 +277,7 @@ export function Phone({ session, onExit, onReset }: Props) {
     [session, reg, routes, def, setup.apps, banner, playSound, writeShell],
   );
 
-  const blocked = !!takeover || interstitial !== null || showClosed || unlocking;
+  const blocked = !!takeover || interstitial !== null || showClosed || showStop || unlocking;
   /** The thread waiting for the player's reply, when the story has said everything and offers choices. */
   const replyThread = allIn && save.choices.length ? conversationAt(def, save.feed, routes, save.delivered) : undefined;
   const replyNoted = useRef(-1);
@@ -298,15 +315,27 @@ export function Phone({ session, onExit, onReset }: Props) {
       voiceUrl: (clip) => (clip ? def.assets.voice[clip] : undefined),
       openEvidence: (id) => {
         const ev = def.evidence.find((x) => x.id === id);
+        // Evidence opens in its app context (a case file in Notes, a search in the Archive...).
+        const host = ev ? hostApp(def, ev, setup.apps) : 'evidence';
+        if (host !== 'evidence') return push(host, { evidence: id });
         push(ev?.final && setup.apps.includes('board') ? 'board' : 'evidence', ev?.final && setup.apps.includes('board') ? {} : { id });
       },
       openTakeover: (index) => setTakeover({ index, replay: true }),
       view: (v) => setViewer(v),
       playSound,
       openApp: (app, params) => push(app, params ?? {}),
+      gate: (g) => gateHolds(g, save),
+      recover: (i) => session.recover(i),
+      isRecovered: (i) => !!save.recovered?.includes(i),
+      openRecord: (id) => session.openRecord(id),
+      soundUrl: (id) => {
+        const s = reg.sound(id);
+        return typeof s === 'string' ? s : def.assets.sfx[id] ?? `${BASE}audio/sfx/${id}.mp3`;
+      },
     }),
-    [def, save, playSound, push, setup.apps],
+    [def, save, playSound, push, setup.apps, session, reg],
   );
+  const collectTerm = useCallback((id: string) => session.collectTerm(id), [session]);
 
   const setTextSpeed = useCallback((v: number) => {
     setSpeedState(v);
@@ -360,6 +389,12 @@ export function Phone({ session, onExit, onReset }: Props) {
   };
 
   const badgeProps: BadgeProps = { id: '', phone, ctx, session, save };
+  // App names on the home screen honour case.json phone.names.
+  const appNamed = (id: string) => {
+    const a = reg.app(id);
+    // ...and phone.icons (case art in place of the app's own icon).
+    return a && (setup.names[id] || setup.icons[id]) ? { ...a, name: setup.names[id] ?? a.name, icon: setup.icons[id] ?? a.icon } : a;
+  };
   const badgeOf = (id: string) => {
     try {
       return reg.app(id)?.badge?.({ ...badgeProps, id }) ?? 0;
@@ -391,14 +426,17 @@ export function Phone({ session, onExit, onReset }: Props) {
     const have = visibleClues(def, save).length;
     const fin = finalEvidence(def);
     const unreadT = threadList().find((t) => unread(t) > 0);
-    const openEv = def.evidence.find((e) => e.id !== fin.id && status(e, save) === 'open');
+    const openEv = def.evidence.find((e) => e.id !== fin?.id && status(e, save) === 'open');
     let next: { label: string; open: Screen } | null = null;
-    if (save.finishedAt) next = null;
+    if (save.finishedAt || stopAt) next = null;
     else if (replyThread) next = { label: `Reply to ${threadInfo(def, replyThread).name}`, open: { app: 'messages', params: { thread: replyThread } } };
     else if (unreadT) next = { label: `New from ${threadInfo(def, unreadT).name}`, open: { app: 'messages', params: { thread: unreadT } } };
-    else if (status(fin, save) === 'open') next = { label: 'Every clue is in: open the case board', open: setup.apps.includes('board') ? { app: 'board', params: {} } : { app: 'evidence', params: { id: fin.id } } };
-    else if (openEv) next = { label: `Examine: ${openEv.title}`, open: { app: 'evidence', params: { id: openEv.id } } };
-    return { title: def.meta.title, chapter: chap ? chap.text : 'Case file', have, total: def.clues.length, next, closed: !!save.finishedAt };
+    else if (fin && status(fin, save) === 'open')
+      next = hostApp(def, fin, setup.apps) !== 'evidence'
+        ? { label: `Every clue is in: open ${fin.title}`, open: { app: hostApp(def, fin, setup.apps), params: { evidence: fin.id } } }
+        : { label: 'Every clue is in: open the case board', open: setup.apps.includes('board') ? { app: 'board', params: {} } : { app: 'evidence', params: { id: fin.id } } };
+    else if (openEv) next = { label: `Examine: ${openEv.title}`, open: hostApp(def, openEv, setup.apps) !== 'evidence' ? { app: hostApp(def, openEv, setup.apps), params: { evidence: openEv.id } } : { app: 'evidence', params: { id: openEv.id } } };
+    return { title: def.meta.title, chapter: chap ? chap.text : 'Case file', have, total: def.clues.length, next, closed: !!save.finishedAt, soon: stopAt ? `Chapter ${stopAt} is coming soon. Your progress is saved.` : undefined };
   })();
 
   /* ---------------- render ---------------- */
@@ -412,6 +450,26 @@ export function Phone({ session, onExit, onReset }: Props) {
   const appView = (l: Layer) => {
     const app = reg.app(l.app);
     if (!app) return <div className="appscreen"><p className="muted pad">This app isn't installed.</p></div>;
+    // A lock over the app (case.json phone.locks): its evidence shows until solved, then Done opens the app.
+    const lock = setup.locks[l.app];
+    if (lock && def.evidence.some((e) => e.id === lock) && (!save.solved[lock] || lockLayers.current.has(l.key))) {
+      lockLayers.current.add(l.key);
+      return (
+        <EvidenceDetail
+          session={session}
+          id={lock}
+          ctx={ctx}
+          onBack={back}
+          onDone={() => {
+            lockLayers.current.delete(l.key);
+            replace(l.app, l.params);
+          }}
+        />
+      );
+    }
+    // Evidence opened in this app's context ({ evidence: id }), unless the app shows it itself.
+    if (typeof l.params.evidence === 'string')
+      return <EvidenceDetail session={session} id={l.params.evidence} ctx={ctx} onBack={back} backLabel={setup.names[l.app] ?? app.name} />;
     const View = app.View;
     const props: AppProps = { id: l.app, params: l.params, phone, ctx, session, save };
     return <View {...props} />;
@@ -427,6 +485,7 @@ export function Phone({ session, onExit, onReset }: Props) {
       )}
       <div className="device">
         <div className="screen" ref={screenRef}>
+          <TermsProvider def={def} save={save} onCollect={collectTerm}>
           <Wallpaper art={setup.wallpaper} />
           <HomeScreen
             setup={setup}
@@ -437,7 +496,7 @@ export function Phone({ session, onExit, onReset }: Props) {
               if (sr) iconRects.current[id] = new DOMRect((rect.left - sr.left) / fit.scale, (rect.top - sr.top) / fit.scale, rect.width / fit.scale, rect.height / fit.scale);
               push(id, {}, 'zoom');
             }}
-            app={(id) => reg.app(id)}
+            app={appNamed}
             widget={
               <CaseWidget
                 {...widget}
@@ -492,6 +551,19 @@ export function Phone({ session, onExit, onReset }: Props) {
               }}
             />
           )}
+          {showStop && (
+            <StopCard
+              title={def.meta.title}
+              chapter={stopAt}
+              of={chapterInfo(def).total}
+              prog={prog}
+              onStay={() => writeShell({ stopSeen: stopAt })}
+              onExit={() => {
+                writeShell({ stopSeen: stopAt });
+                onExit();
+              }}
+            />
+          )}
           {tentry && Takeover && takeover && (
             <Takeover
               key={'index' in takeover ? `${takeover.index}-${takeover.replay}` : `s-${takeover.block}-${takeover.value}`}
@@ -522,6 +594,7 @@ export function Phone({ session, onExit, onReset }: Props) {
               <Art src={viewer.art ? def.assets.art[viewer.art] ?? viewer.art : undefined} />
             </Viewer>
           )}
+          </TermsProvider>
         </div>
         {!fit.fill && <i className="island" aria-hidden="true" />}
       </div>
@@ -592,7 +665,7 @@ function AppIcon({ id, app, badge, onOpen, label = true }: { id: string; app: Ap
   );
 }
 
-function CaseWidget({ title, chapter, have, total, next, closed, onOpen }: { title: string; chapter: string; have: number; total: number; next: { label: string } | null; closed: boolean; onOpen: () => void }) {
+function CaseWidget({ title, chapter, have, total, next, closed, soon, onOpen }: { title: string; chapter: string; have: number; total: number; next: { label: string } | null; closed: boolean; soon?: string; onOpen: () => void }) {
   const r = 30;
   const c = 2 * Math.PI * r;
   return (
@@ -612,7 +685,7 @@ function CaseWidget({ title, chapter, have, total, next, closed, onOpen }: { tit
       <span className="cw-text">
         <span className="cw-kicker">{closed ? 'Case closed' : chapter}</span>
         <strong className="cw-title">{title}</strong>
-        <span className="cw-next">{closed ? 'Every clue found. Well done, Detective.' : next ? next.label : 'Waiting for news…'}</span>
+        <span className="cw-next">{closed ? 'Every clue found. Well done, Detective.' : soon ? soon : next ? next.label : 'Waiting for news…'}</span>
       </span>
     </button>
   );
@@ -897,6 +970,30 @@ function Interstitial({ children, onDone }: { children: ReactNode; onDone: () =>
       <div className="interinner">{children}</div>
       <span className="intertap">Tap to continue</span>
     </button>
+  );
+}
+
+/** The end of what this build releases: the case goes on when the next chapter ships (the save carries over). */
+function StopCard({ title, chapter, of, prog, onStay, onExit }: { title: string; chapter: number; of: number; prog: ReturnType<typeof progress>; onStay: () => void; onExit: () => void }) {
+  return (
+    <div className="closedcard stopcard" role="dialog" aria-label={`Chapter ${chapter} coming soon`}>
+      <div className="closedinner">
+        <p className="kicker">{title}</p>
+        <p className="stamp">End of chapter {chapter - 1}</p>
+        <p className="soonline">
+          Chapter {chapter} of {of} is coming soon. Your progress is saved on this phone, and the case picks up right here.
+        </p>
+        <p className="muted">
+          {prog.clues} clues · {prog.hints} {prog.hints === 1 ? 'hint' : 'hints'} · {prog.mistakes} wrong {prog.mistakes === 1 ? 'guess' : 'guesses'}
+        </p>
+        <button className="primary" onClick={onExit}>
+          Back to the case library
+        </button>
+        <button className="ghost" onClick={onStay}>
+          Stay on the phone
+        </button>
+      </div>
+    </div>
   );
 }
 

@@ -59,9 +59,19 @@ Why config options and not plug-ins: each is a presentation tool any visual case
 
 ## Audio
 - Music: `#music:<id>` resolves to `assets/music/<id>.*` in the case, else the shared `public/audio/music/<id>.mp3` (made by `npm run music`); missing tracks are silent and only warn in validation.
-- Cinematic sound kit (shared, CC0, `npm run music`): ambience loops rain, city_night, wind, drone, heartbeat, clock_tick, neon_buzz; one-shots thunder, footsteps, door_creak, door_slam, riser, whoosh, impact, phone_buzz, glass, glass_break, key_click, lighter; score `noir_theme` (music). Usable from cutscenes and from `#sfx:<id>`.
+- Cinematic sound kit (shared, CC0, `npm run music`): ambience loops rain, city_night, wind, drone, heartbeat, clock_tick, neon_buzz; one-shots thunder, footsteps, door_creak, door_slam, riser, whoosh, impact, phone_buzz, glass, glass_break, key_click, lighter; score `noir_theme` (music). Usable from cutscenes and from `#sfx:<id>` (the checker accepts them in the story since Dec 28; a new message already makes a sound, so don't add one).
 - Voices: `npm run voices -- <id>` (tools/voices, Kokoro) reads `voices` in case.json and renders every `#voice` line and every voiced cutscene line, including `#incall` lines (telephone band-pass by default), to `assets/voice/<clip>.mp3`; re-runnable by hash. The validator fails if a `#voice` line has no clip.
 - Offline: the service worker precaches js, css, svg, png, jpg, webp, mp3, ogg, m4a and json (up to 20 MB per file).
+
+## Chapter releases (Dec 28, 2026)
+
+`meta.chapters` (the whole case) and `meta.released` (this build). `#chapter:<n>` on a story line marks where chapter
+n starts; when n > released it is the release stop: the session records `save.awaiting = { chapter, at }`, the
+phone shows a "coming soon" sheet after the line's card, the library shows "Chapter 1 of N" and "Chapter 2 coming
+soon". A partial build has no `final` evidence and needs no `finale` knot; the checker requires the stop line, and
+for every released chapter n >= 2 that a `#chapter:n` names, a knot `chapter_<n>`. When a later build releases
+the chapter (same `meta.version`), `CaseSession.open` resumes a waiting save at `chapter_<n>`
+(`src/engine/session.ts`, `resumeRelease`). Tests: `tests/chapters.test.ts`.
 
 ## Cutscenes (block `cutscene`, src/blocks/cutscene/)
 A cinematic, skippable full-screen film authored as data. Played by `#cutscene:<id>` on a story line (the line's text is the label of its replay card in the feed), or before the first line when case.json sets `"openingCutscene": "<id>"`. Every cutscene the player reaches is appended once to `save.cutscenes` (ordered ids) when its line is delivered; the phone's Cutscenes app lists them and replays one through the block's `Takeover`. Helpers for shells: `seenCutscenes(def, save)`, `cutsceneInfo(def, id)` (title, blurb, thumbnail), `CutscenePlayer` (props `def`, `id`, `onEnd(outcome)`).
@@ -107,3 +117,102 @@ export default definePlugins(({ registerStoryBlock, registerEvidenceKind, regist
 
 ## How to add a new case (checklist)
 Kept in README.md: write case.json (optionally its `"phone"` section) and story.ink, add art, pick music, `npm run voices -- <id>`, write solutions.json and `npm run hashes -- <id>`, add plugins.ts only if needed, `npm test`. No engine edits.
+
+## Evidence kinds v3: detective work on the phone (Dec 28, 2026)
+Spec: `docs/evidence-kinds-v3.md`. Six generic kinds plus term collection and message forensics, all configured by case content only (core never names a case). Code: `src/blocks/evidence/v3/` (logic.ts is the pure side: config types, serialize, checks, lockout rules, derived hashes), `src/blocks/ui/Terms.tsx`, forensics in `src/blocks/story/messages.tsx` and `voice.tsx`, the evidence locker in `src/engine/runtime.ts` (`lockerItems`), lockouts in `src/engine/guard.ts`. Tests: `tests/kinds.test.ts`. Demo: `cases/kinds-demo` (hidden from the library; open with `#case-kinds-demo`).
+
+### Shared rules (all six kinds)
+- **Answers are hashed** like every kind (`answerHash` from `solutions.json` via `npm run hashes`). Kinds that give partial feedback get derived hashes written by the same command (`lineHash`, `slotHashes`, `groupHashes`), so no answer is ever in plain text.
+- **Several right answers**: write the solution as `{ "$any": [main, other, ...] }`. `npm run hashes` writes `answerHash` from the first and `altHashes` from the rest; the checker verifies each.
+- **Lockouts** (anti-brute-force): any kind may take `"tries"`, `"cooldown"` (seconds), `"growth"` (each later lockout lasts this many times longer) and `"cooldownLine"` in its config. After `tries` wrong answers in a row the session refuses answers for `cooldown` seconds (refused tries are not mistakes). The state is in `save.guard`, so a reload doesn't reset it. `unlock` defaults to 3 tries / 30 s / growth 2; the other kinds have no lockout unless the case sets one. Every wrong try is a mistake (rating).
+- **App context**: each kind opens full screen (`layout: "full"`) in an app: the evidence's `"app"`, else the kind's default (`search` → `archive`, `casefile` → `notes`), else the Evidence app. Any app hosts evidence through `phone.open(app, { evidence: id })`; the shell shows the evidence over that app with the app's name on Back. Hints sit behind the `?` button; a solve shows its clues in a bottom sheet.
+- **`"opens"`** (any kind): `{ "app": "photos", "params": { ... }, "label": "Open Photos" }` adds a button to the solved sheet that goes there.
+- **`"flags"`** on evidence: flags set when it is solved (e.g. `["backup"]` lets a deleted message be recovered).
+- **The evidence locker** (what `contradiction` and `trace` present): `clue:<id>` (clues held), `photo:<art>` (photos and documents delivered, photos in unlocked albums), `msg:<id>` (lines tagged `#item:<id>`, once delivered and not deleted), `rec:<id>` (archive records the player opened). Kinds can limit it with `"present": ["clue", "photo", "msg", "rec"]`.
+- **Checker**: each kind's config is checked with the case (`logic.check(config, def)`), and each written solution too (`logic.checkSolution`): e.g. a presented item the player can never hold, a casefile word that is no collectable term.
+
+### `search`: a searchable archive (Her Story)
+```json
+"archives": {
+  "line": { "title": "Line archive", "records": [
+    { "id": "r5", "speaker": "Sparrow", "date": "12 Nov, 23:47", "text": "Are you still there, Ruth?",
+      "title": "optional", "voice": "clip_in_assets_voice", "art": "art_key",
+      "findBy": ["definately"], "requires": { "clues": ["x"] }, "terms": ["blue_tin"] }
+  ] }
+},
+"evidence": [{ "id": "archive", "kind": "search", "app": "archive",
+  "config": { "archive": "line", "cap": 5, "title": "Line archive", "placeholder": "Search words", "minLength": 3 } }]
+```
+Solution: the key record's id (`"r5"`). Search matches whole words (every query word must appear in the record's text, title, speaker or date), shows at most `cap` (default 5) oldest first with the word highlighted, and says how many more matched. `findBy` keeps a record out of results unless the query has one of those words (so a common word can't reach the key early); `requires` keeps it out until the requirement holds. Opening a record plays its clip, puts it in the locker and gives its `terms`; opening the key record solves the evidence (checked against the hash, nothing recorded for other records). Collected terms are offered as chips. The Archive app (`archive`, renamable with `phone.names`) holds every `search` by default and opens straight into it when it holds one.
+
+### `unlock`: a lock screen, app lock, locked note or security question
+```json
+{ "id": "phone_lock", "kind": "unlock", "app": "photos",
+  "config": { "lock": "pin", "length": 4, "owner": "Ruth's phone", "hint": "Hint: our day (DDMM)", "wallpaper": "@art:wall",
+              "tries": 3, "cooldown": 30, "growth": 2, "cooldownLine": "Too many tries.",
+              "opens": { "app": "photos", "params": {}, "label": "Open Photos" } },
+  "flags": ["backup"] }
+```
+`lock`: `pin` (keypad, `length` 3 to 8; solution `"1108"`), `password` (field; solution a word), `question` (`"question": "Name of your first pet?"`; solution a word; case, spaces and punctuation ignored), `pattern` (`rows`, `cols`, `smudges`, `reversible`; solution the dot list `[0,4,8]`). `chips: false` hides the collected-term chips on password and question locks. Where the lock sits: `phone.locks: { "<app>": "<evidenceId>" }` puts it over a whole app (opening the app shows the lock until solved; Done then opens the app), `phone.albums[].lock` over an album, `phone.browser.pages[].lock` over a web page, or the story hands it over with `#evidence`. Evidence that a lock names counts as reachable for the checker.
+
+### `contradiction`: present the contradiction (Phoenix Wright)
+```json
+{ "id": "statement", "kind": "contradiction", "app": "messages",
+  "config": { "statement": { "speaker": "Daniel", "source": "Statement · 13 Nov", "title": "optional",
+      "lines": [ { "id": "l1", "text": "Ruth went up to bed around ten.", "time": "optional", "speaker": "optional" },
+                 { "id": "l2", "text": "I was asleep by eleven." } ] },
+    "present": ["clue", "photo", "msg", "rec"],
+    "feedback": { "wrongItem": "That doesn't prove it's false.", "wrongLine": "Is that the line that's wrong?" } } }
+```
+Solution: `{ "line": "l2", "item": "msg:readlog" }` (several proving items: `$any`). Only the pair is checked; `lineHash` (written by `npm run hashes`) lets a wrong try say only whether the line was right. Unlimited tries unless the config adds a lockout.
+
+### `timeline`: put events in order
+```json
+{ "id": "night", "kind": "timeline",
+  "config": { "items": [ { "id": "call", "title": "Ruth's last call ends", "time": "23:2?", "text": "optional", "art": "optional_art",
+                           "info": [ { "label": "Started", "value": "23:15" } ] } ],
+              "slots": ["First", "", "", "Last"], "start": ["read", "stairs", "sparrow", "call"], "feedbackAfter": 2 } }
+```
+Solution: the ids in order. Drag a card by its handle or tap two cards to swap them; `info` rows open in a details sheet (like photo metadata). Checked whole; from the `feedbackAfter`-th wrong try (default 2) a wrong try says "N of M are in the right place" (from `slotHashes`), never which.
+
+### `casefile`: the case file in Notes (Golden Idol), also the finale form
+```json
+{ "id": "file", "kind": "casefile", "final": true, "requires": { "clues": ["a", "b"] },
+  "config": { "title": "Case file", "typing": false, "wrongLine": "Not all of these are right.",
+    "groups": [ { "id": "who", "title": "Who", "sentences": ["{writer:person} wrote to the line as {handle:person}."] },
+                { "id": "when", "title": "When", "sentences": ["Ruth fell at {fell:time}.", "Her phone read his message at {read:time}."] } ] } }
+```
+Solution: `{ "writer": "Daniel", "handle": "Sparrow", "fell": "23:39", "read": "23:48" }` (case, spaces and punctuation ignored). A blank is `{id}` or `{id:kind}`; the kind filters the chips (term `kind`). The player taps a blank, then a collected term (or types, unless `"typing": false`, the finale's rule: then the checker requires every answer to be a collectable term of the blank's kind). When every blank of a group is filled the group is checked (`groupHashes`): right locks it green, wrong says only `wrongLine` and counts a mistake (and a step toward a lockout if set). When every group is locked the evidence is solved. Opens in Notes, which lists hosted case files.
+
+### `trace`: link an anonymous handle to a person
+```json
+{ "id": "sparrow", "kind": "trace",
+  "config": { "handle": { "name": "Sparrow", "sub": "Anonymous · types, never speaks", "art": "optional_art" },
+              "people": ["Daniel", "Gull", "Marek"], "need": 2, "present": ["clue", "photo", "msg", "rec"],
+              "wrongLine": "Those don't both point to them." } }
+```
+Solution: `{ "person": "Daniel", "items": ["clue:typo", "photo:kd_wifi"] }`, items in any order; other valid pairs with `$any`. `people` defaults to every character.
+
+### Terms (collectable words)
+```json
+"terms": [ { "id": "blue_tin", "text": "blue tin", "kind": "object", "aliases": ["the tin"] } ],
+"termStyle": "marked"
+```
+Any text on the phone (messages, voice transcripts, call captions, web pages, clue cards, archive records, statements, timeline details) shows terms: `marked` (default) underlines them and a tap collects; `hidden` shows nothing and a long-press collects (elsewhere it says "Nothing worth noting there."). Collected terms live in `save.terms` and in Notes (Words, grouped by kind); kinds that need input offer them as chips. The story can give terms with `#term:<id>[,<id>]` (when the line is delivered), records with `"terms"`. Matching ignores case, needs whole words and prefers the longest form; the checker rejects a form shared by two terms.
+
+### Message forensics (modifiers on any message line)
+| tag | effect |
+| --- | --- |
+| `#deleted` | "This message was deleted" in place of the text (never recoverable) |
+| `#deleted:<gate>` | the same, with **Recover** once the gate holds: `clue:<id>`, `flag:<id>`, `evidence:<id>` (solved), `term:<id>` or a bare flag; recovered lines are kept in `save.recovered` |
+| `#edited:<earlier> \| <later>` | an **Edited** label; tap shows the earlier versions (oldest first, separated by ` \| `; write `\|` in ink) |
+| `#read:HH:MM` | a read receipt under the bubble |
+| `#bg:<clip or sound>` on a `#voice` line | a **Background** layer: plays the room sound alone (a voice clip, a case sound, or the shared kit) |
+| `#bgtext:<caption>` | what the background sounds like (terms in it can be collected) |
+| `#item:<id>` | puts the line in the evidence locker as `msg:<id>` |
+
+The checker validates gates, read times, item ids (unique), background sounds and `#term` ids.
+
+### Phone additions
+- `phone.locks` (app → evidence), `phone.albums[].lock`, `phone.browser.pages[].lock`, `phone.names` (app renames, e.g. `{ "archive": "Line archive" }`).
+- Core app `archive` (shown by default only when some evidence opens in it). Banners, the case widget and the Evidence list open evidence in its app.

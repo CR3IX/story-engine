@@ -1,0 +1,476 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "kinds-demo",
+    "version": 1,
+    "title": "The Night Line (kinds demo)",
+    "blurb": "A tiny sample that shows every v3 evidence kind: search, unlock, contradiction, timeline, trace and the case file, plus term collection and message forensics.",
+    "minutes": [
+      5,
+      10
+    ],
+    "difficulty": 1,
+    "tags": [
+      "sample",
+      "demo"
+    ],
+    "sample": true,
+    "hidden": true,
+    "cover": "kd_cover",
+    "order": 90
+  },
+  "me": "You",
+  "characters": {
+    "Agnes": {
+      "name": "Agnes Mbeki",
+      "art": "kd_agnes",
+      "role": "Coordinator, the night line",
+      "color": "#9ee0b8"
+    },
+    "Daniel": {
+      "name": "Daniel Achterberg",
+      "art": "kd_daniel",
+      "role": "Ruth's husband",
+      "color": "#9fb4ff"
+    },
+    "Gull": {
+      "name": "Gull",
+      "art": "kd_gull",
+      "role": "A regular on the line"
+    },
+    "Marek": {
+      "name": "Marek Lind",
+      "art": "kd_marek",
+      "role": "Ruth's ex"
+    }
+  },
+  "voices": {
+    "Daniel": "man_warm"
+  },
+  "phone": {
+    "apps": [
+      "messages",
+      "archive",
+      "photos",
+      "notes",
+      "evidence",
+      "settings"
+    ],
+    "dock": [
+      "messages",
+      "archive",
+      "photos",
+      "notes"
+    ],
+    "names": {
+      "archive": "Line archive"
+    },
+    "clock": "00:05",
+    "date": "Thursday 13 November",
+    "lockWallpaper": "kd_wall",
+    "albums": [
+      {
+        "id": "hidden",
+        "title": "Hidden",
+        "photos": [
+          "kd_tin",
+          "kd_stairs"
+        ],
+        "lock": "phone_lock"
+      }
+    ]
+  },
+  "terms": [
+    {
+      "id": "ruth",
+      "text": "Ruth",
+      "kind": "person"
+    },
+    {
+      "id": "sparrow",
+      "text": "Sparrow",
+      "kind": "person"
+    },
+    {
+      "id": "daniel",
+      "text": "Daniel",
+      "kind": "person"
+    },
+    {
+      "id": "gull",
+      "text": "Gull",
+      "kind": "person"
+    },
+    {
+      "id": "definately",
+      "text": "definately",
+      "kind": "word"
+    },
+    {
+      "id": "blue_tin",
+      "text": "blue tin",
+      "kind": "object"
+    },
+    {
+      "id": "stairs",
+      "text": "stairs",
+      "kind": "place"
+    },
+    {
+      "id": "t2339",
+      "text": "23:39",
+      "kind": "time"
+    },
+    {
+      "id": "t2347",
+      "text": "23:47",
+      "kind": "time"
+    },
+    {
+      "id": "t2348",
+      "text": "23:48",
+      "kind": "time"
+    }
+  ],
+  "archives": {
+    "line": {
+      "title": "Line archive",
+      "records": [
+        {
+          "id": "r1",
+          "speaker": "Sparrow",
+          "date": "2 Nov, 22:10",
+          "text": "Is anyone there? I don't use my voice. I only type."
+        },
+        {
+          "id": "r2",
+          "speaker": "Ruth",
+          "date": "2 Nov, 22:14",
+          "text": "I'm here, Sparrow. Sometimes what we need is closer than we think, like the blue tin by the door.",
+          "terms": [
+            "blue_tin"
+          ]
+        },
+        {
+          "id": "r3",
+          "speaker": "Gull",
+          "date": "5 Nov, 01:02",
+          "text": "Ruth, it's Gull again. The line is the only voice I hear all week."
+        },
+        {
+          "id": "r4",
+          "speaker": "Ruth",
+          "date": "5 Nov, 01:05",
+          "text": "I'm glad you called, Gull. Ruth is here every Wednesday."
+        },
+        {
+          "id": "r5",
+          "speaker": "Sparrow",
+          "date": "12 Nov, 23:47",
+          "text": "Are you still there, Ruth? I definately need you tonight.",
+          "findBy": [
+            "definately"
+          ]
+        },
+        {
+          "id": "r6",
+          "speaker": "Ruth",
+          "date": "12 Nov, 22:58",
+          "text": "Goodnight, Sparrow. Ruth has to sleep now."
+        }
+      ]
+    }
+  },
+  "clues": [
+    {
+      "id": "typo",
+      "title": "The same misspelling",
+      "text": "Sparrow wrote \"definately\" at 23:47. Daniel writes it the same way."
+    },
+    {
+      "id": "album",
+      "title": "Ruth's hidden album",
+      "text": "A blue tin by the front door, and the stairs photographed at 23:39."
+    },
+    {
+      "id": "awake",
+      "title": "Daniel was awake",
+      "text": "Sparrow's 23:47 message was read on Ruth's phone at 23:48. Daniel said he was asleep by eleven."
+    },
+    {
+      "id": "gap",
+      "title": "Eight minutes",
+      "text": "Ruth fell at 23:39. Sparrow typed at 23:47, and it was read at 23:48, inside the house."
+    },
+    {
+      "id": "sparrow_is",
+      "title": "Sparrow is Daniel",
+      "text": "The misspelling and the house Wi-Fi both point to Daniel."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "archive",
+      "kind": "search",
+      "title": "The line archive",
+      "prompt": "Search the line's records with words you noticed. Find the message only one person would write.",
+      "config": {
+        "archive": "line",
+        "cap": 3,
+        "placeholder": "Search names, words, times"
+      },
+      "answerHash": "cdb064a7ec3bdb80ab0c35927a6f9149e3bda97648de57fc611fda6d94ec8cc2",
+      "clues": [
+        "typo"
+      ],
+      "hints": [
+        "Daniel's message had a misspelling.",
+        "Search the misspelled word.",
+        "Search: definately."
+      ]
+    },
+    {
+      "id": "phone_lock",
+      "kind": "unlock",
+      "app": "photos",
+      "title": "The hidden album",
+      "prompt": "Ruth's hidden album wants a four-digit passcode.",
+      "config": {
+        "lock": "pin",
+        "length": 4,
+        "owner": "Hidden album",
+        "hint": "Hint: our day (DDMM)",
+        "wallpaper": "@art:kd_wall",
+        "tries": 3,
+        "cooldown": 30,
+        "opens": {
+          "app": "photos",
+          "label": "Open Photos"
+        }
+      },
+      "flags": [
+        "backup"
+      ],
+      "answerHash": "d698ef17557506fc1e7a326ad8f187481889a0964c8328e6371bd4a734f2eae4",
+      "clues": [
+        "album"
+      ],
+      "hints": [
+        "Daniel told you a date.",
+        "Their anniversary: the 11th of August.",
+        "Day then month: 1108."
+      ]
+    },
+    {
+      "id": "statement",
+      "kind": "contradiction",
+      "app": "messages",
+      "title": "Daniel's statement",
+      "prompt": "One line is false. Tap it, then present what proves it.",
+      "config": {
+        "statement": {
+          "speaker": "Daniel",
+          "source": "Statement · 13 Nov, 09:20",
+          "lines": [
+            {
+              "id": "l1",
+              "text": "Ruth went up to bed around ten."
+            },
+            {
+              "id": "l2",
+              "text": "I was asleep by eleven."
+            },
+            {
+              "id": "l3",
+              "text": "I never heard her on the stairs."
+            },
+            {
+              "id": "l4",
+              "text": "I found her at seven and called for help."
+            }
+          ]
+        },
+        "present": [
+          "clue",
+          "photo",
+          "msg",
+          "rec"
+        ],
+        "lineHash": "1f3b61b5639054c6e4a6b307cff7a1ab7d5cd66712f8508566c18bb9bf09f549"
+      },
+      "answerHash": "f56225e7824c68410f59378d6275f3ce65b85439a1c59d51f4af26f3d70406eb",
+      "clues": [
+        "awake"
+      ],
+      "hints": [
+        "Who read Sparrow's last message, and when?",
+        "Agnes sent you the server log.",
+        "Line: asleep by eleven. Present: the 23:48 read log."
+      ]
+    },
+    {
+      "id": "night",
+      "kind": "timeline",
+      "title": "The night of 12 November",
+      "prompt": "Put the night in order. Open the details where a time is missing.",
+      "config": {
+        "items": [
+          {
+            "id": "call",
+            "title": "Ruth's last call ends",
+            "time": "23:2?",
+            "info": [
+              {
+                "label": "Started",
+                "value": "23:15"
+              },
+              {
+                "label": "Length",
+                "value": "6 min"
+              }
+            ]
+          },
+          {
+            "id": "stairs",
+            "title": "Photo: the stairs",
+            "art": "kd_stairs",
+            "info": [
+              {
+                "label": "Taken",
+                "value": "23:39"
+              },
+              {
+                "label": "Camera",
+                "value": "Ruth's phone"
+              }
+            ]
+          },
+          {
+            "id": "sparrow",
+            "title": "Sparrow: \"Are you still there?\"",
+            "time": "23:47"
+          },
+          {
+            "id": "read",
+            "title": "Message read on Ruth's phone",
+            "text": "Read receipt from the server log."
+          }
+        ],
+        "slots": [
+          "First",
+          "",
+          "",
+          "Last"
+        ],
+        "start": [
+          "read",
+          "stairs",
+          "sparrow",
+          "call"
+        ],
+        "feedbackAfter": 2,
+        "slotHashes": [
+          "c5c593bf3b450711a69dfb13b626fc13a55ff6399b5e67e026bab26cc5be9801",
+          "78afb339b6f220b042b906a065e026900cc49cd93506e03cbb072cfcc7baf1d5",
+          "2d52e64ce0c81db434952e356cb2cbb04d2ff8ba0baebc7f681701316e38aa39",
+          "87790e377905b577e97bd576d58e8d533bd71e6bd4b4e3338d3d232d674bfff8"
+        ]
+      },
+      "answerHash": "9f32d4548f169cc89692421b9901c515a3c6a8c445de23ab69cfefb0067c2b2b",
+      "clues": [
+        "gap"
+      ],
+      "hints": [
+        "Open the details on the cards.",
+        "The read came after the message.",
+        "Call, stairs, Sparrow, read."
+      ]
+    },
+    {
+      "id": "sparrow",
+      "kind": "trace",
+      "title": "Who is Sparrow?",
+      "prompt": "Link Sparrow to one person with two pieces of evidence that each point to them.",
+      "config": {
+        "handle": {
+          "name": "Sparrow",
+          "sub": "Anonymous · types, never speaks"
+        },
+        "people": [
+          "Daniel",
+          "Gull",
+          "Marek"
+        ],
+        "need": 2
+      },
+      "answerHash": "8cf9697571270a0ffe6438bc21a16fa204b82560e604543e32d186fd7e815cdc",
+      "clues": [
+        "sparrow_is"
+      ],
+      "hints": [
+        "How does Sparrow spell?",
+        "Where was Ruth's phone when it was read?",
+        "Daniel: the misspelling, and the Wi-Fi screenshot."
+      ],
+      "altHashes": [
+        "4d28a9d83ff6318eeaf287d8ac2c5ace7deebfe4a3cab8fa2c9afc7fac3dae87",
+        "ce1b8ed9f2c459efb8533e522338da7319d1ca8e5c4e0dc97da8e005e56ec255"
+      ]
+    },
+    {
+      "id": "file",
+      "kind": "casefile",
+      "final": true,
+      "title": "Case file: The Night Line",
+      "prompt": "Fill in what happened with the words you collected.",
+      "requires": {
+        "clues": [
+          "typo",
+          "album",
+          "awake",
+          "gap",
+          "sparrow_is"
+        ]
+      },
+      "config": {
+        "typing": false,
+        "groups": [
+          {
+            "id": "who",
+            "title": "Who",
+            "sentences": [
+              "{writer:person} wrote to the line as {handle:person}."
+            ]
+          },
+          {
+            "id": "when",
+            "title": "When",
+            "sentences": [
+              "Ruth fell at {fell:time}.",
+              "Her phone read his message at {read:time}."
+            ]
+          },
+          {
+            "id": "what",
+            "title": "What she left",
+            "sentences": [
+              "She hid her recorder in the {hid:object} by the door."
+            ]
+          }
+        ],
+        "groupHashes": {
+          "who": "618c99f5c1ab959d5bf3454ac6e4f2010e92a045e389ea92e507fbbf5c0e9acc",
+          "when": "4f6bce6e91a783ad9f501c7a8e689aa666cb42012f89f4ba29885c6e7cdedc02",
+          "what": "3a5f31b331270920a5367c077ed15db61555ea839d1005e60001d89862250778"
+        }
+      },
+      "answerHash": "2339d0182fa0568231c8e81482dbbe165be7259a6ecab75c4c5ab357f790a068",
+      "clues": [],
+      "hints": [
+        "Your words are in Notes.",
+        "Sparrow is Daniel; the times are in the timeline.",
+        "Daniel, Sparrow; 23:39, 23:48; blue tin."
+      ]
+    }
+  ]
+}

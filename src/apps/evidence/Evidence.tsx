@@ -7,7 +7,9 @@ import { useEffect, useState } from 'react';
 import type { AppProps, BadgeProps } from '../../phone/types';
 import type { CaseSession } from '../../engine/session';
 import type { BlockContext } from '../../blocks/types';
+import type { CaseDef, EvidenceDef } from '../../engine/types';
 import { AppScreen } from '../../phone/AppScreen';
+import { triesLeft } from '../../engine/guard';
 import { finalEvidence, status, visibleClues } from '../../engine/runtime';
 import { coreSounds } from '../../audio/audio';
 import { Art } from '../../blocks/ui/Art';
@@ -15,7 +17,7 @@ import { Art } from '../../blocks/ui/Art';
 export const evidenceBadge = (p: BadgeProps) => {
   const fin = finalEvidence(p.ctx.def);
   const board = p.phone.setup.apps.includes('board');
-  return p.ctx.def.evidence.filter((e) => (!board || e.id !== fin.id) && status(e, p.save) === 'open' && !p.save.seen[e.id]).length;
+  return p.ctx.def.evidence.filter((e) => (!board || e.id !== fin?.id) && status(e, p.save) === 'open' && !p.save.seen[e.id]).length;
 };
 
 export function EvidenceApp(props: AppProps) {
@@ -25,7 +27,7 @@ export function EvidenceApp(props: AppProps) {
   const def = ctx.def;
   const fin = finalEvidence(def);
   const board = phone.setup.apps.includes('board');
-  const shown = def.evidence.filter((e) => status(e, save) !== 'hidden' && (!board || e.id !== fin.id));
+  const shown = def.evidence.filter((e) => status(e, save) !== 'hidden' && (!board || e.id !== fin?.id));
   const solved = shown.filter((e) => save.solved[e.id]).length;
   return (
     <AppScreen className="evidenceapp" large="Evidence" title="Evidence">
@@ -37,7 +39,7 @@ export function EvidenceApp(props: AppProps) {
           const st = status(e, save);
           return (
             <li key={e.id}>
-              <button className={`evtile ${st}`} onClick={() => phone.open('evidence', { id: e.id })} disabled={st === 'locked'}>
+              <button className={`evtile ${st}`} onClick={() => (hostApp(def, e, phone.setup.apps) === 'evidence' ? phone.open('evidence', { id: e.id }) : ctx.openEvidence(e.id))} disabled={st === 'locked'}>
                 <span className="evthumb">{e.thumb ? <Art src={def.assets.art[e.thumb]} /> : <span className="evglyph">?</span>}</span>
                 <span className={`evstate ${st}`}>{st === 'solved' ? 'Clue found ✓' : st === 'locked' ? 'Locked' : save.seen[e.id] ? 'Examining' : 'New'}</span>
                 <strong>{e.title}</strong>
@@ -50,29 +52,68 @@ export function EvidenceApp(props: AppProps) {
   );
 }
 
+/**
+ * The app a piece of evidence opens in: its own "app", else its kind's app, when that app is on this phone;
+ * otherwise the Evidence app. (A case file opens in Notes, a search in the Archive, a lock over Photos...)
+ */
+export function hostApp(def: CaseDef, ev: EvidenceDef, apps: string[]): string {
+  const want = ev.app ?? def.registry.evidenceKind(ev.kind)?.app;
+  return want && apps.includes(want) ? want : 'evidence';
+}
+
 interface DetailProps {
   session: CaseSession;
   id: string;
   ctx: BlockContext;
   onBack: () => void;
   backLabel?: string;
+  /** After a solve, Done goes here (default onBack); e.g. a lock over an app opens the app. */
+  onDone?: () => void;
 }
 
 /** Examining one piece of evidence, full screen inside an app. */
-export function EvidenceDetail({ session, id, ctx, onBack, backLabel = '' }: DetailProps) {
+export function EvidenceDetail(props: DetailProps) {
+  const kind = props.session.def.registry.evidenceKind(props.session.evidence(props.id).kind);
+  return kind?.layout === 'full' ? <FullDetail {...props} /> : <SheetDetail {...props} />;
+}
+
+/** While locked out, re-render each second so the view's countdown and the session agree. */
+function useLock(session: CaseSession, id: string) {
+  const [, tick] = useState(0);
+  const ms = session.lockedFor(id);
+  useEffect(() => {
+    if (ms <= 0) return;
+    const t = setTimeout(() => tick((x) => x + 1), Math.min(ms + 30, 1000));
+    return () => clearTimeout(t);
+  });
+  return ms;
+}
+
+/** Props every kind's view gets from the detail screens. */
+function viewProps(session: CaseSession, id: string, ctx: BlockContext, submit: (a: unknown, w?: string) => boolean, onBack: () => void, lockedFor: number) {
   const save = session.save;
-  const def = session.def;
   const ev = session.evidence(id);
-  const kind = def.registry.evidenceKind(ev.kind);
-  const View = kind?.View;
-  const solved = !!save.solved[id];
+  return {
+    evidence: ev,
+    solved: !!save.solved[id],
+    answer: save.answers[id],
+    draft: save.drafts[id],
+    setDraft: (d: unknown) => session.setDraft(id, d),
+    submit,
+    clues: visibleClues(session.def, save),
+    ctx,
+    check: (a: unknown) => session.check(id, a),
+    miss: () => session.miss(id),
+    lockedFor,
+    attempts: save.mistakes[id] ?? 0,
+    triesLeft: Number.isFinite(triesLeft(save.guard?.[id], session.lockout(id))) ? triesLeft(save.guard?.[id], session.lockout(id)) : undefined,
+    onBack,
+  };
+}
+
+function useSubmit(session: CaseSession, id: string) {
+  const ev = session.evidence(id);
   const [msg, setMsg] = useState<string | null>(null);
-  const hintsShown = save.hints[id] ?? 0;
-  const gives = ev.clues.map((g) => def.clues.find((c) => c.id === g)!).filter(Boolean);
-  const held = visibleClues(def, save);
-
-  useEffect(() => session.markSeen(id), [session, id]);
-
   const submit = (answer: unknown, wrong?: string) => {
     const r = session.submit(id, answer);
     if (r.correct) {
@@ -82,10 +123,139 @@ export function EvidenceDetail({ session, id, ctx, onBack, backLabel = '' }: Det
       setTimeout(() => !ev.final && coreSounds.clue(), 350);
     } else {
       coreSounds.wrong();
-      setMsg(wrong ?? ev.wrongFeedback ?? 'Not quite. Look again.');
+      const m = (wrong ?? ev.wrongFeedback ?? 'Not quite. Look again.').trim();
+      setMsg(r.lockedFor ? null : m || null);
     }
     return r.correct;
   };
+  return { msg, setMsg, submit };
+}
+
+/** The clues a solve gave, and where to go next (shared by both layouts). */
+function SolvedCard({ session, id, ctx, onDone }: { session: CaseSession; id: string; ctx: BlockContext; onDone: () => void }) {
+  const def = session.def;
+  const ev = session.evidence(id);
+  const gives = ev.clues.map((g) => def.clues.find((c) => c.id === g)!).filter(Boolean);
+  // Any kind may say where the player goes next with config "opens": { app, params, label }.
+  const opens = (ev.config as { opens?: { app: string; params?: Record<string, unknown>; label?: string } } | undefined)?.opens;
+  return (
+    <div className="success" role="status">
+      <h3>{ev.final ? 'You cracked it' : gives.length > 1 ? 'Clues found' : gives.length ? 'Clue found' : 'Done'}</h3>
+      {gives.map((c) => (
+        <article key={c.id} className="cluecard live">
+          {c.art && <Art src={ctx.art(c.art)} className="clueart" />}
+          <strong>{c.title}</strong>
+          <span className="cluetext">{c.text}</span>
+        </article>
+      ))}
+      {!ev.final && gives.length > 0 && <p className="muted">Saved to Notes.</p>}
+      {opens && ctx.openApp && (
+        <button className="primary" onClick={() => ctx.openApp!(opens.app, opens.params ?? {})}>
+          {opens.label ?? 'Open'}
+        </button>
+      )}
+      <button className={opens ? 'ghost' : 'primary'} onClick={onDone}>
+        {ev.final ? 'See how it ends' : 'Done'}
+      </button>
+    </div>
+  );
+}
+
+function Hints({ session, id }: { session: CaseSession; id: string }) {
+  const ev = session.evidence(id);
+  const hintsShown = session.save.hints[id] ?? 0;
+  return (
+    <section className="hints">
+      {ev.hints.slice(0, hintsShown).map((h, i) => (
+        <p key={i} className="hint">
+          <span className="muted">Hint {i + 1}.</span> {h}
+        </p>
+      ))}
+      {hintsShown < ev.hints.length && (
+        <button className="ghost" onClick={() => session.hint(id)}>
+          {hintsShown ? 'Another hint' : 'Need a hint?'} ({hintsShown + 1} of {ev.hints.length})
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Full layout: the kind's view fills the app screen (a lock screen, an archive, a transcript, a case file). */
+function FullDetail({ session, id, ctx, onBack, backLabel = '', onDone }: DetailProps) {
+  const ev = session.evidence(id);
+  const solved = !!session.save.solved[id];
+  const kind = session.def.registry.evidenceKind(ev.kind)!;
+  const View = kind.View;
+  const { msg, setMsg, submit } = useSubmit(session, id);
+  const [hints, setHints] = useState(false);
+  const [result, setResult] = useState(true);
+  const lockedFor = useLock(session, id);
+  useEffect(() => session.markSeen(id), [session, id]);
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => setMsg(null), 2600);
+    return () => clearTimeout(t);
+  }, [msg, setMsg]);
+  return (
+    <div className={`appscreen evfull kind-${ev.kind} ${solved ? 'solved' : ''}`}>
+      <div className="evfull-body">
+        <View {...viewProps(session, id, ctx, submit, onBack, lockedFor)} />
+      </div>
+      {!solved && (
+        <button className="evhintbtn" onClick={() => setHints(true)} aria-label={`Hints${backLabel ? '' : ''}`}>
+          ?
+        </button>
+      )}
+      {msg && !solved && (
+        <p className="evtoast" role="status" key={msg + (session.save.mistakes[id] ?? 0)}>
+          {msg}
+        </p>
+      )}
+      {hints && (
+        <div className="v3sheet" role="dialog" aria-label="Hints">
+          <button className="v3sheet-scrim" aria-label="Close" onClick={() => setHints(false)} />
+          <div className="v3sheet-card">
+            <span className="v3sheet-grab" aria-hidden="true" />
+            <header className="v3sheet-head">
+              <strong>{ev.title}</strong>
+              <button className="v3sheet-done" onClick={() => setHints(false)}>
+                Done
+              </button>
+            </header>
+            <div className="v3sheet-body">
+              <p className="muted">{ev.prompt}</p>
+              <Hints session={session} id={id} />
+            </div>
+          </div>
+        </div>
+      )}
+      {solved && result && (
+        <div className="v3sheet solvedsheet" role="dialog" aria-label="Solved">
+          <button className="v3sheet-scrim" aria-label="Close" onClick={() => setResult(false)} />
+          <div className="v3sheet-card">
+            <span className="v3sheet-grab" aria-hidden="true" />
+            <div className="v3sheet-body">
+              <SolvedCard session={session} id={id} ctx={ctx} onDone={() => (onDone ?? onBack)()} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Sheet layout: title, prompt, the view, hints and the result in one scrolling sheet. */
+function SheetDetail({ session, id, ctx, onBack, backLabel = '', onDone }: DetailProps) {
+  const save = session.save;
+  const def = session.def;
+  const ev = session.evidence(id);
+  const kind = def.registry.evidenceKind(ev.kind);
+  const View = kind?.View;
+  const solved = !!save.solved[id];
+  const { msg, submit } = useSubmit(session, id);
+  const lockedFor = useLock(session, id);
+
+  useEffect(() => session.markSeen(id), [session, id]);
 
   return (
     <AppScreen className="evdetail" back={backLabel} onBack={onBack} title={solved ? (ev.final ? 'Solved' : 'Clue found') : ''}>
@@ -97,45 +267,13 @@ export function EvidenceDetail({ session, id, ctx, onBack, backLabel = '' }: Det
           </div>
         </header>
         <p className="prompt">{ev.prompt}</p>
-        {View ? (
-          <View evidence={ev} solved={solved} answer={save.answers[id]} draft={save.drafts[id]} setDraft={(d: unknown) => session.setDraft(id, d)} submit={submit} clues={held} ctx={ctx} />
-        ) : (
-          <p className="feedback">This evidence needs the "{ev.kind}" kind, which isn't installed.</p>
-        )}
+        {View ? <View {...viewProps(session, id, ctx, submit, onBack, lockedFor)} /> : <p className="feedback">This evidence needs the "{ev.kind}" kind, which isn't installed.</p>}
         {msg && !solved && (
           <p className="feedback" role="status">
             {msg}
           </p>
         )}
-        {solved ? (
-          <div className="success" role="status">
-            <h3>{ev.final ? 'You cracked it' : gives.length > 1 ? 'Clues found' : 'Clue found'}</h3>
-            {gives.map((c) => (
-              <article key={c.id} className="cluecard live">
-                {c.art && <Art src={ctx.art(c.art)} className="clueart" />}
-                <strong>{c.title}</strong>
-                <span className="cluetext">{c.text}</span>
-              </article>
-            ))}
-            {!ev.final && <p className="muted">Saved to Notes.</p>}
-            <button className="primary" onClick={onBack}>
-              {ev.final ? 'See how it ends' : 'Done'}
-            </button>
-          </div>
-        ) : (
-          <section className="hints">
-            {ev.hints.slice(0, hintsShown).map((h, i) => (
-              <p key={i} className="hint">
-                <span className="muted">Hint {i + 1}.</span> {h}
-              </p>
-            ))}
-            {hintsShown < ev.hints.length && (
-              <button className="ghost" onClick={() => session.hint(id)}>
-                {hintsShown ? 'Another hint' : 'Need a hint?'} ({hintsShown + 1} of {ev.hints.length})
-              </button>
-            )}
-          </section>
-        )}
+        {solved ? <SolvedCard session={session} id={id} ctx={ctx} onDone={() => (onDone ?? onBack)()} /> : <Hints session={session} id={id} />}
       </div>
     </AppScreen>
   );
@@ -144,12 +282,18 @@ export function EvidenceDetail({ session, id, ctx, onBack, backLabel = '' }: Det
 /** Case board: the final evidence, once its requirements hold. */
 export const boardBadge = (p: BadgeProps) => {
   const fin = finalEvidence(p.ctx.def);
-  return status(fin, p.save) === 'open' && !p.save.seen[fin.id] ? 1 : 0;
+  return fin && status(fin, p.save) === 'open' && !p.save.seen[fin.id] ? 1 : 0;
 };
 
 export function BoardApp({ phone, ctx, save, session }: AppProps) {
   const def = ctx.def;
   const fin = finalEvidence(def);
+  if (!fin)
+    return (
+      <AppScreen className="boardapp" large="Case board" title="Case board">
+        <p className="muted pad">The case board comes with the last chapter.</p>
+      </AppScreen>
+    );
   const st = status(fin, save);
   if (st === 'open' || st === 'solved') return <EvidenceDetail session={session} id={fin.id} ctx={ctx} onBack={() => phone.back()} backLabel={phone.below ? '' : undefined} />;
   const have = visibleClues(def, save).length;

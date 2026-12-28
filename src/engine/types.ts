@@ -21,8 +21,16 @@ export interface CaseMeta {
   cover?: string;
   /** Library sort key, lower first. */
   order?: number;
-  /** Keep the case out of the library (still loadable by id, still checked). */
+  /** Keep the case out of the library (still loadable by id, still checked; the library's ?all=1 shows it). */
   hidden?: boolean;
+  /**
+   * Chapters the whole case will have when it is complete (default 1). With `released` lower, the case ships
+   * chapter by chapter: the story stops at the line tagged `#chapter:<released + 1>` ("Chapter 2 coming soon"),
+   * the library shows "Chapter 1 of N", and saves carry over when the next chapter ships (keep `version`).
+   */
+  chapters?: number;
+  /** Chapters playable in this build (default: all of `chapters`). */
+  released?: number;
 }
 
 /** Someone who texts, sends voice notes or calls. Keyed by the name used in #speaker / #call. */
@@ -36,6 +44,11 @@ export interface Character {
   color?: string;
   /** Phone shell: the Messages thread this character's lines go to by default (default: their own, keyed by name). */
   thread?: string;
+  /**
+   * Phone shell: false keeps the character out of Contacts until they have written or called (an anonymous
+   * number that only turns up later). Default true: every character is a contact from the start.
+   */
+  contact?: boolean;
 }
 
 /** What the player learns by examining evidence (or from the story). Lives on the Clue sheet. */
@@ -75,6 +88,64 @@ export interface EvidenceDef<C = any> {
   final?: boolean;
   /** Shown after a wrong answer when the kind has nothing more specific. */
   wrongFeedback?: string;
+  /**
+   * Phone shell: the app this evidence opens in (e.g. "notes" for a case file, "archive" for a search,
+   * "photos" for a lock over an album). Default: the kind's own app, else the Evidence app.
+   */
+  app?: string;
+  /** Flags set when it is solved (e.g. "backup" lets deleted messages be recovered). */
+  flags?: string[];
+  /** Hashes of other accepted answers (written by `npm run hashes` from a solution { "$any": [...] }). */
+  altHashes?: string[];
+}
+
+/**
+ * A word or phrase the player can collect from any text on the phone (messages, transcripts, pages, notes)
+ * into the word list in Notes. Kinds that need input offer collected terms as chips.
+ */
+export interface TermDef {
+  id: string;
+  /** The words as they appear (matching ignores case); also the value a chip enters. */
+  text: string;
+  /** A category the input kinds filter by: "person", "place", "time", "object", or any word. */
+  kind?: string;
+  /** Other spellings that collect the same term. */
+  aliases?: string[];
+}
+
+/** One record in a searchable archive (call transcripts, voice notes, emails, a cloud drive). */
+export interface ArchiveRecord {
+  id: string;
+  /** The words search looks through (a transcript, an email body). Shown in full when opened. */
+  text: string;
+  title?: string;
+  /** A character key (or any name) shown as who said / wrote it. */
+  speaker?: string;
+  /** Shown as written, e.g. "12 Nov, 23:47". Results list oldest first in archive order. */
+  date?: string;
+  /** Voice clip (assets/voice/<clip>.mp3) played when opened. */
+  voice?: string;
+  /** Art key shown when opened. */
+  art?: string;
+  /** The record is left out of results until this holds. */
+  requires?: Requirement;
+  /**
+   * The record only shows when the search includes one of these words (case-insensitive), so a common
+   * word can't reach it early. Default: any matching search finds it.
+   */
+  findBy?: string[];
+  /** Term ids the player collects by opening it. */
+  terms?: string[];
+  /** Voices tool: what to speak instead of `text` (pronunciation fixes). */
+  say?: string;
+  /** Voices tool: force the telephone filter on (true) or off (false). Default off. */
+  phone?: boolean;
+}
+
+export interface ArchiveDef {
+  /** Shown at the top of the search screen, e.g. "Line archive". */
+  title?: string;
+  records: ArchiveRecord[];
 }
 
 /** The contents of cases/<id>/case.json. Data only: no code, no markup outside assets. */
@@ -99,6 +170,12 @@ export interface CaseData {
   cutscenes?: Record<string, CutsceneData>;
   /** A cutscene that plays before the first line of the story. */
   openingCutscene?: string;
+  /** Collectable words and phrases (see TermDef). */
+  terms?: TermDef[];
+  /** "marked" (default): terms are underlined and a tap collects them. "hidden": no marks; a long-press collects. */
+  termStyle?: 'marked' | 'hidden';
+  /** Searchable archives by id, used by the `search` evidence kind. */
+  archives?: Record<string, ArchiveDef>;
 }
 
 /** The engine's view of a cutscene: the block (src/blocks/cutscene) owns the full format. */
@@ -128,6 +205,8 @@ export interface WebPage {
   keywords?: string[];
   /** false keeps the page out of search (reachable by link only). Default true. */
   indexed?: boolean;
+  /** Evidence id of a lock (e.g. kind `unlock`) that must be solved before the page shows. */
+  lock?: string;
   blocks: WebBlock[];
 }
 
@@ -158,7 +237,16 @@ export interface PhoneConfig {
   /** Thread for narration that has no speaker anywhere near it. Default: the first thread used. */
   defaultThread?: string;
   /** Photos app albums (art keys). Received photos are added on their own. */
-  albums?: { id: string; title: string; photos: string[] }[];
+  albums?: { id: string; title: string; photos: string[]; lock?: string }[];
+  /**
+   * Locks over apps: app id → evidence id (usually kind `unlock`). Until it is solved, opening the app shows
+   * that evidence instead (a lock screen over the app).
+   */
+  locks?: Record<string, string>;
+  /** Renames apps on the home screen, e.g. { "archive": "Line archive" }. */
+  names?: Record<string, string>;
+  /** Replaces app icons with case art: app id → art key (a square image; the tile rounds its corners). */
+  icons?: Record<string, string>;
   /** The in-game web. */
   browser?: { home?: string; bookmarks?: string[]; pages: WebPage[] };
 }
@@ -237,4 +325,25 @@ export interface CaseSave {
   shell?: Record<string, unknown>;
   /** Cutscene ids in the order the player first saw them (the Cutscenes app replays these). */
   cutscenes: string[];
+  /** Collected terms: term id → feed index of the line that gave it (-1: collected by the player, shown at once). */
+  terms?: Record<string, number>;
+  /**
+   * The release stop the player has reached: the chapter that isn't released yet and the feed index of its
+   * `#chapter` line. When a build releases that chapter, the session resumes at knot `chapter_<n>`.
+   */
+  awaiting?: { chapter: number; at: number };
+  /** Archive record ids the player has opened, in order. */
+  opened?: string[];
+  /** Feed indexes of deleted messages the player has recovered. */
+  recovered?: number[];
+  /** Anti-brute-force state per evidence id: wrong tries in a row and the lockout end (ms epoch). */
+  guard?: Record<string, GuardState>;
+}
+
+export interface GuardState {
+  fails: number;
+  /** Locked until this time (ms since epoch). */
+  until?: number;
+  /** How many lockouts so far (each one lasts longer when the rule grows). */
+  lockouts?: number;
 }

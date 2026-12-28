@@ -1,0 +1,8 @@
+<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="300" fill="#f2f2f7"/>
+<text x="20" y="36" font-family="sans-serif" font-size="20" font-weight="700" fill="#111">Wi-Fi</text>
+<g font-family="sans-serif" font-size="16" fill="#111">
+<rect x="14" y="56" width="272" height="44" rx="10" fill="#fff"/><text x="30" y="84">Linden-12</text><text x="232" y="84" fill="#0a84ff">✓</text>
+<rect x="14" y="108" width="272" height="132" rx="10" fill="#fff"/>
+<text x="30" y="136" fill="#555">Linden-14</text><text x="30" y="180" fill="#555">CornerCafe</text><text x="30" y="224" fill="#555">Tram-Free-WiFi</text>
+</g>
+<text x="20" y="276" font-family="sans-serif" font-size="13" fill="#777">Ruth's phone · Wed 12 Nov, 23:46</text></svg>

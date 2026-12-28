@@ -20,7 +20,9 @@ export function PhoneApp(props: AppProps) {
   const { phone, ctx, save } = props;
   const [tab, setTab] = useState<'recents' | 'contacts'>(props.params.tab === 'contacts' ? 'contacts' : 'recents');
   const calls = callsOf(props);
-  const contacts = Object.keys(ctx.def.characters ?? {});
+  // A character with "contact": false joins Contacts once they have written or called.
+  const met = new Set(save.feed.slice(0, save.delivered).flatMap((e) => (e.k === 'beat' ? [e.tags.speaker, e.tags.call].filter(Boolean) : [])));
+  const contacts = Object.keys(ctx.def.characters ?? {}).filter((k) => ctx.def.characters?.[k]?.contact !== false || met.has(k));
   return (
     <AppScreen
       className="phoneapp"

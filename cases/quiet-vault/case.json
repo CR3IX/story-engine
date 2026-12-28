@@ -2,6 +2,7 @@
   "format": 2,
   "meta": {
     "id": "quiet-vault",
+    "hidden": true,
     "version": 1,
     "title": "The Quiet Vault",
     "blurb": "An emerald vanishes from a locked vault. The cameras saw nothing. The dial wasn't forced. Somebody was very patient.",

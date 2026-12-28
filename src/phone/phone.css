@@ -240,6 +240,8 @@
 .closedinner { width: 100%; display: grid; gap: 12px; justify-items: center; text-align: center; padding: 26px 20px; border-radius: 26px; background: #1c1c1e; box-shadow: 0 30px 60px #000a; }
 .closedinner .primary { width: 100%; background: var(--blue); border-color: var(--blue); border-radius: 14px; }
 .closedinner .ghost { color: var(--blue); }
+.stopcard .stamp { font-size: 24px; color: #f2f2f7; border-color: #f2f2f7aa; transform: rotate(-2deg); }
+.stopcard .soonline { margin: 0; font-size: 16px; line-height: 1.4; color: #e5e5ea; max-width: 30ch; }
 
 /* ---------- full-screen moments inside the phone ---------- */
 .screen .callscreen { position: absolute; z-index: 50; padding-top: calc(var(--sat) + 26px); padding-bottom: calc(var(--sab) + 26px); }

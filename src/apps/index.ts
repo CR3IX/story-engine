@@ -12,7 +12,8 @@ import { NotesApp, notesBadge } from './notes/Notes';
 import { BoardApp, EvidenceApp, boardBadge, evidenceBadge } from './evidence/Evidence';
 import { CutscenesApp } from './cutscenes/Cutscenes';
 import { SettingsApp } from './settings/Settings';
-import { BoardIcon, BrowserIcon, CutscenesIcon, EvidenceIcon, MessagesIcon, NotesIcon, PhoneIcon, PhotosIcon, SettingsIcon, TILE } from './icons';
+import { HostedEvidenceApp, hostedBadge } from './archive/Archive';
+import { ArchiveIcon, BoardIcon, BrowserIcon, CutscenesIcon, EvidenceIcon, MessagesIcon, NotesIcon, PhoneIcon, PhotosIcon, SettingsIcon, TILE } from './icons';
 
 export function registerPhoneApps(r: Registry) {
   r.registerApp('messages', { name: 'Messages', icon: MessagesIcon, tint: TILE.teal, View: MessagesApp, badge: messagesBadge });
@@ -24,6 +25,8 @@ export function registerPhoneApps(r: Registry) {
   r.registerApp('photos', { name: 'Photos', icon: PhotosIcon, tint: TILE.plum, View: PhotosApp, badge: photosBadge });
   r.registerApp('cutscenes', { name: 'Cutscenes', icon: CutscenesIcon, tint: TILE.sienna, View: CutscenesApp });
   r.registerApp('settings', { name: 'Settings', icon: SettingsIcon, tint: TILE.slate, View: SettingsApp });
+  // Holds evidence that opens in it (every `search` by default): a call archive, a mail backup, a drive.
+  r.registerApp('archive', { name: 'Archive', icon: ArchiveIcon, tint: TILE.indigo, View: HostedEvidenceApp, badge: hostedBadge });
 
   // Story tags the phone reads: #thread:<id> routes a line, #time:HH:MM sets the in-game clock.
   r.registerModifier('thread');

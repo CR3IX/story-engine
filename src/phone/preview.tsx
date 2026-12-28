@@ -12,7 +12,8 @@ export function preview(def: CaseDef, e: Entry): string {
   const ev = t.evidence ? def.evidence.find((x) => x.id === t.evidence) : undefined;
   const page = t.link ? def.phone?.browser?.pages?.find((p) => p.url === t.link) : undefined;
   let s = e.text;
-  if (t.voice) s = 'Voice note';
+  if ('deleted' in t) s = 'This message was deleted';
+  else if (t.voice) s = 'Voice note';
   else if (t.photo && !e.text) s = 'Photo';
   else if (t.photo) s = `Photo: ${e.text}`;
   else if (t.doc) s = `Document: ${e.text || 'attachment'}`;
