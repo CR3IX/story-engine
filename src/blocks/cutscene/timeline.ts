@@ -4,7 +4,7 @@
  * and the tests. Durations of voice clips come in through `clipMs` (decoded buffers in the app,
  * the voices manifest in Node), so a shot's length can follow its lines automatically.
  */
-import type { Bed, CutsceneDef, Effect, Line, Pose, Shot, SoundCue, TitleCard, Transition, TypeOn } from './schema';
+import type { Bed, Camera, CutsceneDef, Effect, Line, Pose, Shot, SoundCue, TitleCard, Transition, TypeOn } from './schema';
 
 export const DEFAULTS = {
   aspect: 9 / 16,
@@ -15,6 +15,8 @@ export const DEFAULTS = {
   emptyShot: 3000,
   crossfade: 900,
   dip: 1000,
+  whip: 420,
+  match: 300,
   fadeOut: 1200,
   bedFadeIn: 1200,
   bedFadeOut: 1500,
@@ -45,7 +47,8 @@ export const EASINGS: Record<string, string> = {
 export const easing = (e: string | undefined, fallback = 'cinematic') => EASINGS[e ?? fallback] ?? e ?? EASINGS[fallback];
 
 /** Transition types that overlap the previous shot (both are on screen at once). */
-export const OVERLAP = new Set(['crossfade', 'wipe', 'wipe-left', 'wipe-right', 'wipe-up', 'wipe-down', 'iris']);
+export const OVERLAP = new Set(['crossfade', 'wipe', 'wipe-left', 'wipe-right', 'wipe-up', 'wipe-down', 'iris', 'whip-left', 'whip-right', 'match']);
+const overlapDefault = (type: string) => (type.startsWith('whip') ? DEFAULTS.whip : type === 'match' ? DEFAULTS.match : DEFAULTS.crossfade);
 /** Transition types that dip through a colour at the boundary. */
 export const DIPS: Record<string, string> = { black: '#000', white: '#fff', flash: '#fff' };
 export const TRANSITIONS = ['cut', ...OVERLAP, ...Object.keys(DIPS)];
@@ -74,9 +77,13 @@ export interface TLine {
   until: number;
   line: Line;
 }
-export type SoundKind = 'voice' | 'sfx' | 'bed' | 'music';
+/** voice: a line's clip; sfx / bed: sounds (case sfx, plug-in, shared kit); music / score: tracks (case music, shared music). */
+export type SoundKind = 'voice' | 'sfx' | 'bed' | 'music' | 'score';
+export type Bus = 'music' | 'voice' | 'fx';
 export interface TSound {
   kind: SoundKind;
+  /** Mixer bus: music (ducked under speech), voice, fx (sound design and ambience). */
+  bus: Bus;
   id: string;
   start: number;
   /** Stop time (loops and beds); one-shots play to their natural end when absent. */
@@ -87,6 +94,12 @@ export interface TSound {
   fadeOut: number;
   pan: number;
   rate: number;
+  lowpass?: number;
+  highpass?: number;
+  /** Level under speech (1 = not ducked). */
+  duck: number;
+  /** `start` is where the sound ends (resolved to a real start once its length is known). */
+  alignEnd?: boolean;
 }
 export interface TTitle {
   shot: number;
@@ -136,8 +149,11 @@ const transition = (t: Transition | undefined, first: boolean): { type: string; 
   if (!t || first) return { type: first && t ? t.type : 'cut', ms: first && t ? num(t.ms, DEFAULTS.dip) : 0 };
   const type = t.type || 'cut';
   if (type === 'cut') return { type, ms: 0 };
-  return { type, ms: num(t.ms, OVERLAP.has(type) ? DEFAULTS.crossfade : DEFAULTS.dip) };
+  return { type, ms: num(t.ms, OVERLAP.has(type) ? overlapDefault(type) : DEFAULTS.dip) };
 };
+const beatMs = (def: Pick<CutsceneDef, 'bpm'> | undefined) => (def?.bpm && def.bpm > 0 ? 60000 / def.bpm : undefined);
+/** A cue's start: `beat` (with a tempo) wins over `at`. */
+const cueAt = (c: { at?: number; beat?: number }, beat: number | undefined) => (c.beat !== undefined && beat ? c.beat * beat : num(c.at, 0));
 
 /** Lays out a shot's lines from its start; returns them and the time the last one ends (relative). */
 export function layoutLines(shot: Shot, clipMs: (clip: string) => number | undefined) {
@@ -153,8 +169,9 @@ export function layoutLines(shot: Shot, clipMs: (clip: string) => number | undef
 }
 
 /** How long a shot lasts: its own `duration`, or long enough for its lines, titles and typing. */
-export function shotDuration(shot: Shot, clipMs: (clip: string) => number | undefined): number {
+export function shotDuration(shot: Shot, clipMs: (clip: string) => number | undefined, beat?: number): number {
   if (typeof shot.duration === 'number') return Math.max(100, shot.duration);
+  if (shot.beats !== undefined && beat) return Math.max(100, shot.beats * beat);
   const lines = layoutLines(shot, clipMs);
   let need = lines.length ? Math.max(...lines.map((l) => l.end)) + num(shot.tail, DEFAULTS.tail) : 0;
   for (const t of shot.titles ?? []) need = Math.max(need, num(t.at, 0) + num(t.dur, DEFAULTS.titleDur) + 300);
@@ -172,12 +189,21 @@ const shotIndex = (shots: TShot[], ref: string | number | undefined, d: number) 
 
 const asList = <T>(v: T | T[] | undefined): T[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 
-export function compileTimeline(def: CutsceneDef, clipMs: (clip: string) => number | undefined = () => undefined): Timeline {
+/**
+ * Lays a cutscene out in time. `clipMs` gives voice clip lengths (shots follow their lines); `soundMs`
+ * gives other sounds' lengths, so cues aligned to their end (risers into a cut) start at the right time.
+ */
+export function compileTimeline(
+  def: CutsceneDef,
+  clipMs: (clip: string) => number | undefined = () => undefined,
+  soundMs: (kind: SoundKind, id: string) => number | undefined = () => undefined,
+): Timeline {
   const shots: TShot[] = [];
   const dips: TDip[] = [];
+  const beat = beatMs(def);
   let cursor = 0;
   def.shots.forEach((shot, index) => {
-    const duration = shotDuration(shot, clipMs);
+    const duration = shotDuration(shot, clipMs, beat);
     const tr = transition(shot.in, index === 0);
     let start = cursor;
     if (index > 0 && OVERLAP.has(tr.type)) start = Math.max(shots[index - 1].start + 100, cursor - tr.ms);
@@ -203,11 +229,26 @@ export function compileTimeline(def: CutsceneDef, clipMs: (clip: string) => numb
       if (l.line.voice) sounds.push(sound('voice', { id: l.line.voice, volume: l.line.volume }, s.start + l.start, undefined, false));
       void i;
     });
-    for (const c of s.shot.sfx ?? []) {
-      const start = s.start + num(c.at, 0);
+    const cue = (kind: 'sfx' | 'score', c: SoundCue, at: number) => {
+      const start = s.start + at;
       const end = c.dur !== undefined ? start + c.dur : c.loop ? s.end : undefined;
-      sounds.push(sound('sfx', c, start, end, !!c.loop));
-    }
+      const x = sound(kind, c, start, end, !!c.loop);
+      if (c.align === 'end' && !c.loop) {
+        const len = soundMs(kind, c.id);
+        if (len !== undefined) x.start = start - len / x.rate;
+        else x.alignEnd = true;
+      }
+      sounds.push(x);
+    };
+    for (const c of s.shot.sfx ?? []) cue('sfx', c, cueAt(c, beat));
+    for (const c of s.shot.score ?? []) cue('score', c, cueAt(c, beat));
+    // Transition sugar: a stinger on the cut, a riser that ends on it.
+    const tr = s.shot.in;
+    if (tr?.stinger) cue('sfx', typeof tr.stinger === 'string' ? { id: tr.stinger } : tr.stinger, 0);
+    if (tr?.riser) cue('sfx', { ...(typeof tr.riser === 'string' ? { id: tr.riser } : tr.riser), align: 'end' }, 0);
+    // Foley tied to a layer's own move, and sound tied to an effect.
+    for (const l of s.shot.layers ?? []) for (const c of asList(l.sfx)) cue('sfx', c, num(l.at, 0) + cueAt(c, beat));
+    for (const e of s.shot.effects ?? []) for (const c of asList(e.sfx)) cue('sfx', c, num(e.at, 0) + cueAt(c, beat));
     for (const card of s.shot.titles ?? []) {
       const start = s.start + num(card.at, 0);
       titles.push({ shot: s.index, start, end: start + num(card.dur, DEFAULTS.titleDur), card });
@@ -249,6 +290,7 @@ export function compileTimeline(def: CutsceneDef, clipMs: (clip: string) => numb
     const end = Math.max(start + 100, shots[to]?.end ?? duration);
     sounds.push({
       kind,
+      bus: kind === 'music' ? 'music' : 'fx',
       id: b.id,
       start,
       end,
@@ -256,12 +298,16 @@ export function compileTimeline(def: CutsceneDef, clipMs: (clip: string) => numb
       volume: num(b.volume, kind === 'music' ? 0.8 : 0.7),
       fadeIn: num(b.fadeIn, DEFAULTS.bedFadeIn),
       fadeOut: num(b.fadeOut, DEFAULTS.bedFadeOut),
-      pan: 0,
+      pan: Math.max(-1, Math.min(1, num(b.pan, 0))),
       rate: num(b.rate, 1),
+      ...(b.lowpass ? { lowpass: b.lowpass } : {}),
+      ...(b.highpass ? { highpass: b.highpass } : {}),
+      duck: num(b.duck, kind === 'music' ? num(def.duck, DEFAULTS.duck) : 1),
     });
   };
   for (const m of asList(def.music)) bed('music', m);
   for (const a of def.ambience ?? []) bed('bed', a);
+  for (const x of sounds) if (x.duck < 0) x.duck = num(def.duck, DEFAULTS.duck);
   sounds.sort((a, b) => a.start - b.start);
 
   // Duck windows: merge lines closer than a second apart so the music doesn't pump between them.
@@ -291,6 +337,10 @@ export function compileTimeline(def: CutsceneDef, clipMs: (clip: string) => numb
 function sound(kind: SoundKind, c: Partial<SoundCue> & { id: string }, start: number, end: number | undefined, loop: boolean): TSound {
   return {
     kind,
+    bus: kind === 'voice' ? 'voice' : kind === 'score' || kind === 'music' ? 'music' : 'fx',
+    duck: kind === 'score' || kind === 'music' ? -1 : 1,
+    ...(c.lowpass ? { lowpass: c.lowpass } : {}),
+    ...(c.highpass ? { highpass: c.highpass } : {}),
     id: c.id,
     start,
     end,
@@ -332,6 +382,28 @@ export function cameraTransform(c: Pose | undefined, p: number): string {
   return `translate(${fx(-x)}%, ${fx(-y)}%) scale(${fx(z, 4)}) rotate(${fx(-r)}deg)`;
 }
 
+/**
+ * The camera's keyframes for a layer at depth p over a shot: a from / to move, or a path of `keys`
+ * (holds before the first key and after the last). Null when the camera doesn't move.
+ */
+export function cameraKeyframes(c: Camera | undefined, p: number, duration: number): Keyframe[] | null {
+  if (c?.keys?.length) {
+    const keys = [...c.keys].sort((a, b) => a.at - b.at);
+    const kf: Keyframe[] = [];
+    const off = (t: number) => Math.max(0, Math.min(1, t / Math.max(1, duration)));
+    if (off(keys[0].at) > 0) kf.push({ offset: 0, transform: cameraTransform(keys[0], p) });
+    keys.forEach((k, i) => {
+      const next = keys[i + 1];
+      kf.push({ offset: off(k.at), transform: cameraTransform(k, p), easing: easing(next?.ease ?? c.ease) });
+    });
+    if (off(keys[keys.length - 1].at) < 1) kf.push({ offset: 1, transform: cameraTransform(keys[keys.length - 1], p) });
+    // Offsets must not go backwards; equal offsets are allowed (a jump).
+    return kf;
+  }
+  if (!c?.from && !c?.to) return null;
+  return [{ transform: cameraTransform(c.from, p) }, { transform: cameraTransform(c.to ?? c.from, p) }];
+}
+
 /** A layer's own pose as a transform (and opacity / filter). */
 export function poseStyle(p: Pose | undefined): { transform: string; opacity: number; filter?: string } {
   const o: { transform: string; opacity: number; filter?: string } = {
@@ -369,6 +441,21 @@ export function wobbleKeyframes(shot: Shot, duration: number, seed: number): Key
     const n = Math.max(2, Math.round(duration / 1400));
     for (let i = 0; i <= n; i++) pts.set(i / n, [(rnd() * 2 - 1) * drift, (rnd() * 2 - 1) * drift, (rnd() * 2 - 1) * drift * 0.4]);
   }
+  const hand = num(cam.handheld, 0);
+  if (hand > 0) {
+    // An operator's hands: a slow sway (two incommensurate sines) plus a small nervous jitter every ~110 ms.
+    const step = 110;
+    const n = Math.max(2, Math.round(duration / step));
+    const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
+    for (let i = 0; i <= n; i++) {
+      const t = (i * duration) / n / 1000;
+      const sx = Math.sin(t * 1.3 + ph[0]) * 0.6 + Math.sin(t * 2.9 + ph[1]) * 0.25;
+      const sy = Math.sin(t * 1.1 + ph[1]) * 0.45 + Math.sin(t * 3.7 + ph[2]) * 0.2;
+      const j = 0.22;
+      const prev = pts.get(i / n) ?? [0, 0, 0];
+      pts.set(i / n, [prev[0] + hand * (sx + (rnd() * 2 - 1) * j), prev[1] + hand * (sy + (rnd() * 2 - 1) * j), prev[2] + hand * 0.35 * (Math.sin(t * 0.9 + ph[2]) + (rnd() * 2 - 1) * j)]);
+    }
+  }
   for (const sh of asList(cam.shake)) {
     const amp = num(sh.amp, 1.2);
     const at = num(sh.at, 0);
@@ -387,7 +474,7 @@ export function wobbleKeyframes(shot: Shot, duration: number, seed: number): Key
   }
   if (!pts.size) return [];
   if (!pts.has(0)) pts.set(0, [0, 0, 0]);
-  if (!pts.has(1)) pts.set(1, drift ? pts.get([...pts.keys()].sort((a, b) => b - a)[0])! : [0, 0, 0]);
+  if (!pts.has(1)) pts.set(1, drift || hand ? pts.get([...pts.keys()].sort((a, b) => b - a)[0])! : [0, 0, 0]);
   return [...pts.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([offset, [x, y, r]]) => ({ offset: Math.min(1, Math.max(0, offset)), transform: `translate(${fx(x)}%, ${fx(y)}%) rotate(${fx(r)}deg)`, easing: 'ease-in-out' }));
@@ -398,6 +485,9 @@ export function wobbleKeyframes(shot: Shot, duration: number, seed: number): Key
  * its fade in and out, and (for music) the dips under speech. Pure, so it is tested.
  */
 export function envelope(s: TSound, tl: Pick<Timeline, 'duck' | 'duckLevel'>, from: number): [number, number][] {
+  // Music ducks to its level under speech; other sounds only when they ask (`duck` < 1).
+  const level = s.duck ?? (s.kind === 'music' ? tl.duckLevel : 1);
+  const ducks = level < 1;
   const end = s.end ?? Infinity;
   const marks = new Set<number>([Math.max(from, s.start)]);
   if (s.fadeIn > 0) marks.add(s.start + s.fadeIn);
@@ -406,7 +496,7 @@ export function envelope(s: TSound, tl: Pick<Timeline, 'duck' | 'duckLevel'>, fr
     marks.add(end);
   }
   const ramp = 250;
-  if (s.kind === 'music') {
+  if (ducks) {
     for (const [a, b] of tl.duck) {
       marks.add(a - ramp);
       marks.add(a);
@@ -415,14 +505,14 @@ export function envelope(s: TSound, tl: Pick<Timeline, 'duck' | 'duckLevel'>, fr
     }
   }
   const duckAt = (t: number) => {
-    if (s.kind !== 'music') return 1;
+    if (!ducks) return 1;
     let g = 1;
     for (const [a, b] of tl.duck) {
       let k = 0;
       if (t >= a && t <= b) k = 1;
       else if (t > a - ramp && t < a) k = (t - (a - ramp)) / ramp;
       else if (t > b && t < b + ramp * 2) k = 1 - (t - b) / (ramp * 2);
-      g = Math.min(g, 1 - k * (1 - tl.duckLevel));
+      g = Math.min(g, 1 - k * (1 - level));
     }
     return g;
   };

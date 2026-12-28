@@ -22,6 +22,11 @@ export interface EvidenceLogic<C = any> {
    * `npm run hashes` merges the result into the evidence's config.
    */
   authorConfig?(caseId: string, evidenceId: string, solution: unknown, config: C): Partial<C>;
+  /**
+   * What the input wants, in a few words, e.g. "4 digits", "Tap 1 detail", "Put 5 photos in order".
+   * Shown on the board and next to the input (a config's own "wants" wins).
+   */
+  wants?(config: C): string;
 }
 
 export interface EvidenceKindDef<C = any> {
@@ -34,8 +39,15 @@ export interface EvidenceKindDef<C = any> {
   /**
    * "sheet" (default): title, prompt, the view, hints and the result in a scrolling sheet.
    * "full": the view fills the app screen and draws its own chrome (a lock screen, an archive); hints sit in the bar.
+   * "visual": a visual puzzle with two presentations (docs/visual-evidence-v4.md): in the phone (where it lives, with
+   * the detective's note) and on its own board (picture, what the answer looks like, rule cards, tiered hints).
+   * The view gets `mode` and draws the picture and the input; the shell draws the rest.
    */
-  layout?: 'sheet' | 'full';
+  layout?: 'sheet' | 'full' | 'visual';
+  /** The kind is a lock: presented on an album or a page it shuts that place until solved. */
+  lock?: boolean;
+  /** Rule cards the board shows for this kind (a config's own "rules" win). */
+  rules?: string[];
 }
 
 export interface StoryBlockOptions {

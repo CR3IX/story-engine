@@ -1,156 +1,1033 @@
 {
   "title": "Thirteen Steps",
   "blurb": "Thursday, 23:41. 14 Wren Steps.",
-  "thumb": "sp_cs_phone_device",
+  "thumb": "sp_cs_ph_phone",
   "aspect": 0.5625,
   "fadeOut": 1400,
-  "music": { "id": "tension", "volume": 0.75, "fadeIn": 3000, "fadeOut": 1800, "to": "landing" },
+  "music": [
+    {
+      "id": "score_drone",
+      "volume": 1.0,
+      "fadeIn": 3500,
+      "to": "phone",
+      "fadeOut": 600
+    },
+    {
+      "id": "tension",
+      "volume": 0.75,
+      "from": "opened",
+      "fadeIn": 1500,
+      "fadeOut": 1800,
+      "to": "landing"
+    }
+  ],
   "ambience": [
-    { "id": "rain", "volume": 0.65, "fadeIn": 1800, "to": "door", "fadeOut": 1200 },
-    { "id": "wind", "volume": 0.3, "fadeIn": 2200, "to": "door", "fadeOut": 1000 },
-    { "id": "clock_tick", "volume": 0.4, "from": "hall", "to": "landing", "fadeIn": 600, "fadeOut": 400 },
-    { "id": "city_night", "volume": 0.35, "from": "office", "fadeIn": 1500, "fadeOut": 1200 }
+    {
+      "id": "rain",
+      "volume": 0.75,
+      "fadeIn": 2600,
+      "to": "door",
+      "fadeOut": 160
+    },
+    {
+      "id": "gutter",
+      "volume": 0.5,
+      "pan": -0.45,
+      "fadeIn": 2200,
+      "to": "door",
+      "fadeOut": 160
+    },
+    {
+      "id": "wind",
+      "volume": 0.22,
+      "fadeIn": 3000,
+      "to": "door",
+      "fadeOut": 160
+    },
+    {
+      "id": "neon_buzz",
+      "volume": 0.16,
+      "pan": -0.6,
+      "fadeIn": 1500,
+      "to": "street",
+      "fadeOut": 900
+    },
+    {
+      "id": "rain",
+      "volume": 0.6,
+      "from": "hall",
+      "to": "landing",
+      "lowpass": 650,
+      "fadeIn": 60,
+      "fadeOut": 400,
+      "duck": 0.7
+    },
+    {
+      "id": "room_tone",
+      "volume": 0.7,
+      "from": "hall",
+      "to": "landing",
+      "fadeIn": 60,
+      "fadeOut": 400
+    },
+    {
+      "id": "clock_tick",
+      "volume": 0.32,
+      "from": "hall",
+      "to": "landing",
+      "fadeIn": 300,
+      "fadeOut": 400,
+      "duck": 0.8
+    },
+    {
+      "id": "city_night",
+      "volume": 0.35,
+      "from": "office",
+      "fadeIn": 1500,
+      "fadeOut": 1200
+    }
   ],
   "effects": [
-    { "id": "grain", "opacity": 0.1 },
-    { "id": "vignette", "strength": 0.7 }
+    {
+      "id": "grain",
+      "opacity": 0.1
+    },
+    {
+      "id": "vignette",
+      "strength": 0.7
+    }
   ],
   "shots": [
     {
       "id": "street",
-      "duration": 7400,
-      "in": { "type": "black", "ms": 2200 },
-      "camera": { "from": { "zoom": 1.0, "y": -3 }, "to": { "zoom": 1.15, "y": 2, "x": 1 }, "ease": "creep", "drift": 0.25 },
+      "beats": 8,
+      "in": {
+        "type": "black",
+        "ms": 2600
+      },
+      "camera": {
+        "keys": [
+          {
+            "at": 0,
+            "x": -2,
+            "y": 22,
+            "zoom": 1.55
+          },
+          {
+            "at": 6400,
+            "x": 1,
+            "y": -2,
+            "zoom": 1.1,
+            "ease": "cinematic"
+          },
+          {
+            "at": 8000,
+            "x": 1.3,
+            "y": -2.6,
+            "zoom": 1.11,
+            "ease": "linear"
+          }
+        ],
+        "handheld": 0.08
+      },
       "layers": [
-        { "art": "sp_cs_street_sky", "depth": 0.08 },
-        { "art": "sp_cs_street_houses", "depth": 0.35 },
-        { "art": "sp_cs_street_window", "depth": 0.35, "blend": "screen", "motion": { "id": "pulse", "min": 0.7, "period": 3400 } },
-        { "art": "sp_cs_street_lamp", "depth": 1.3 }
+        {
+          "name": "sky",
+          "art": "sp_cs_st_sky",
+          "depth": 0.05,
+          "motion": {
+            "id": "drift",
+            "dx": 2,
+            "period": 16000
+          }
+        },
+        {
+          "name": "hilltop",
+          "art": "sp_cs_st_far",
+          "depth": 0.15,
+          "haze": {
+            "color": "#3a3036",
+            "amount": 0.35
+          }
+        },
+        {
+          "name": "steps and terraces",
+          "art": "sp_cs_st_main",
+          "depth": 0.45
+        },
+        {
+          "name": "lamps and windows",
+          "art": "sp_cs_st_glow",
+          "depth": 0.45,
+          "blend": "screen",
+          "motion": {
+            "id": "stutter",
+            "kind": "bulb",
+            "amount": 0.35,
+            "period": 5300,
+            "seed": 7
+          }
+        },
+        {
+          "name": "puddle",
+          "art": "sp_cs_st_puddle",
+          "depth": 1.0,
+          "from": {
+            "y": 0
+          },
+          "to": {
+            "y": 24
+          },
+          "at": 800,
+          "dur": 6000,
+          "ease": "inOut"
+        },
+        {
+          "name": "lamp post by the lens",
+          "art": "sp_cs_st_post",
+          "depth": 2.4,
+          "box": {
+            "x": -14,
+            "y": -12,
+            "w": 42,
+            "h": 128
+          },
+          "fit": "cover"
+        }
       ],
       "effects": [
-        { "id": "rain", "intensity": 0.55, "angle": 8, "color": "#aebbe0" },
-        { "id": "fog", "y": 84, "intensity": 0.24 }
+        {
+          "id": "rays",
+          "depth": 0.45,
+          "z": 3,
+          "x": 8.3,
+          "y": 16.3,
+          "angle": 72,
+          "spread": 46,
+          "count": 8,
+          "length": 95,
+          "opacity": 0.2,
+          "color": "#ffcf94"
+        },
+        {
+          "id": "rain",
+          "intensity": 0.65,
+          "angle": 7,
+          "color": "#b9c3dc",
+          "layers": 4,
+          "splash": 80,
+          "splashH": 34,
+          "splashSize": 0.7
+        },
+        {
+          "id": "fog",
+          "y": 60,
+          "intensity": 0.12,
+          "color": "95,105,125"
+        },
+        {
+          "id": "grade",
+          "lift": "#050c18",
+          "tint": "#2b4570",
+          "tintOpacity": 0.5,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.22,
+          "contrast": 0.5,
+          "top": "#3a5a90",
+          "gradOpacity": 0.45
+        },
+        {
+          "id": "lens",
+          "count": 7,
+          "run": 2,
+          "opacity": 0.45
+        }
       ],
-      "type": [{ "text": "Thursday, 23:41", "at": 2800, "speed": 85, "hold": 1600, "sound": "key_click", "align": "top" }]
+      "sfx": [
+        {
+          "id": "thunder_far",
+          "at": 300,
+          "volume": 0.6,
+          "pan": -0.3
+        },
+        {
+          "id": "drip",
+          "at": 3300,
+          "volume": 0.45,
+          "pan": 0.45
+        },
+        {
+          "id": "drip",
+          "at": 5900,
+          "volume": 0.35,
+          "pan": 0.3,
+          "rate": 0.9
+        }
+      ],
+      "score": [
+        {
+          "id": "piano_steps",
+          "at": 2600,
+          "volume": 1.0
+        }
+      ],
+      "type": [
+        {
+          "text": "Thursday, 23:41",
+          "at": 4600,
+          "speed": 85,
+          "hold": 1500,
+          "sound": "key_click",
+          "align": "top"
+        }
+      ]
     },
     {
       "id": "door",
-      "duration": 5200,
-      "in": { "type": "crossfade", "ms": 1200 },
-      "camera": { "from": { "zoom": 1.04, "x": -1 }, "to": { "zoom": 1.16, "x": 0.5, "y": -1 }, "ease": "dolly", "drift": 0.2 },
+      "beats": 5,
+      "in": {
+        "type": "crossfade",
+        "ms": 1000
+      },
+      "camera": {
+        "from": {
+          "zoom": 1.05,
+          "x": -1.2,
+          "y": 0.5
+        },
+        "to": {
+          "zoom": 1.19,
+          "x": 0.4,
+          "y": -1
+        },
+        "ease": "dolly",
+        "handheld": 0.06
+      },
       "layers": [
-        { "art": "sp_cs_door", "depth": 0.55 },
-        { "art": "sp_cs_door_glow", "depth": 0.55, "blend": "screen", "motion": { "id": "pulse", "min": 0.78, "period": 4200 } },
-        { "art": "sp_cs_door_railing", "depth": 1.3 }
+        {
+          "name": "door and wall",
+          "art": "sp_cs_dr_wall",
+          "depth": 0.55,
+          "soft": 9,
+          "focus": {
+            "from": 1,
+            "to": 0,
+            "at": 250,
+            "dur": 1200
+          }
+        },
+        {
+          "name": "hall light through the glass",
+          "art": "sp_cs_dr_glass",
+          "depth": 0.55,
+          "blend": "screen",
+          "soft": 9,
+          "focus": {
+            "from": 1,
+            "to": 0,
+            "at": 250,
+            "dur": 1200
+          },
+          "motion": {
+            "id": "stutter",
+            "kind": "bulb",
+            "amount": 0.18,
+            "period": 4700,
+            "seed": 2
+          }
+        },
+        {
+          "name": "someone passing in the hall",
+          "art": "sp_cs_dr_figure",
+          "depth": 0.55,
+          "blend": "multiply",
+          "clip": true,
+          "box": {
+            "x": 32.9,
+            "y": 39.9,
+            "w": 32.1,
+            "h": 20.8
+          },
+          "at": 2300,
+          "motion": {
+            "id": "pass",
+            "x0": -110,
+            "x1": 115,
+            "at": 2300,
+            "dur": 1800
+          },
+          "sfx": [
+            {
+              "id": "floor_creak",
+              "at": 350,
+              "volume": 0.55,
+              "lowpass": 900
+            },
+            {
+              "id": "floor_creak",
+              "at": 1250,
+              "volume": 0.35,
+              "lowpass": 700,
+              "rate": 0.85
+            }
+          ]
+        },
+        {
+          "name": "railings by the lens",
+          "art": "sp_cs_dr_rail",
+          "depth": 1.5,
+          "soft": "sp_cs_dr_rail_soft",
+          "focus": {
+            "from": 0,
+            "to": 1,
+            "at": 250,
+            "dur": 1200
+          }
+        }
       ],
-      "effects": [{ "id": "rain", "intensity": 0.35, "angle": 8, "color": "#aebbe0" }],
-      "sfx": [{ "id": "riser", "at": 1800, "volume": 0.45, "rate": 0.8 }]
+      "effects": [
+        {
+          "id": "rain",
+          "intensity": 0.45,
+          "angle": 7,
+          "color": "#b9c3dc",
+          "splash": 93,
+          "splashH": 8,
+          "layers": 3,
+          "splashSize": 0.8
+        },
+        {
+          "id": "grade",
+          "lift": "#060c16",
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.32,
+          "tint": "#2b4570",
+          "tintOpacity": 0.35,
+          "contrast": 0.4
+        },
+        {
+          "id": "lens",
+          "count": 5,
+          "run": 1,
+          "opacity": 0.4,
+          "seed": 41
+        },
+        {
+          "id": "vignette",
+          "strength": 0.85
+        }
+      ],
+      "sfx": [
+        {
+          "id": "drip",
+          "at": 900,
+          "volume": 0.4,
+          "pan": -0.2
+        },
+        {
+          "id": "chain_rattle",
+          "at": 2900,
+          "volume": 0.18,
+          "lowpass": 2500,
+          "pan": 0.1
+        }
+      ],
+      "score": [
+        {
+          "id": "strings_rise",
+          "at": 5000,
+          "align": "end",
+          "volume": 1.0
+        }
+      ]
     },
     {
       "id": "hall",
-      "in": { "type": "black", "ms": 800 },
+      "in": {
+        "type": "cut",
+        "stinger": {
+          "id": "sub_hit",
+          "volume": 0.75
+        },
+        "riser": {
+          "id": "reverse_swell",
+          "volume": 0.7
+        }
+      },
       "lead": 1400,
-      "tail": 1300,
-      "camera": { "from": { "zoom": 1.02, "y": 3 }, "to": { "zoom": 1.14, "y": -2.5 }, "ease": "creep", "drift": 0.15 },
+      "camera": {
+        "keys": [
+          {
+            "at": 0,
+            "x": 5,
+            "y": 14,
+            "zoom": 1.32
+          },
+          {
+            "at": 6000,
+            "x": -5,
+            "y": -6,
+            "zoom": 1.08,
+            "ease": "cinematic"
+          }
+        ],
+        "handheld": 0.1
+      },
       "layers": [
-        { "art": "sp_cs_hall_stairs", "depth": 0.35 },
-        { "art": "sp_cs_hall_lightpool", "depth": 0.35, "blend": "screen", "motion": { "id": "flicker", "period": 5200 } },
-        { "art": "sp_cs_hall_glass", "depth": 0.38 },
-        { "art": "sp_cs_hall_banister", "depth": 1.3 }
+        {
+          "name": "stairs",
+          "art": "sp_cs_hl_stairs",
+          "depth": 0.35
+        },
+        {
+          "name": "pendant light",
+          "art": "sp_cs_hl_light",
+          "depth": 0.35,
+          "blend": "screen",
+          "motion": [
+            {
+              "id": "sway",
+              "deg": 1.3,
+              "period": 3700,
+              "origin": "50% -20%"
+            },
+            {
+              "id": "stutter",
+              "kind": "bulb",
+              "amount": 0.22,
+              "period": 5100,
+              "seed": 4
+            }
+          ]
+        },
+        {
+          "name": "broken glass",
+          "art": "sp_cs_hl_glass",
+          "depth": 0.38
+        },
+        {
+          "name": "spindles by the lens",
+          "art": "sp_cs_hl_spindles",
+          "depth": 2.4,
+          "box": {
+            "x": -12,
+            "y": -10,
+            "w": 56,
+            "h": 120
+          }
+        }
       ],
-      "effects": [{ "id": "dust", "opacity": 0.3 }],
-      "sfx": [{ "id": "glass", "at": 600, "volume": 0.35, "rate": 0.7, "pan": 0.2 }],
+      "effects": [
+        {
+          "id": "rays",
+          "depth": 0.35,
+          "z": 2,
+          "x": 50,
+          "y": -6,
+          "angle": 92,
+          "spread": 70,
+          "count": 9,
+          "length": 120,
+          "opacity": 0.2,
+          "color": "#ffc98a",
+          "seed": 9
+        },
+        {
+          "id": "dust",
+          "opacity": 0.5,
+          "count": 34,
+          "near": true,
+          "mask": "radial-gradient(ellipse 60% 50% at 50% 35%, #000 30%, transparent 75%)"
+        },
+        {
+          "id": "grade",
+          "lift": "#0b120f",
+          "tint": "#1b2430",
+          "tintOpacity": 0.3,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.3,
+          "contrast": 0.45
+        },
+        {
+          "id": "vignette",
+          "strength": 0.8
+        }
+      ],
+      "sfx": [
+        {
+          "id": "glass",
+          "at": 700,
+          "volume": 0.18,
+          "rate": 1.4,
+          "pan": -0.15
+        },
+        {
+          "id": "stair_creak",
+          "at": 4300,
+          "volume": 1.0,
+          "pan": 0.1,
+          "highpass": 110
+        }
+      ],
       "lines": [
-        { "speaker": "Ruth", "voice": "cs_ruth_01", "text": "Hello. You're through to Lamplight. I'm Ruth." }
+        {
+          "speaker": "Ruth",
+          "voice": "cs_ruth_01",
+          "text": "Hello. You're through to Lamplight. I'm Ruth."
+        }
+      ],
+      "beats": 6,
+      "score": [
+        {
+          "id": "stinger",
+          "at": 0,
+          "volume": 0.55
+        }
       ]
     },
     {
       "id": "phone",
-      "duration": 7600,
-      "in": { "type": "cut" },
-      "camera": { "from": { "zoom": 1.0, "rotate": -1 }, "to": { "zoom": 1.12, "rotate": 0.5 }, "ease": "push" },
+      "beats": 6.5,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "keys": [
+          {
+            "at": 0,
+            "zoom": 1.02,
+            "rotate": -1.6
+          },
+          {
+            "at": 950,
+            "zoom": 1.025,
+            "rotate": -1.5
+          },
+          {
+            "at": 6500,
+            "zoom": 1.17,
+            "rotate": 0.3,
+            "y": -0.5,
+            "ease": "push"
+          }
+        ]
+      },
       "layers": [
-        { "art": "sp_cs_phone_floor", "depth": 0.4 },
-        { "art": "sp_cs_phone_device", "depth": 0.8 },
-        { "art": "sp_cs_phone_screen", "depth": 0.8, "blend": "screen", "from": { "opacity": 0 }, "to": { "opacity": 1 }, "at": 900, "dur": 300 }
+        {
+          "name": "floorboards",
+          "art": "sp_cs_ph_floor",
+          "depth": 0.4
+        },
+        {
+          "name": "violet spill",
+          "art": "sp_cs_ph_spill",
+          "depth": 0.4,
+          "blend": "screen",
+          "from": {
+            "opacity": 0
+          },
+          "to": {
+            "opacity": 1
+          },
+          "at": 1000,
+          "dur": 350
+        },
+        {
+          "name": "cardigan sleeve",
+          "art": "sp_cs_ph_sleeve",
+          "depth": 0.4
+        },
+        {
+          "name": "phone",
+          "art": "sp_cs_ph_phone",
+          "depth": 0.5,
+          "motion": {
+            "id": "buzz",
+            "times": [
+              1020,
+              1820,
+              2620,
+              3420
+            ],
+            "dur": 500,
+            "amp": 0.35,
+            "seed": 9
+          }
+        },
+        {
+          "name": "lit screen",
+          "art": "sp_cs_ph_screen",
+          "depth": 0.5,
+          "from": {
+            "opacity": 0
+          },
+          "to": {
+            "opacity": 1
+          },
+          "at": 1000,
+          "dur": 180,
+          "motion": {
+            "id": "buzz",
+            "times": [
+              1020,
+              1820,
+              2620,
+              3420
+            ],
+            "dur": 500,
+            "amp": 0.35,
+            "seed": 9
+          }
+        }
       ],
       "effects": [
-        { "id": "glow", "x": 52, "y": 55, "r": 36, "color": "rgba(122,92,255,0.38)", "period": 1700, "at": 900 }
+        {
+          "id": "practical",
+          "depth": 0.5,
+          "x": 49.0,
+          "y": 56.9,
+          "r": 9,
+          "halo": 48,
+          "color": "rgba(122,92,255,1)",
+          "intensity": 0.45,
+          "at": 1000
+        },
+        {
+          "id": "dust",
+          "opacity": 0.3,
+          "count": 18,
+          "color": "#cfc2ff",
+          "mask": "radial-gradient(ellipse 45% 35% at 49% 57%, #000 20%, transparent 75%)",
+          "at": 1000
+        },
+        {
+          "id": "grade",
+          "lift": "#0a0b17",
+          "tint": "#141a33",
+          "tintOpacity": 0.35,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.15,
+          "contrast": 0.5
+        },
+        {
+          "id": "vignette",
+          "strength": 0.85
+        }
       ],
       "sfx": [
-        { "id": "phone_buzz", "at": 900, "volume": 0.85 },
-        { "id": "phone_buzz", "at": 2500, "volume": 0.85 }
+        {
+          "id": "phone_buzz",
+          "at": 1000,
+          "volume": 0.9
+        },
+        {
+          "id": "phone_buzz",
+          "at": 2600,
+          "volume": 0.9
+        }
       ],
-      "type": [{ "text": "are you still there ruth", "at": 3200, "speed": 95, "hold": 1800, "sound": "key_click", "align": "bottom" }]
+      "score": [
+        {
+          "id": "shimmer",
+          "at": 950,
+          "volume": 0.8
+        }
+      ],
+      "type": [
+        {
+          "text": "are you still there ruth",
+          "at": 3700,
+          "speed": 95,
+          "hold": 900,
+          "sound": "key_click",
+          "align": "bottom"
+        }
+      ]
     },
     {
       "id": "opened",
       "duration": 5200,
-      "in": { "type": "cut" },
-      "camera": { "from": { "zoom": 1.08 }, "to": { "zoom": 1.22, "y": 1 }, "ease": "push", "shake": { "amp": 0.9, "at": 1500, "dur": 600, "freq": 22 } },
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "from": {
+          "zoom": 1.08
+        },
+        "to": {
+          "zoom": 1.22,
+          "y": 1
+        },
+        "ease": "push",
+        "shake": {
+          "amp": 0.9,
+          "at": 1500,
+          "dur": 600,
+          "freq": 22
+        }
+      },
       "layers": [
-        { "art": "sp_cs_opened_screen", "depth": 0.7 },
-        { "art": "sp_cs_opened_stamp", "depth": 0.7, "from": { "opacity": 0 }, "to": { "opacity": 1 }, "at": 1500, "dur": 120 },
-        { "art": "sp_cs_opened_shadow", "depth": 1.1, "blend": "multiply", "from": { "opacity": 0, "x": 18, "y": -10 }, "to": { "opacity": 0.85, "x": 0, "y": 0 }, "at": 200, "dur": 1300, "ease": "out" }
+        {
+          "art": "sp_cs_opened_screen",
+          "depth": 0.7
+        },
+        {
+          "art": "sp_cs_opened_stamp",
+          "depth": 0.7,
+          "from": {
+            "opacity": 0
+          },
+          "to": {
+            "opacity": 1
+          },
+          "at": 1500,
+          "dur": 120
+        },
+        {
+          "art": "sp_cs_opened_shadow",
+          "depth": 1.1,
+          "blend": "multiply",
+          "from": {
+            "opacity": 0,
+            "x": 18,
+            "y": -10
+          },
+          "to": {
+            "opacity": 0.85,
+            "x": 0,
+            "y": 0
+          },
+          "at": 200,
+          "dur": 1300,
+          "ease": "out"
+        }
       ],
       "effects": [
-        { "id": "flash", "at": 1500, "dur": 380 },
-        { "id": "tint", "color": "#140a2a", "opacity": 0.3, "blend": "multiply" }
+        {
+          "id": "flash",
+          "at": 1500,
+          "dur": 380
+        },
+        {
+          "id": "tint",
+          "color": "#140a2a",
+          "opacity": 0.3,
+          "blend": "multiply"
+        }
       ],
       "sfx": [
-        { "id": "impact", "at": 1500, "volume": 0.9 },
-        { "id": "heartbeat", "at": 1700, "loop": true, "volume": 0.5, "fadeIn": 400, "dur": 3300, "fadeOut": 600 }
+        {
+          "id": "impact",
+          "at": 1500,
+          "volume": 0.9
+        },
+        {
+          "id": "heartbeat",
+          "at": 1700,
+          "loop": true,
+          "volume": 0.5,
+          "fadeIn": 400,
+          "dur": 3300,
+          "fadeOut": 600
+        }
       ]
     },
     {
       "id": "landing",
       "duration": 7400,
-      "in": { "type": "black", "ms": 700 },
-      "camera": { "from": { "zoom": 1.0, "y": 2 }, "to": { "zoom": 1.1, "y": -3 }, "ease": "creep" },
+      "in": {
+        "type": "black",
+        "ms": 700
+      },
+      "camera": {
+        "from": {
+          "zoom": 1.0,
+          "y": 2
+        },
+        "to": {
+          "zoom": 1.1,
+          "y": -3
+        },
+        "ease": "creep"
+      },
       "layers": [
-        { "art": "sp_cs_landing", "depth": 0.4 },
-        { "art": "sp_cs_landing_light", "depth": 0.4, "blend": "screen", "from": { "opacity": 1 }, "to": { "opacity": 0 }, "at": 3400, "dur": 120 },
-        { "art": "sp_cs_landing_banister", "depth": 1.3 }
+        {
+          "art": "sp_cs_landing",
+          "depth": 0.4
+        },
+        {
+          "art": "sp_cs_landing_light",
+          "depth": 0.4,
+          "blend": "screen",
+          "from": {
+            "opacity": 1
+          },
+          "to": {
+            "opacity": 0
+          },
+          "at": 3400,
+          "dur": 120
+        },
+        {
+          "art": "sp_cs_landing_banister",
+          "depth": 1.3
+        }
       ],
       "sfx": [
-        { "id": "key_click", "at": 3350, "volume": 0.8, "rate": 0.6 },
-        { "id": "footsteps", "at": 4300, "volume": 0.35, "rate": 0.8, "pan": -0.1 },
-        { "id": "door_creak", "at": 5600, "volume": 0.55, "rate": 1.6 }
+        {
+          "id": "key_click",
+          "at": 3350,
+          "volume": 0.8,
+          "rate": 0.6
+        },
+        {
+          "id": "footsteps",
+          "at": 4300,
+          "volume": 0.35,
+          "rate": 0.8,
+          "pan": -0.1
+        },
+        {
+          "id": "door_creak",
+          "at": 5600,
+          "volume": 0.55,
+          "rate": 1.6
+        }
       ],
       "lines": [
-        { "speaker": "Ruth", "voice": "cs_ruth_02", "text": "Take your time. I'm not going anywhere.", "at": 700 }
+        {
+          "speaker": "Ruth",
+          "voice": "cs_ruth_02",
+          "text": "Take your time. I'm not going anywhere.",
+          "at": 700
+        }
       ]
     },
     {
       "id": "title",
       "duration": 5600,
-      "in": { "type": "black", "ms": 900 },
-      "layers": [{ "fill": "#000" }],
-      "sfx": [
-        { "id": "whoosh", "at": 400, "volume": 0.6 },
-        { "id": "impact", "at": 900, "volume": 0.85 }
+      "in": {
+        "type": "black",
+        "ms": 900
+      },
+      "layers": [
+        {
+          "fill": "#000"
+        }
       ],
-      "titles": [{ "text": "SPARROW", "sub": "A Nightdesk case", "at": 900, "dur": 4000, "style": "main" }]
+      "sfx": [
+        {
+          "id": "whoosh",
+          "at": 400,
+          "volume": 0.6
+        },
+        {
+          "id": "impact",
+          "at": 900,
+          "volume": 0.85
+        }
+      ],
+      "titles": [
+        {
+          "text": "SPARROW",
+          "sub": "A Nightdesk case",
+          "at": 900,
+          "dur": 4000,
+          "style": "main"
+        }
+      ]
     },
     {
       "id": "office",
-      "in": { "type": "black", "ms": 900 },
+      "in": {
+        "type": "black",
+        "ms": 900
+      },
       "lead": 2600,
       "tail": 1800,
-      "camera": { "from": { "zoom": 1.0, "x": 2 }, "to": { "zoom": 1.14, "x": -1.5, "y": 1.5 }, "ease": "cinematic", "drift": 0.2,
-        "shake": [{ "amp": 0.3, "at": 900, "dur": 500, "freq": 26 }] },
+      "camera": {
+        "from": {
+          "zoom": 1.0,
+          "x": 2
+        },
+        "to": {
+          "zoom": 1.14,
+          "x": -1.5,
+          "y": 1.5
+        },
+        "ease": "cinematic",
+        "drift": 0.2,
+        "shake": [
+          {
+            "amp": 0.3,
+            "at": 900,
+            "dur": 500,
+            "freq": 26
+          }
+        ]
+      },
       "layers": [
-        { "art": "sp_cs_office_window", "depth": 0.2 },
-        { "art": "sp_cs_office_desk", "depth": 0.85 },
-        { "art": "sp_cs_office_screen", "depth": 0.85, "blend": "screen", "motion": { "id": "pulse", "min": 0.6, "period": 2000 } }
+        {
+          "art": "sp_cs_office_window",
+          "depth": 0.2
+        },
+        {
+          "art": "sp_cs_office_desk",
+          "depth": 0.85
+        },
+        {
+          "art": "sp_cs_office_screen",
+          "depth": 0.85,
+          "blend": "screen",
+          "motion": {
+            "id": "pulse",
+            "min": 0.6,
+            "period": 2000
+          }
+        }
       ],
-      "effects": [{ "id": "rain", "intensity": 0.2, "angle": 4, "color": "#9fb0d8" }],
-      "sfx": [{ "id": "phone_buzz", "at": 900, "volume": 0.8, "pan": 0.15 }],
-      "type": [{ "text": "Saturday, 21:40", "at": 300, "speed": 85, "hold": 1400, "sound": "key_click", "align": "top" }],
+      "effects": [
+        {
+          "id": "rain",
+          "intensity": 0.2,
+          "angle": 4,
+          "color": "#9fb0d8"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "phone_buzz",
+          "at": 900,
+          "volume": 0.8,
+          "pan": 0.15
+        }
+      ],
+      "type": [
+        {
+          "text": "Saturday, 21:40",
+          "at": 300,
+          "speed": 85,
+          "hold": 1400,
+          "sound": "key_click",
+          "align": "top"
+        }
+      ],
       "lines": [
-        { "speaker": "Agnes", "voice": "cs_agnes_01", "text": "The police say she fell.", "phone": true },
-        { "speaker": "Agnes", "voice": "cs_agnes_02", "text": "I don't think she did.", "phone": true, "gap": 700 }
+        {
+          "speaker": "Agnes",
+          "voice": "cs_agnes_01",
+          "text": "The police say she fell.",
+          "phone": true
+        },
+        {
+          "speaker": "Agnes",
+          "voice": "cs_agnes_02",
+          "text": "I don't think she did.",
+          "phone": true,
+          "gap": 700
+        }
       ]
     }
-  ]
+  ],
+  "bpm": 60
 }

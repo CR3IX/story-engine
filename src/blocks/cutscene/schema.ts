@@ -27,6 +27,28 @@ export interface Camera {
   drift?: number;
   /** A shake burst: amplitude percent of frame, at / dur in ms from the shot start. */
   shake?: Shake | Shake[];
+  /**
+   * A camera path with holds (crane, dolly then settle, push then drift): poses at times in the shot.
+   * Overrides from / to. Each key's `ease` shapes the move into that key (default: the camera's ease).
+   */
+  keys?: CameraKey[];
+  /** Handheld operator: a slow sway plus a small nervous jitter, percent of frame (0.15 to 0.5 reads well). */
+  handheld?: number;
+}
+
+export interface CameraKey extends Pose {
+  /** ms from the shot start. */
+  at: number;
+  ease?: Ease;
+}
+
+/** Rack focus on a layer: softness 0 (sharp) to 1 (its soft version), crossfaded between them. */
+export interface Focus {
+  from?: number;
+  to?: number;
+  at?: number;
+  dur?: number;
+  ease?: Ease;
 }
 
 export interface Shake {
@@ -57,9 +79,27 @@ export interface Layer {
   dur?: number;
   /** CSS mix-blend-mode (screen for light, multiply for shadow). */
   blend?: string;
-  /** A motion effect on this layer: "flicker", "sway", "breathe", "pulse", or a plug-in motion. */
-  motion?: string | { id: string; [param: string]: unknown };
+  /** A motion effect on this layer: "flicker", "sway", "breathe", "pulse", or a plug-in motion; a list stacks them. */
+  motion?: Motion | Motion[];
+  /**
+   * The layer's out-of-focus version, for depth of field and rack focus without animating a blur:
+   * an art key (a pre-blurred image, cheapest on phones), or a blur radius in px (SVG art is re-rendered
+   * blurred once at load; raster art gets a static CSS blur). Shown alone unless `focus` crossfades it.
+   */
+  soft?: string | number;
+  /** Rack focus between the sharp and soft versions (needs `soft`). */
+  focus?: Focus;
+  /** Atmospheric perspective: a colour laid over the art's own shape (far things go grey-blue in the rain). */
+  haze?: { color?: string; amount?: number };
+  /** Foley tied to this layer's own move: `at` counts from the move's start, so retiming the move moves the sound. */
+  sfx?: SoundCue | SoundCue[];
+  /** A label for authors (shown in checker messages). */
+  name?: string;
+  /** Clip the art to the layer's box (a shape passing behind a window moves inside it with a `pass` motion). */
+  clip?: boolean;
 }
+
+export type Motion = string | { id: string; [param: string]: unknown };
 
 export interface Line {
   /** The subtitle. */
@@ -97,6 +137,13 @@ export interface SoundCue {
   pan?: number;
   /** Playback rate (pitch). */
   rate?: number;
+  /** "end": `at` is when the sound ends (a riser or reverse swell landing on a cut). Default "start". */
+  align?: 'start' | 'end';
+  /** Position in beats (needs the cutscene's `bpm`), instead of `at`. */
+  beat?: number;
+  /** Low-pass in Hz (heard through a wall or a closed door), high-pass in Hz (a tinny far sound). */
+  lowpass?: number;
+  highpass?: number;
 }
 
 /** A sound bed across shots (ambience, music): from the start of one shot to the end of another. */
@@ -113,6 +160,12 @@ export interface Bed {
   fadeIn?: number;
   fadeOut?: number;
   rate?: number;
+  pan?: number;
+  /** Low-pass in Hz: the same rain outside heard from inside the house. */
+  lowpass?: number;
+  highpass?: number;
+  /** Level under speech (0..1). Music ducks to the cutscene's `duck` by default; beds don't unless set. */
+  duck?: number;
 }
 
 export interface TitleCard {
@@ -143,23 +196,48 @@ export interface TypeOn {
 }
 
 export interface Effect {
-  /** Built-in: rain, grain, vignette, flash, lightning, fog, dust, lightleak, glow; or a plug-in effect. */
+  /**
+   * Built-in: rain, grain, vignette, flash, lightning, fog, dust, lightleak, glow, tint, and for film
+   * lighting practical, rays, sweep, grade, lens, breath; or a plug-in effect.
+   */
   id: string;
   at?: number;
   dur?: number;
+  /** Sound tied to the effect (thunder after the lightning): `at` counts from the effect's start. */
+  sfx?: SoundCue | SoundCue[];
+  /**
+   * Ride the camera as if at this depth (like a layer), instead of sitting on the lens: rays from a lamp
+   * in the picture, a glow on a window. Drawn among the layers at `z` (layer index order; default above all).
+   */
+  depth?: number;
+  z?: number;
   [param: string]: unknown;
 }
 
 export interface Transition {
-  /** cut (default), crossfade, black (dip to black), white (flash), wipe (wipe-left / wipe-right / wipe-up / wipe-down), iris. */
+  /**
+   * cut (default), crossfade, black (dip to black), white (flash), wipe (wipe-left / wipe-right / wipe-up /
+   * wipe-down), iris, whip-left / whip-right (a whip pan: both shots smear sideways), match (a match cut:
+   * the new shot settles from `scale` around `x`, `y` in a quick dissolve).
+   */
   type: string;
   ms?: number;
+  /** Match cut anchor (percent of frame) and start scale (default 50, 50, 1.12). */
+  x?: number;
+  y?: number;
+  scale?: number;
+  /** A sound that hits on the cut (sub_hit, impact, whip...). */
+  stinger?: string | SoundCue;
+  /** A sound that ends exactly on the cut (riser, reverse_swell): it starts its own length before. */
+  riser?: string | SoundCue;
 }
 
 export interface Shot {
   id?: string;
   /** ms, or "auto" / omitted: follows the voice lines (+ tail), at least `min`. */
   duration?: number | 'auto';
+  /** Length in beats of the cutscene's `bpm` (cut on the music), instead of `duration`. */
+  beats?: number;
   /** Silence after the last line when the duration is automatic (default 1100). */
   tail?: number;
   /** First line's start when lines have no `at` (default 500). */
@@ -172,6 +250,8 @@ export interface Shot {
   in?: Transition;
   lines?: Line[];
   sfx?: SoundCue[];
+  /** Score cues for this shot: music tracks (case assets/music or the shared music) on the music bus, ducked under speech. */
+  score?: SoundCue[];
   titles?: TitleCard[];
   type?: TypeOn[];
   effects?: Effect[];
@@ -199,6 +279,8 @@ export interface CutsceneDef {
   ambience?: Bed[];
   /** Music volume while a line is spoken (default 0.45 of its level). */
   duck?: number;
+  /** Tempo for cutting on the beat: shots can last `beats`, cues can sit on a `beat`. */
+  bpm?: number;
   /** Always-on overlays for every shot (e.g. grain, vignette). */
   effects?: Effect[];
   shots: Shot[];

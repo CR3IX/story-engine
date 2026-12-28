@@ -1,5 +1,34 @@
 # Lessons from using this skill (keep adding, newest first)
 
+## Rebuilding Sparrow chapter 1 as visual evidence (Dec 28, 2026)
+
+The owner's v4 rules (visual, two presentations, never clueless, leads, doors, one burning question) arrived after
+chapter 1 shipped with a search, a contradiction and a case file. What the rebuild taught:
+
+- **Read `src/blocks/evidence/visual/logic.ts` and `src/engine/types.ts` first** if `docs/engine-blocks.md` lags:
+  the exact fields (`picture`, `regions`, `presentation`, `door`, `leads`, `fact`) were there before the doc.
+- **The checker wants a clue from every evidence.** With facts, that is easy: move the story's `#clue` for the
+  item's own discovery onto the evidence (`item3` gives `opened_after`).
+- **Presented evidence needs no `#evidence` tag**, and must not get one: a lock over an app is found at the start
+  (gate it with `requires` if the story must come first), a photo's puzzle when its line arrives.
+- **Tags alone on a line attach to the next line** (ink): `#photo:x #speaker:Agnes` on its own line merged into the
+  next message. Give every photo line a few words of text.
+- **Reuse rendered clips only for identical text.** New lines in a confession went out as texts between existing
+  voice notes (a man typing the shameful part, then speaking) so no voice render was needed; calls' `#incall` lines
+  need clips, so a call can only keep lines whose clips exist.
+- **A window, not a point.** A photo between two messages fixes a window (23:19-23:20): accept every minute with
+  `$any` and prove the window equals the accepted set.
+- **Make the twist answer plausible and harmless.** The readable time on Daniel's screen (22:51) is the rusher's
+  answer, and it wouldn't even break his alibi: the player feels the miss.
+- **Plant the object in pictures before the inspect** (the mug in three images), and write it into each art brief
+  identically ("Ruth's mug" paragraph), or the aha becomes a guess.
+- **Patterns must span the grid** (all rows and columns) or a shape fits in several places; use `reversible`.
+- **Raise `meta.version`** when evidence ids change, so old saves restart instead of resuming into knots that no
+  longer exist.
+- `scripts/check-case.mts` now reports "reached the chapter N stop" for a partial build instead of "did not finish".
+- The old `strip` helper in puzzle checks (`/#[a-z]+(:[^#\n]*)?/`) swallows the next line when lines are joined
+  with spaces; strip `#recap`/`#title` values to the next tag and other tags to one word, and join with newlines.
+
 ## Writing Sparrow chapter 1 (Dec 28, 2026)
 
 The v3 evidence kinds landed in `src/blocks/evidence/v3/` while chapter 1 was being written. Until

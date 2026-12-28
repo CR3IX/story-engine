@@ -14,5 +14,8 @@ painterly>. Cutscenes: <cinematic notes>.
 - **Size / format**: <e.g. 900 x 1600 transparent PNG>
 - **Shows**: <exact contents, positions, light>
 - **Must be legible / exact**: <times, words, details evidence depends on>
+- **For evidence pictures**: <the puzzle-critical details with coordinates in the picture's units (as the
+  placeholder SVG and the case.json regions use), the twist detail and how clear it must be at what zoom, the
+  decoys, and "identical except" for pictures that are compared>
 - **Must not show**: <spoilers>
 - **Notes**: <mood, references>

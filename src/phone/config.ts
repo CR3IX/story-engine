@@ -7,6 +7,7 @@ import type { CaseDef } from '../engine/types';
 import type { Registry } from '../engine/registry';
 import { scanTags } from '../story/storyRunner';
 import type { PhoneSetup } from './types';
+import { placeLocks } from '../engine/visual';
 
 /** Standard apps in their default home-screen order. */
 export const STANDARD_APPS = ['messages', 'phone', 'browser', 'archive', 'notes', 'evidence', 'board', 'photos', 'cutscenes', 'settings'] as const;
@@ -41,6 +42,9 @@ export function resolvePhone(def: CaseDef): PhoneSetup {
   const apps = (p.apps ?? defaultApps(def)).filter((id) => !!reg.app(id));
   const dock = (p.dock ?? DEFAULT_DOCK).filter((id) => apps.includes(id)).slice(0, 4);
   const art = (k?: string) => (k ? def.assets.art[k] : undefined);
+  // Locks written in "phone" plus evidence presented as a lock over an app, an album or a page.
+  const pl = placeLocks(def);
+  const pageLock = (u: string) => Object.entries(pl.pages).find(([url]) => normUrl(url) === normUrl(u))?.[1];
   return {
     apps,
     dock,
@@ -52,11 +56,15 @@ export function resolvePhone(def: CaseDef): PhoneSetup {
     carrier: p.carrier ?? '',
     threads: p.threads ?? {},
     defaultThread: p.defaultThread,
-    albums: p.albums ?? [],
-    locks: p.locks ?? {},
+    albums: (p.albums ?? []).map((a) => (pl.albums[a.id] && !a.lock ? { ...a, lock: pl.albums[a.id] } : a)),
+    locks: pl.apps,
     names: p.names ?? {},
     icons: Object.fromEntries(Object.entries(p.icons ?? {}).flatMap(([id, k]) => (art(k) ? [[id, art(k)!]] : []))),
-    browser: { home: p.browser?.home, bookmarks: p.browser?.bookmarks ?? [], pages: p.browser?.pages ?? [] },
+    browser: {
+      home: p.browser?.home,
+      bookmarks: p.browser?.bookmarks ?? [],
+      pages: (p.browser?.pages ?? []).map((pg) => (!pg.lock && pageLock(pg.url) ? { ...pg, lock: pageLock(pg.url) } : pg)),
+    },
   };
 }
 

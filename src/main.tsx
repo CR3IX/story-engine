@@ -4,6 +4,7 @@ import '@fontsource/archivo/800.css';
 import './ui/styles.css';
 import './phone/phone.css';
 import './blocks/evidence/v3/kinds.css';
+import './blocks/evidence/visual/visual.css';
 import { App } from './ui/App';
 import { registerSW } from 'virtual:pwa-register';
 

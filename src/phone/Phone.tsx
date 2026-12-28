@@ -18,6 +18,7 @@ import { Art } from '../blocks/ui/Art';
 import { Viewer } from '../blocks/ui/Viewer';
 import { TermsProvider } from '../blocks/ui/Terms';
 import { EvidenceDetail, hostApp } from '../apps/evidence/Evidence';
+import { doorOf, leadById, leadPlace, leadsInto, openLeads } from '../engine/visual';
 import { fmtClock, parseClock, resolvePhone } from './config';
 import { conversationAt, routeFeed, threadInfo, threadOf } from './routing';
 import { useDelivery, shows } from './useDelivery';
@@ -332,8 +333,31 @@ export function Phone({ session, onExit, onReset }: Props) {
         const s = reg.sound(id);
         return typeof s === 'string' ? s : def.assets.sfx[id] ?? `${BASE}audio/sfx/${id}.mp3`;
       },
+      replaceApp: (app, params) => replace(app, params ?? {}),
+      // Every solve opens the next door: the unlocked place, the conversation of the line that follows, or back
+      // (so a call can ring). New leads from the solve are announced with a banner on the app they point into.
+      openDoor: (id) => {
+        const ev = def.evidence.find((x) => x.id === id);
+        if (!ev) return back();
+        const d = doorOf(def, ev);
+        for (const l of d.leads) {
+          const lead = leadById(def, l);
+          const at = lead && leadPlace(def, lead, setup.apps);
+          if (lead && at) banner({ app: at.app, title: 'New lead', body: lead.text, open: at });
+        }
+        if (d.open) return replace(d.open.app, d.open.params);
+        if (d.kind === 'voice') {
+          const s2 = session.save;
+          const r = routeFeed(def, s2.feed);
+          for (let i = s2.delivered; i < s2.feed.length; i++) {
+            const t = threadOf(r[i]);
+            if (t) return replace('messages', { thread: t });
+          }
+        }
+        back();
+      },
     }),
-    [def, save, playSound, push, setup.apps, session, reg],
+    [def, save, playSound, push, setup.apps, session, reg, replace, back, banner],
   );
   const collectTerm = useCallback((id: string) => session.collectTerm(id), [session]);
 
@@ -395,13 +419,24 @@ export function Phone({ session, onExit, onReset }: Props) {
     // ...and phone.icons (case art in place of the app's own icon).
     return a && (setup.names[id] || setup.icons[id]) ? { ...a, name: setup.names[id] ?? a.name, icon: setup.icons[id] ?? a.icon } : a;
   };
+  // Open leads badge the app they point into until the player has been there.
+  const leadBadge = (id: string) => leadsInto(def, save, id, setup.apps).filter((l) => shell.seen?.[`lead:${l.id}`] === undefined).length;
   const badgeOf = (id: string) => {
     try {
-      return reg.app(id)?.badge?.({ ...badgeProps, id }) ?? 0;
+      return (reg.app(id)?.badge?.({ ...badgeProps, id }) ?? 0) + leadBadge(id);
     } catch {
-      return 0;
+      return leadBadge(id);
     }
   };
+
+  const topApp = !locked ? top?.app : undefined;
+  useEffect(() => {
+    if (!topApp) return;
+    const fresh = leadsInto(def, session.save, topApp, setup.apps).filter((l) => (session.save.shell?.phone as PhoneShell | undefined)?.seen?.[`lead:${l.id}`] === undefined);
+    if (!fresh.length) return;
+    const cur = (session.save.shell?.phone ?? {}) as PhoneShell;
+    writeShell({ seen: { ...(cur.seen ?? {}), ...Object.fromEntries(fresh.map((l) => [`lead:${l.id}`, session.save.delivered])) } });
+  }, [topApp, save.leads, save.delivered, def, session, setup.apps, writeShell]);
 
   /* ---------------- unlock ---------------- */
   const unlock = useCallback(
@@ -431,7 +466,10 @@ export function Phone({ session, onExit, onReset }: Props) {
     if (save.finishedAt || stopAt) next = null;
     else if (replyThread) next = { label: `Reply to ${threadInfo(def, replyThread).name}`, open: { app: 'messages', params: { thread: replyThread } } };
     else if (unreadT) next = { label: `New from ${threadInfo(def, unreadT).name}`, open: { app: 'messages', params: { thread: unreadT } } };
-    else if (fin && status(fin, save) === 'open')
+    else if (openLeads(def, save).length && leadPlace(def, openLeads(def, save).slice(-1)[0], setup.apps)) {
+      const lead = openLeads(def, save).slice(-1)[0];
+      next = { label: `Lead: ${lead.text}`, open: leadPlace(def, lead, setup.apps)! };
+    } else if (fin && status(fin, save) === 'open')
       next = hostApp(def, fin, setup.apps) !== 'evidence'
         ? { label: `Every clue is in: open ${fin.title}`, open: { app: hostApp(def, fin, setup.apps), params: { evidence: fin.id } } }
         : { label: 'Every clue is in: open the case board', open: setup.apps.includes('board') ? { app: 'board', params: {} } : { app: 'evidence', params: { id: fin.id } } };
@@ -469,12 +507,15 @@ export function Phone({ session, onExit, onReset }: Props) {
     }
     // Evidence opened in this app's context ({ evidence: id }), unless the app shows it itself.
     if (typeof l.params.evidence === 'string')
-      return <EvidenceDetail session={session} id={l.params.evidence} ctx={ctx} onBack={back} backLabel={setup.names[l.app] ?? app.name} />;
+      return <EvidenceDetail session={session} id={l.params.evidence} ctx={ctx} onBack={back} backLabel={setup.names[l.app] ?? app.name} board={l.params.board === true} />;
     const View = app.View;
     const props: AppProps = { id: l.app, params: l.params, phone, ctx, session, save };
     return <View {...props} />;
   };
 
+  // A light app (the Browser) gets a dark status bar, unless a lock or evidence covers it (they are dark).
+  const covered = !!top && (typeof top.params.evidence === 'string' || (!!setup.locks[top.app] && !save.solved[setup.locks[top.app]]));
+  const lightTop = !locked && !!top && LIGHT_APPS.has(top.app) && !covered && !tentry;
   const style = { '--scale': fit.scale } as CSSProperties;
   return (
     <div className={`stage ${fit.fill ? 'fill' : 'framed'}`} style={style} onPointerDown={() => audio.unlock()}>
@@ -519,9 +560,9 @@ export function Phone({ session, onExit, onReset }: Props) {
               </LayerView>
             )}
           </div>
-          <StatusBar time={phone.clock()} carrier={setup.carrier} light={!locked && !!top && LIGHT_APPS.has(top.app)} hidden={(!!tentry && !reg.storyBlock(tentry.block)?.app) || interstitial !== null} />
+          <StatusBar time={phone.clock()} carrier={setup.carrier} light={lightTop} hidden={(!!tentry && !reg.storyBlock(tentry.block)?.app) || interstitial !== null} />
           <Banners list={banners} ctx={ctx} def={def} onTap={(b) => { setBanners((l) => l.filter((x) => x.id !== b.id)); push(b.open.app, b.open.params); }} onGone={(id) => setBanners((l) => l.filter((x) => x.id !== id))} app={(id) => reg.app(id)} />
-          {!locked && <HomeIndicator onHome={home} light={!!top && LIGHT_APPS.has(top.app)} />}
+          {!locked && <HomeIndicator onHome={home} light={lightTop} />}
           {locked && (
             <LockScreen
               leaving={unlocking}

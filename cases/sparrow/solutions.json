@@ -1,20 +1,6 @@
 {
+  "item3": [6, 7, 4, 5, 2],
   "archive": "a25",
-  "account": {
-    "$any": [
-      {
-        "line": "d3",
-        "item": "photo:sp_last_message"
-      },
-      {
-        "line": "d3",
-        "item": "rec:z05"
-      }
-    ]
-  },
-  "page1": {
-    "way_in": "back door",
-    "keyholder": "Marek",
-    "planted": "wine glass"
-  }
+  "last_photo": { "$any": ["23:19", "23:20"] },
+  "mug": ["shard"]
 }

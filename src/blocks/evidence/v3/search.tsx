@@ -15,6 +15,11 @@ import { usePlayer } from '../../story/voice';
 import { Avatar } from '../../story/messages';
 import { sfx } from '../../../audio/audio';
 
+/** A search draft that shows record `id` (the rest of the draft, its query and history, is kept). */
+export function withOpenRecord(draft: unknown, id: string): { q?: string; open?: string; history?: string[] } {
+  return { ...((draft ?? {}) as { q?: string; open?: string; history?: string[] }), open: id };
+}
+
 export const SearchView: FC<EvidenceViewProps<SearchConfig>> = ({ evidence, solved, draft, setDraft, ctx, submit, check, onBack }) => {
   const c = evidence.config;
   const def = ctx.def;

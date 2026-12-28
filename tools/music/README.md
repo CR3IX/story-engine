@@ -56,10 +56,25 @@ stick-slip door creak, sub-drop impact, motor-and-rattle phone buzz...). Loudnes
 | glass | sfx/glass.mp3 | glass set down on a bar, ice | 1.6 s |
 | glass_break | sfx/glass_break.mp3 | glass shatter with settling shards | 2.5 s |
 | lighter | sfx/lighter.mp3 | lighter flint and flame | 1.4 s |
+| gutter | sfx/gutter.mp3 | downpipe and drain: running water, drips | 10 s loop |
+| room_tone | sfx/room_tone.mp3 | quiet house at night: air, faint mains hum, timber settling | 12 s loop |
+| thunder_far | sfx/thunder_far.mp3 | distant thunder roll, no crack | 7 s |
+| stair_creak | sfx/stair_creak.mp3 | a stair tread taking weight and singing | 1.9 s |
+| floor_creak | sfx/floor_creak.mp3 | floorboard creak behind a door | 1 s |
+| chain_rattle | sfx/chain_rattle.mp3 | door chain clinking against its keeper | 1 s |
+| drip | sfx/drip.mp3 | one drop into a puddle | 0.7 s |
+| whip | sfx/whip.mp3 | whip-pan swish | 0.6 s |
+| sub_hit | sfx/sub_hit.mp3 | sub thump for a hard cut | 3.5 s |
+| reverse_swell | sfx/reverse_swell.mp3 | reversed swell that ends at its peak (align its end to the cut) | 3 s |
+| score_drone | music/score_drone.mp3 | underscore bed, E minor: low strings opening and closing, sub E | 32 s loop |
+| piano_steps | music/piano_steps.mp3 | score cue: four rising piano notes (E G A B over low E), the fourth held | 9 s |
+| strings_rise | music/strings_rise.mp3 | score cue: string cluster swelling and bending up into a cut (align its end) | 5.5 s |
+| stinger | music/stinger.mp3 | score cue: low E/F piano cluster, string stab, sub | 6 s |
+| shimmer | music/shimmer.mp3 | score cue: glassy high shimmer swell | 4.5 s |
 | noir_theme | music/noir_theme.mp3 | cutscene underscore, D minor, 56 bpm: sub drone, dark strings, a lonely piano motif, cymbal swells, a pulse from bar 9 | 68.5714 s loop |
 
 `npm run music -- rain thunder` re-renders just those. Add a sound: write a function in `cinematic.py`
-returning `(stereo, info)` and list it in `AMBIENCE` (loops) or `ONESHOTS` with its loudness.
+returning `(stereo, info)` and list it in `AMBIENCE` (loops), `ONESHOTS`, `SCORE` (music loops) or `SCORE_CUES` (music one-shots for a shot's `score`) with its loudness.
 
 ## Seamless loops
 

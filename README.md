@@ -126,6 +126,7 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 | `#cutscene:<id>` | cutscene | a full-screen cinematic film (`cutscenes/<id>.json`); the feed keeps a Watch again card |
 | `#clue:<id>` | (engine) | gives a clue from the story (e.g. inside a call) |
 | `#term:<id>` | (engine) | gives a collectable term (word list in Notes) when the line arrives |
+| `#lead:<id>` | (engine) | gives a lead (case.json `leads`): Notes > Open leads, a badge on the app it points to, cleared on solve |
 | `#item:<id>` | (locker) | puts the message in the evidence locker as `msg:<id>` (to present or attach) |
 | `#deleted` / `#deleted:<gate>` | (forensics) | "This message was deleted"; with a gate (`clue:x`, `flag:x`, `evidence:x`, `term:x`) a Recover button once it holds |
 | `#edited:<earlier>` | (forensics) | an Edited label with the earlier versions (several: ` \| ` between them) |
@@ -179,6 +180,37 @@ Also: `"terms"` (collectable words: tap underlined words anywhere; chips in ever
 `"archives"`, `"flags"` on evidence (set on solve), `phone.locks` / album `lock` / page `lock` (a lock over an app,
 an album or a page), `phone.names` (rename an app), `phone.icons` (case art as an app's icon), several right answers as `{ "$any": [...] }` in solutions.json,
 and lockouts on any kind with `"tries"`, `"cooldown"`, `"growth"`.
+
+## Visual evidence v4: in the phone, and on a board
+
+Every puzzle is visual (spec, the owner's rules: `docs/visual-evidence-v4.md`; exact JSON and details: the v4 section
+of `docs/engine-blocks.md`; demo: Iris's thread in `cases/kinds-demo`). A case picks per puzzle where it lives on the
+phone (`"presentation"`); the same puzzle always opens on its own **board** too (picture, what the answer looks like,
+rule cards, tiered hints: nudge, focus, near-answer). The input always says what it wants.
+
+| kind | config, in one line | solution |
+| --- | --- | --- |
+| `inspect` | `{ "picture": "@art:k", "question": "...", "regions": [{ "id", "label", "x","y","w","h", "response" }], "count": 1, "miss": "..." }` | `"tin"` |
+| `visual-unlock` | `{ "lock": "pin" \| "pattern" \| "wheels" \| "pictures" \| "slider" \| "word", "length": 4, "picture": "@art:fridge", "owner": "...", "wheels": [...], "pictures": [...], "slider": { "min", "max", "unit" } }` | `"2409"`, `"23:39"`, `["a","b","c"]`, `19` |
+| `compare` | `{ "pictures": [{ "art", "label" }, { "art", "label" }], "modes": ["side","slider","onion","flicker"], "regions": [...], "count": 2 }` | `["chain","rack"]` |
+| `sequence` | `{ "items": [{ "id", "art", "label" }], "slots": [...], "odd": true }` | `["a","b","c"]` or `{ "order": [...], "odd": "e" }` |
+| `match` | `{ "left": [{ "id", "art", "label" }], "right": [...], "leftTitle": "...", "rightTitle": "..." }` | `{ "v1": "kitchen" }` |
+| `riddle-board` | the `riddle` config (`scene`, `format`...) | `"SPARROW"` |
+
+```json
+"presentation": { "photo": "kd_kitchen", "note": "This photo bothers me. Look at the counter." }   // marker in Photos and chat
+"presentation": { "app": "browser", "note": "..." }                    // a lock over an app
+"presentation": { "album": "kitchen", "lock": false, "note": "..." }   // album (lock, or an examine card on top)
+"presentation": { "page": "cctv.example/hall", "note": "..." }         // Browser page (lock, or an examine card)
+"door": { "kind": "voice" | "call" | "open" | "lead", "open": { "app", "params" }, "lead": "<id>", "delay": 1100 }
+"leads": [{ "id": "fridge", "text": "Her browser code is on the fridge.", "evidence": "fridge_lock" }]   // #lead:fridge
+"clues": [{ "id": "c", "title": "...", "text": "...", "fact": "One line for the clue sheet." }]
+```
+
+Leads are in-world pointers (a character's message or the detective's note tagged `#lead:<id>`, or a solve's door):
+they badge the app they point to, list in Notes > Open leads with its icon, open the exact place, and clear on solve.
+Every solve opens the next door within about a second (a voice note's conversation, a call, the unlocked
+album/app/page, a new lead); clues with a `fact` become one line on the clue sheet instead of a card.
 
 ## Cutscenes
 

@@ -5,6 +5,8 @@
  * plus a few in-memory cases for the checker's negative tests. No case knowledge in src/.
  */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadCase, loadSolutions } from '../tools/cases';
@@ -23,6 +25,9 @@ import { TextBlock } from '../src/blocks/story/messages';
 import type { BlockContext } from '../src/blocks/types';
 import type { CaseDef, CaseSave } from '../src/engine/types';
 import { sharedMusicExists } from './helpers';
+import { HostedEvidenceApp, recordHost, showRecord } from '../src/apps/archive/Archive';
+import { resolvePhone } from '../src/phone/config';
+import type { AppProps, PhoneApi } from '../src/phone/types';
 
 const CASE = 'kinds-demo';
 const sol = loadSolutions(CASE);
@@ -152,6 +157,50 @@ describe('search', () => {
   });
 });
 
+describe('archive app: opened at a record', () => {
+  const ctxOf = (def: CaseDef, s: CaseSession): BlockContext =>
+    ({ def, save: s.save, character: (n?: string) => def.characters?.[n ?? ''] ?? { name: n ?? '' }, art: (k?: string) => (k ? def.assets.art[k] : undefined), me: 'You', voiceUrl: () => undefined, view: () => {}, openEvidence: () => {}, openTakeover: () => {}, playSound: () => {}, openApp: () => {}, openRecord: (id: string) => s.openRecord(id) }) as unknown as BlockContext;
+  const propsOf = (def: CaseDef, s: CaseSession, params: Record<string, unknown>): AppProps => {
+    const setup = resolvePhone(def);
+    const phone = { setup, current: null, below: null, seen: () => 0, markSeen: () => {}, open: () => {}, back: () => {} } as unknown as PhoneApi;
+    return { id: 'archive', params, phone, ctx: ctxOf(def, s), session: s, save: s.save };
+  };
+  it('finds the hosted search that holds the record, only while the record can be shown', async () => {
+    const { def, s } = await open();
+    const list = def.evidence.filter((e) => e.kind === 'search');
+    const p = propsOf(def, s, {});
+    expect(recordHost(p, list, 'r2')?.id).toBe('archive');
+    expect(recordHost(p, list, 'no-such-record')).toBeUndefined();
+    const gated = def.archives!.line.records.find((r) => r.requires);
+    if (gated) expect(recordHost(p, list, gated.id)).toBeUndefined();
+  });
+  it('a door with { record } opens that record (and files it), not the search; other params behave as before', async () => {
+    const { def, s } = await open();
+    s.setDraft('archive', { q: 'blue', history: ['blue'] });
+    const before = renderToStaticMarkup(h(HostedEvidenceApp, propsOf(def, s, {})));
+    expect(before).toContain('archive-search');
+    // What the app does when it mounts at { record }: the record shows and joins the locker; the query stays.
+    showRecord(s, 'archive', 'r2');
+    expect(s.save.drafts.archive).toEqual({ q: 'blue', history: ['blue'], open: 'r2' });
+    expect(s.save.opened).toEqual(['r2']);
+    const html = renderToStaticMarkup(h(HostedEvidenceApp, propsOf(def, s, { record: 'r2' })));
+    expect(html).toContain('recordhead');
+    expect(html).not.toContain('archive-search');
+    // Opening a record by door never solves the search (only the player's own pick of the key record does).
+    showRecord(s, 'archive', sol.archive as string);
+    expect(s.save.solved.archive).toBeUndefined();
+    // A door can run ahead of the feed: handed over but not on screen yet, the record still opens.
+    const { s: s2 } = await open();
+    s2.save.found.archive = s2.save.delivered + 3;
+    expect(renderToStaticMarkup(h(HostedEvidenceApp, propsOf(def, s2, {})))).toContain('Nothing here yet');
+    showRecord(s2, 'archive', 'r2');
+    expect(renderToStaticMarkup(h(HostedEvidenceApp, propsOf(def, s2, { record: 'r2' })))).toContain('recordhead');
+    // An unknown record falls back to the usual view.
+    s.setDraft('archive', { q: 'blue' });
+    expect(renderToStaticMarkup(h(HostedEvidenceApp, propsOf(def, s, { record: 'nope' })))).toContain('archive-search');
+  });
+});
+
 /* ------------------------------------------------------------------ unlock */
 describe('unlock', () => {
   it('pin: wrong tries lock out, the session refuses answers while locked, then opens and sets its flag', async () => {
@@ -214,7 +263,8 @@ describe('contradiction', () => {
     s.submit('phone_lock', '1108');
     s.deliverAll();
     expect(lockerItems(def, s.save, ['msg']).map((i) => i.id)).toEqual(['msg:readlog']);
-    expect(lockerItems(def, s.save, ['photo']).map((i) => i.id)).toEqual(['photo:kd_tin', 'photo:kd_stairs']);
+    // The kitchen photo arrives in Iris's thread; the Kitchen album is open from the start, the Hidden one now.
+    expect(lockerItems(def, s.save, ['photo']).map((i) => i.id)).toEqual(['photo:kd_kitchen', 'photo:kd_tin', 'photo:kd_stairs', 'photo:kd_fridge', 'photo:kd_list']);
   });
 });
 
@@ -312,7 +362,11 @@ describe('views render for each kind', () => {
     const def = await loadCase(CASE);
     const { s } = await open();
     const ctx = { def, save: s.save, character: (n?: string) => def.characters?.[n ?? ''] ?? { name: n ?? '' }, art: (k?: string) => (k ? def.assets.art[k] : undefined), me: 'You', voiceUrl: () => undefined, view: () => {}, openEvidence: () => {}, openTakeover: () => {}, playSound: () => {} } as unknown as BlockContext;
-    const want: Record<string, string> = { archive: 'archive-search', phone_lock: 'pinpad', statement: 'stline', night: 'tl-card', sparrow: 'handlecard', file: 'cfblank' };
+    const want: Record<string, string> = {
+      archive: 'archive-search', phone_lock: 'pinpad', statement: 'stline', night: 'tl-card', sparrow: 'handlecard', file: 'cfblank',
+      // v4 visual kinds (tests/visual.test.ts covers both presentations)
+      kitchen: 'vpicture', fridge_lock: 'pinpad', hallway: 'vseg', stills: 'vseqcard', voices: 'vmatchcard', note: 'slots',
+    };
     for (const ev of def.evidence) {
       const View = def.registry.evidenceKind(ev.kind)!.View;
       const html = renderToStaticMarkup(h(View, { evidence: ev, solved: false, draft: undefined, setDraft: () => {}, submit: () => false, clues: [], ctx, lockedFor: 0 }));
@@ -358,8 +412,12 @@ describe('case checker: v3 content', () => {
   });
   it('answers are never stored in plain text in configs', async () => {
     const def = await loadCase(CASE);
-    const json = JSON.stringify(def.evidence.map((e) => e.config));
+    // As written in case.json (art markup resolved into configs is pictures, not answers).
+    const raw = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'cases', CASE, 'case.json'), 'utf8')) as { evidence: { config: unknown }[] };
+    const json = JSON.stringify(raw.evidence.map((e) => e.config));
     expect(json).not.toContain('1108');
+    expect(json).not.toContain('2409');
+    expect(json).not.toContain('SPARROW');
     expect(json).not.toContain('"r5"');
     const ev = def.evidence.find((e) => e.id === 'phone_lock')!;
     expect(answerHash(def.registry, CASE, ev, '1108')).toBe(ev.answerHash);

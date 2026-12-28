@@ -57,6 +57,11 @@ export interface ClueDef {
   title: string;
   text: string;
   art?: string;
+  /**
+   * The clue as one line on the clue sheet (e.g. "Ruth's PIN was the 11th of August."). With it, the clue sheet
+   * shows the line instead of a card, and a solve shows no clue card: the next door opens instead.
+   */
+  fact?: string;
 }
 
 /** What must be true before evidence opens. All listed conditions must hold. */
@@ -97,6 +102,69 @@ export interface EvidenceDef<C = any> {
   flags?: string[];
   /** Hashes of other accepted answers (written by `npm run hashes` from a solution { "$any": [...] }). */
   altHashes?: string[];
+  /**
+   * Where the evidence lives on the phone (docs/visual-evidence-v4.md): attached to a photo (in Photos and in any
+   * chat attachment of that art), a lock over an app or an album, or on a Browser page. Without it the evidence
+   * lives on its board only (the Evidence app). The board view is always reachable from the in-phone one.
+   */
+  presentation?: Presentation;
+  /** What a solve opens within seconds: the next door (a voice note, a call, an app / album / page, a new lead). */
+  door?: DoorDef;
+}
+
+/** Where a visual evidence item appears on the phone. Give exactly one of photo, app, album, page (or none: board only). */
+export interface Presentation {
+  /** Art key of a photo: the photo carries an examine marker in Photos and in chat attachments. */
+  photo?: string;
+  /** App id: the evidence is a lock over that app (like phone.locks). */
+  app?: string;
+  /** Album id (phone.albums): a lock over the album, or with lock false an examine card at the top of it. */
+  album?: string;
+  /** Browser page url: a lock over the page, or with lock false an examine card at the top of it. */
+  page?: string;
+  /** For album and page: whether the place stays shut until solved. Default: true for lock kinds, false otherwise. */
+  lock?: boolean;
+  /** The detective's own note shown with the marker, e.g. "This photo bothers me. Look at the fridge." */
+  note?: string;
+  /** Label of the examine marker (default "Examine"). */
+  marker?: string;
+}
+
+/**
+ * The next door a solve opens (docs/visual-evidence-v4.md rule 4). The story's after_<id> knot still says what
+ * happens (a voice note, a call); the door says how the phone gets the player there within seconds.
+ */
+export interface DoorDef {
+  /**
+   * "voice": go to the conversation the next story line arrives in; "call": close the evidence so the call rings;
+   * "open": go to `open` (an unlocked app, album or page); "lead": stay, and announce the new lead.
+   * Default: "open" when `open` is set or the evidence locks a place, else "voice".
+   */
+  kind?: 'voice' | 'call' | 'open' | 'lead';
+  /** Where "open" goes: an app and its params, e.g. { "app": "photos", "params": { "album": "hidden" } }. */
+  open?: { app: string; params?: Record<string, unknown> };
+  /** Lead id(s) given at the solve. */
+  lead?: string | string[];
+  /** Milliseconds between the solve and the door (default 1100). */
+  delay?: number;
+}
+
+/**
+ * A lead: an in-world pointer to where to look next ("Check her photos from that night."). Given by a story
+ * line tagged #lead:<id> (a character's message or the detective's note) or by a solve (door.lead). It badges the
+ * app it points to, is listed in Notes > Open leads with that app's icon, opens the exact place on tap, and
+ * clears when its evidence is solved (or its `until` gate holds).
+ */
+export interface LeadDef {
+  id: string;
+  /** The pointer, as the player reads it in Notes. */
+  text: string;
+  /** The evidence it points to: the lead opens where that evidence lives, and clears when it is solved. */
+  evidence?: string;
+  /** Where the lead opens, when not the evidence's place: an app and its params. */
+  open?: { app: string; params?: Record<string, unknown> };
+  /** A gate that clears the lead ("clue:x", "flag:x", "evidence:x", "term:x"); default: evidence solved. */
+  until?: string;
 }
 
 /**
@@ -176,6 +244,8 @@ export interface CaseData {
   termStyle?: 'marked' | 'hidden';
   /** Searchable archives by id, used by the `search` evidence kind. */
   archives?: Record<string, ArchiveDef>;
+  /** Leads (pointers to where to look next), given by #lead:<id> or a solve's door. */
+  leads?: LeadDef[];
 }
 
 /** The engine's view of a cutscene: the block (src/blocks/cutscene) owns the full format. */
@@ -338,6 +408,8 @@ export interface CaseSave {
   recovered?: number[];
   /** Anti-brute-force state per evidence id: wrong tries in a row and the lockout end (ms epoch). */
   guard?: Record<string, GuardState>;
+  /** Leads given: lead id → feed index of the line that gave it (-1: given by a solve, shown at once). */
+  leads?: Record<string, number>;
 }
 
 export interface GuardState {

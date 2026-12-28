@@ -95,10 +95,18 @@ Tell me about Thursday night. #incall #me
 - Chapter cards: `Chapter 2 · The Regulars #title #recap:<one sentence>` (the line text is the title; bare
   `#title` uses the line as both).
 
-## Evidence handover lines
+## Evidence: photos, leads and doors
 
-Short and in-world: `Evidence: Ruth's Lamplight archive #evidence:archive`. The person who gives it says one
-line of why before it. Never tell the player what to find.
+- Visual evidence is found where it lives, so it needs no handover line: send the photo it is on (`#photo:<art>`
+  from the person who would have it), or let the lock sit over its app from the start. Tag the line that points
+  there with `#lead:<id>` ("Sergeant Okafor photographed the phone before he gave it back."). Never tell the
+  player what to find; the lead says where to look.
+- The after_<id> knot is the **door**: its first line is someone reacting, or `#call:`. Make it move the case (a
+  confession, the next lead, a new suspect) within two or three lines. Don't restate what was found beyond one
+  in-world line; the clue's `fact` records it.
+- Items with no presentation (a search, a case file) open by themselves with `requires`, or by a short line
+  `Evidence: <title> #evidence:<id>`.
+- The chapter card's `#recap` carries the chapter's burning question; the stop card carries the next one.
 
 ## Style
 

@@ -5,6 +5,9 @@
 import { useEffect, useState } from 'react';
 import type { AppProps, BadgeProps } from '../../phone/types';
 import { AppScreen, CoverArt } from '../../phone/AppScreen';
+import { examineOnPhoto, examinesAt } from '../../engine/visual';
+import { status } from '../../engine/runtime';
+import { ExamineCard, ExamineMark } from '../../blocks/ui/Examine';
 
 interface Pic {
   art: string;
@@ -31,7 +34,11 @@ export const photosBadge = (p: BadgeProps) => received(p).filter((x) => x.index 
 
 export function PhotosApp(props: AppProps) {
   const { phone, ctx } = props;
-  const [album, setAlbum] = useState<string | null>(null);
+  // A lead or a solved album lock opens an album directly: { album: id }.
+  const [album, setAlbum] = useState<string | null>(typeof props.params.album === 'string' ? props.params.album : null);
+  useEffect(() => {
+    if (typeof props.params.album === 'string') setAlbum(props.params.album);
+  }, [props.params.album]);
   const recents = received(props);
   const onTop = phone.current?.app === 'photos';
   useEffect(() => {
@@ -62,13 +69,27 @@ export function PhotosApp(props: AppProps) {
           })}
         </div>
       )}
+      {album &&
+        examinesAt(ctx.def, 'album', album)
+          .filter((e) => status(e, props.save) === 'open')
+          .map((e) => <ExamineCard key={e.id} ev={e} ctx={ctx} />)}
       {!shown.length && <p className="empty">No photos yet. Pictures people send you land here.</p>}
       <div className="photogrid">
-        {shown.map((p, i) => (
-          <button key={`${p.art}-${i}`} className="photothumb" onClick={() => ctx.view({ title: p.title || 'Photo', art: p.art, text: p.from ? `From ${p.from}${phone.timeOf(p.index) ? ` · ${phone.timeOf(p.index)}` : ''}` : undefined })} aria-label={`Open ${p.title || 'photo'}`}>
-            <CoverArt src={ctx.art(p.art)} />
-          </button>
-        ))}
+        {shown.map((p, i) => {
+          // A photo that holds open evidence carries the examine marker and opens it (in Photos, as the puzzle).
+          const ex = examineOnPhoto(ctx.def, props.save, p.art);
+          return (
+            <button
+              key={`${p.art}-${i}`}
+              className={`photothumb ${ex ? 'examine' : ''}`}
+              onClick={() => (ex ? ctx.openEvidence(ex.id) : ctx.view({ title: p.title || 'Photo', art: p.art, text: p.from ? `From ${p.from}${phone.timeOf(p.index) ? ` · ${phone.timeOf(p.index)}` : ''}` : undefined }))}
+              aria-label={`Open ${p.title || 'photo'}${ex ? ', something to examine' : ''}`}
+            >
+              <CoverArt src={ctx.art(p.art)} />
+              {ex && <ExamineMark small />}
+            </button>
+          );
+        })}
       </div>
       {!album && shown.length > 0 && <p className="photocount">{shown.length} {shown.length === 1 ? 'Photo' : 'Photos'}</p>}
     </AppScreen>

@@ -604,6 +604,7 @@ def kit_targets():
     t = {k: (fn, OUT_SFX, lufs, True) for k, (fn, lufs) in cinematic.AMBIENCE.items()}
     t.update({k: (fn, OUT_SFX, lufs, False) for k, (fn, lufs) in cinematic.ONESHOTS.items()})
     t.update({k: (fn, OUT_MUSIC, lufs, True) for k, (fn, lufs) in cinematic.SCORE.items()})
+    t.update({k: (fn, OUT_MUSIC, lufs, False) for k, (fn, lufs) in cinematic.SCORE_CUES.items()})
     return t
 
 

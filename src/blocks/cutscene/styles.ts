@@ -63,6 +63,29 @@ const CSS = `
 .cs-wobble {
   inset: -3%;
 }
+.cs-exit {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+/* Whip pan: horizontal smear over both shots while they slide (a pre-baked gradient, no live blur). */
+.cs-smear {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.75), rgba(10, 12, 20, 0.35) 50%, rgba(0, 0, 0, 0.75));
+}
+.cs-soft,
+.cs-haze {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .cs-box {
   position: absolute;
 }

@@ -12,6 +12,7 @@ import { MemoryStore } from '../src/storage/saveStore';
 import { chapterInfo, meets, status } from '../src/engine/runtime';
 import { checkPhone } from '../src/phone/config';
 import { checkCutscenes } from '../src/blocks/cutscene/validate';
+import { checkVisual, placeKind, placeLocks } from '../src/engine/visual';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -82,7 +83,8 @@ export async function checkCase(def: CaseDef, opts: CheckOptions = {}): Promise<
     for (const r of e.requires?.evidence ?? []) if (!evIds.has(r)) errors.push(`${at}: requires unknown evidence "${r}"`);
     const rc = e.requires?.clues;
     for (const r of (Array.isArray(rc) ? rc : rc?.of) ?? []) if (!clueIds.has(r)) errors.push(`${at}: requires unknown clue "${r}"`);
-    if (!def.handed.includes(e.id) && !e.requires && !lockIds.has(e.id)) errors.push(`${at}: never handed over (no #evidence:${e.id} in the story, no requires, and no lock names it)`);
+    // Presented evidence is reached where it lives (a photo, an app, an album, a page): checkVisual checks the place.
+    if (!def.handed.includes(e.id) && !e.requires && !lockIds.has(e.id) && !placeKind(e.presentation)) errors.push(`${at}: never handed over (no #evidence:${e.id} in the story, no requires, no lock names it, no presentation)`);
   }
   for (const c of def.clues) needArt(c.art, `clue "${c.id}"`);
 
@@ -213,6 +215,8 @@ export async function checkCase(def: CaseDef, opts: CheckOptions = {}): Promise<
   }
   // The phone: apps, threads, wallpaper, browser pages, #thread and #link targets.
   errors.push(...checkPhone(def));
+  // Visual evidence v4: presentations (where each item lives), doors, leads and #lead tags.
+  errors.push(...checkVisual(def, scanTags(def.story)));
   for (const c of def.clues) if (!given.has(c.id)) errors.push(`clue "${c.id}" is never given (no evidence lists it, no #clue tag)`);
 
   // Cutscenes: format, and every art key, voice clip, sound, track, effect and motion they name.
@@ -287,10 +291,8 @@ export async function playthrough(def: CaseDef, solutions: Solutions, strategy: 
   return { session: s, log, error: 'did not finish in 300 steps' };
 }
 
-/** Evidence ids that a lock names: phone.locks, album locks and page locks. */
+/** Evidence ids that a lock names: phone.locks, album locks and page locks, and evidence presented as one. */
 export function lockEvidence(def: CaseDef): Set<string> {
-  const ids = new Set<string>(Object.values(def.phone?.locks ?? {}));
-  for (const a of def.phone?.albums ?? []) if (a.lock) ids.add(a.lock);
-  for (const p of def.phone?.browser?.pages ?? []) if (p.lock) ids.add(p.lock);
-  return ids;
+  const pl = placeLocks(def);
+  return new Set<string>([...Object.values(pl.apps), ...Object.values(pl.albums), ...Object.values(pl.pages)]);
 }

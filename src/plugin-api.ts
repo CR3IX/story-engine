@@ -75,3 +75,10 @@ export { Sheet, LockerPicker, LockerCard, LockedBanner, useCountdown } from './b
 export { lockerItems, visibleTerms, gateHolds, type LockerItem } from './engine/runtime';
 export { lockoutFrom, type Lockout } from './engine/guard';
 export type { TermDef, ArchiveDef, ArchiveRecord } from './engine/types';
+// Visual evidence v4 pieces: a plug-in kind with layout "visual" gets both presentations (phone and board) from the
+// shell; these let it draw its picture and input like the core visual kinds.
+export { Picture, Rings, Ripple, Wants, Line, RegionShape, pictureSvg, regionAt, unitOf } from './blocks/evidence/visual/ui';
+export { ExamineMark, ExamineCard, LeadChips } from './blocks/ui/Examine';
+export { VISUAL_LOGIC, rulesOf, formatWants, type VisualFields, type InspectConfig, type VisualUnlockConfig, type CompareKindConfig, type SequenceConfig, type MatchConfig } from './blocks/evidence/visual/logic';
+export { placeOf, leadPlace, openLeads, visibleLeads, doorOf, type Place } from './engine/visual';
+export type { Presentation, DoorDef, LeadDef } from './engine/types';

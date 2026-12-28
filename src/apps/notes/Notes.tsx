@@ -2,7 +2,7 @@
  * Notes: the clue sheet. Every clue found stays here until the case is closed, with the case so far
  * (chapter recaps) and what to do next.
  */
-import { useEffect } from 'react';
+import { useEffect, type ComponentType } from 'react';
 import type { AppProps, BadgeProps } from '../../phone/types';
 import { AppScreen } from '../../phone/AppScreen';
 import { finalEvidence, status, visibleClues, visibleTerms } from '../../engine/runtime';
@@ -10,11 +10,63 @@ import { Art } from '../../blocks/ui/Art';
 import { TermText } from '../../blocks/ui/Terms';
 import { hostApp } from '../evidence/Evidence';
 import type { TermDef } from '../../engine/types';
+import { leadPlace, visibleLeads } from '../../engine/visual';
 
 export const notesBadge = (p: BadgeProps) => {
   const from = p.phone.seen('notes');
   return Object.values(p.save.clues).filter((at) => at >= from && at < p.save.delivered).length;
 };
+
+/**
+ * Notes > Open leads: every pointer the player has been given and not yet followed through, with the icon of the
+ * app it points into and who gave it. A tap opens the exact place. Leads clear when their evidence is solved.
+ */
+function OpenLeads({ phone, ctx, save }: Pick<AppProps, 'phone' | 'ctx' | 'save'>) {
+  const def = ctx.def;
+  const open = visibleLeads(def, save).filter((x) => x.open);
+  if (!open.length) return null;
+  return (
+    <section className="note leads">
+      <h3>
+        Open leads <span className="muted">{open.length}</span>
+      </h3>
+      <ul className="leadlist">
+        {open
+          .slice()
+          .reverse()
+          .map(({ lead, at }) => {
+            const place = leadPlace(def, lead, phone.setup.apps);
+            const appId = place?.app ?? 'evidence';
+            const app = def.registry.app(appId);
+            const icon = phone.setup.icons[appId] ?? app?.icon;
+            const Icon = typeof icon === 'string' || !icon ? null : (icon as ComponentType);
+            const e = at >= 0 ? save.feed[at] : undefined;
+            const from = e && e.k === 'beat' ? ('me' in e.tags || 'note' in e.tags || !e.tags.speaker ? 'Your note' : `From ${ctx.character(e.tags.speaker).name}`) : 'From what you just found';
+            return (
+              <li key={lead.id}>
+                <button className="leaditem" onClick={() => place && phone.open(place.app, place.params)} disabled={!place}>
+                  <span className={`apptile mini apptile-${appId}`} style={app?.tint && typeof icon !== 'string' ? { background: app.tint } : undefined} aria-hidden="true">
+                    {typeof icon === 'string' ? <Art src={icon} /> : Icon ? <Icon /> : null}
+                  </span>
+                  <span className="leadtext">
+                    <strong>
+                      <TermText text={lead.text} />
+                    </strong>
+                    <span className="muted">
+                      {from} · {phone.setup.names[appId] ?? app?.name ?? appId}
+                    </span>
+                  </span>
+                  <span className="leadgo" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+      </ul>
+    </section>
+  );
+}
 
 /** Category headings for the word list (any other kind shows as written). */
 const KIND_TITLE: Record<string, string> = { person: 'People', place: 'Places', time: 'Times', object: 'Things', word: 'Words' };
@@ -36,8 +88,11 @@ export function NotesApp(props: AppProps) {
   const fin = finalEvidence(def);
   const open = def.evidence.filter((e) => status(e, save) === 'open' && e.id !== fin?.id);
   const finOpen = !!fin && status(fin, save) === 'open';
+  const facts = clues.filter((c) => c.fact);
+  const cards = clues.filter((c) => !c.fact);
   return (
     <AppScreen className="notesapp" large="Notes" title="Notes">
+      {!save.finishedAt && <OpenLeads phone={phone} ctx={ctx} save={save} />}
       {!save.finishedAt && (finOpen || open.length > 0) && (
         <section className="note todo">
           <h3>To do</h3>
@@ -67,8 +122,20 @@ export function NotesApp(props: AppProps) {
             {clues.length} of {def.clues.length}
           </span>
         </h3>
+        {facts.length > 0 && (
+          <ul className="factlist">
+            {facts.map((c) => (
+              <li key={c.id}>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <span>
+                  <TermText text={c.fact!} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="cluesheet">
-          {clues.map((c) => (
+          {cards.map((c) => (
             <article key={c.id} className="cluecard">
               {c.art && <Art src={def.assets.art[c.art]} className="clueart" />}
               <strong>{c.title}</strong>

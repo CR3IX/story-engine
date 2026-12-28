@@ -39,10 +39,11 @@ let failed = r.errors.length > 0;
 for (const strategy of ['first', 'last'] as const) {
   const p = await playthrough(def, sol, strategy);
   const s = p.session.save;
-  const ok = !p.error && !!s.finishedAt;
+  // A case released chapter by chapter ends at its release stop ("Chapter N coming soon").
+  const ok = !p.error && (!!s.finishedAt || p.stoppedAt !== undefined);
   failed ||= !ok;
   console.log(
-    `  playthrough (${strategy} choices): ${p.error ?? (ok ? 'finished' : 'did not finish')}; solved ${Object.keys(s.solved).length}/${def.evidence.length}, clues ${Object.keys(s.clues).length}/${def.clues.length}, cutscenes [${s.cutscenes.join(', ')}]`,
+    `  playthrough (${strategy} choices): ${p.error ?? (ok ? (p.stoppedAt !== undefined ? `reached the chapter ${p.stoppedAt} stop` : 'finished') : 'did not finish')}; solved ${Object.keys(s.solved).length}/${def.evidence.length}, clues ${Object.keys(s.clues).length}/${def.clues.length}, cutscenes [${s.cutscenes.join(', ')}]`,
   );
 }
 process.exit(failed ? 1 : 0);

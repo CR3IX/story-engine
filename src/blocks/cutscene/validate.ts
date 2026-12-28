@@ -4,7 +4,7 @@
  * (tools/checkCase.ts) runs it with what it knows about shared audio.
  */
 import type { CaseDef } from '../../engine/types';
-import type { CutsceneDef, Shot } from './schema';
+import type { CutsceneDef, Shot, SoundCue } from './schema';
 import { CORE_EFFECTS, CORE_MOTIONS } from './effects';
 import { TRANSITIONS } from './timeline';
 
@@ -25,6 +25,7 @@ export function checkCutscenes(def: CaseDef, env: CutsceneEnv = {}): { errors: s
   const knownSound = (id: string) => !!def.assets.sfx[id] || reg.sound(id) !== undefined || !!env.sharedSound?.(id);
   const knownEffect = (id: string) => id in CORE_EFFECTS || reg.extension('cutscene.effect', id) !== undefined;
   const knownMotion = (id: string) => id in CORE_MOTIONS || reg.extension('cutscene.motion', id) !== undefined;
+  let bpm: number | undefined;
   const speakers = new Set([...Object.keys(def.characters ?? {}), ...Object.keys(def.voices ?? {})]);
 
   if (def.openingCutscene && !all[def.openingCutscene]) errors.push(`openingCutscene "${def.openingCutscene}": no such cutscene`);
@@ -63,6 +64,9 @@ export function checkCutscenes(def: CaseDef, env: CutsceneEnv = {}): { errors: s
       }
     }
     for (const e of cs.effects ?? []) if (!knownEffect(e?.id)) errors.push(`${at}: unknown effect "${e?.id}"`);
+    if (cs.bpm !== undefined && (!isNum(cs.bpm) || cs.bpm < 20 || cs.bpm > 300)) errors.push(`${at}: bpm should be 20 to 300`);
+    bpm = cs.bpm;
+    for (const b of cs.ambience ?? []) for (const k of ['lowpass', 'highpass'] as const) if (b?.[k] !== undefined && (!isNum(b[k]) || b[k]! < 20 || b[k]! > 20000)) errors.push(`${at} ambience "${b.id}": ${k} should be 20 to 20000 Hz`);
     cs.shots.forEach((shot, i) => checkShot(shot, `${at} shot ${ids[i]}`, i));
   }
 
@@ -76,10 +80,18 @@ export function checkCutscenes(def: CaseDef, env: CutsceneEnv = {}): { errors: s
       const w = `${at} layer ${j + 1}`;
       if (!l.art && !l.fill) errors.push(`${w}: needs "art" or "fill"`);
       if (l.art && !def.assets.art[l.art]) errors.push(`${w}: art "${l.art}" not found in assets/art/`);
-      if (l.depth !== undefined && (!isNum(l.depth) || l.depth < 0 || l.depth > 2)) errors.push(`${w}: depth should be 0 (far) to 1 (near), at most 2`);
+      if (l.depth !== undefined && (!isNum(l.depth) || l.depth < 0 || l.depth > 3)) errors.push(`${w}: depth should be 0 (far) to 1 (moves with the camera), up to 3 for things passing the lens`);
       if (l.box && !['x', 'y', 'w', 'h'].every((k) => isNum((l.box as any)[k]))) errors.push(`${w}: box needs numbers x, y, w, h (percent)`);
-      const m = typeof l.motion === 'string' ? l.motion : l.motion?.id;
-      if (m && !knownMotion(m)) errors.push(`${w}: unknown motion "${m}"`);
+      for (const mo of Array.isArray(l.motion) ? l.motion : l.motion ? [l.motion] : []) {
+        const m = typeof mo === 'string' ? mo : mo?.id;
+        if (!m || !knownMotion(m)) errors.push(`${w}: unknown motion "${m}"`);
+      }
+      if (typeof l.soft === 'string' && !def.assets.art[l.soft]) errors.push(`${w}: soft art "${l.soft}" not found in assets/art/`);
+      if (typeof l.soft === 'number' && (!isNum(l.soft) || l.soft < 0 || l.soft > 60)) errors.push(`${w}: soft blur should be 0 to 60 px`);
+      if (l.focus && l.soft === undefined) errors.push(`${w}: "focus" needs a "soft" version (an art key or a blur radius)`);
+      if (l.focus && [l.focus.from, l.focus.to].some((v) => v !== undefined && (!isNum(v) || v < 0 || v > 1))) errors.push(`${w}: focus from / to are softness 0 (sharp) to 1 (soft)`);
+      if (l.haze && l.haze.amount !== undefined && (!isNum(l.haze.amount) || l.haze.amount < 0 || l.haze.amount > 1)) errors.push(`${w}: haze amount should be 0 to 1`);
+      for (const c of Array.isArray(l.sfx) ? l.sfx : l.sfx ? [l.sfx] : []) cueCheck(c, w);
     });
     (shot.lines ?? []).forEach((l, j) => {
       const w = `${at} line ${j + 1}`;
@@ -89,7 +101,27 @@ export function checkCutscenes(def: CaseDef, env: CutsceneEnv = {}): { errors: s
       if (l.voice && !l.speaker && !def.voices?.['*']) errors.push(`${w}: a voiced line needs a "speaker" (or a "*" voice in case.json)`);
       if (l.speaker && !speakers.has(l.speaker) && l.voice) errors.push(`${w}: speaker "${l.speaker}" has no voice in case.json "voices"`);
     });
-    for (const c of shot.sfx ?? []) if (!c?.id || !knownSound(c.id)) errors.push(`${at}: unknown sound "${c?.id}" (case assets/sfx/, a plug-in sound, or public/audio/sfx/)`);
+    function cueCheck(c: SoundCue | undefined, where: string, music = false) {
+      if (!c?.id) return errors.push(`${where}: a sound cue needs an "id"`);
+      if (music) {
+        if (!def.assets.music[c.id] && !env.sharedMusic?.(c.id)) errors.push(`${where}: unknown score cue "${c.id}" (case assets/music/ or public/audio/music/)`);
+      } else if (!knownSound(c.id)) errors.push(`${where}: unknown sound "${c.id}" (case assets/sfx/, a plug-in sound, or public/audio/sfx/)`);
+      if (c.beat !== undefined && !bpm) errors.push(`${where}: cue "${c.id}" is placed on a beat but the cutscene has no "bpm"`);
+      if (c.align !== undefined && c.align !== 'start' && c.align !== 'end') errors.push(`${where}: cue "${c.id}" align should be "start" or "end"`);
+      for (const k of ['lowpass', 'highpass'] as const) if (c[k] !== undefined && (!isNum(c[k]) || c[k]! < 20 || c[k]! > 20000)) errors.push(`${where}: cue "${c.id}" ${k} should be 20 to 20000 Hz`);
+    }
+    for (const c of shot.sfx ?? []) cueCheck(c, at);
+    for (const c of shot.score ?? []) cueCheck(c, at, true);
+    for (const k of ['stinger', 'riser'] as const) {
+      const v = shot.in?.[k];
+      if (v !== undefined) cueCheck(typeof v === 'string' ? { id: v } : v, `${at} transition ${k}`);
+    }
+    for (const e of shot.effects ?? []) for (const c of Array.isArray(e.sfx) ? e.sfx : e.sfx ? [e.sfx] : []) cueCheck(c, `${at} effect ${e.id}`);
+    if (shot.beats !== undefined && (!isNum(shot.beats) || shot.beats <= 0)) errors.push(`${at}: beats must be a positive number`);
+    if (shot.beats !== undefined && !bpm) errors.push(`${at}: "beats" needs the cutscene's "bpm"`);
+    const keys = shot.camera?.keys;
+    if (keys !== undefined && (!Array.isArray(keys) || keys.some((k) => !isNum(k?.at)))) errors.push(`${at}: camera keys need an "at" (ms from the shot start) each`);
+    if (shot.camera?.handheld !== undefined && (!isNum(shot.camera.handheld) || shot.camera.handheld < 0 || shot.camera.handheld > 5)) errors.push(`${at}: handheld is percent of the frame, 0 to 5`);
     for (const t of shot.type ?? []) {
       if (!t.text) errors.push(`${at}: typed text needs "text"`);
       if (t.sound && !knownSound(t.sound)) errors.push(`${at}: unknown typing sound "${t.sound}"`);

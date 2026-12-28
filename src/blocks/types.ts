@@ -29,6 +29,13 @@ export interface BlockContext {
   openRecord?(id: string): void;
   /** URL of a sound by id (case sfx or the shared kit), for players that need a URL. */
   soundUrl?(id: string): string | undefined;
+  /** Swaps the screen on top for another (phone shell only), e.g. a solved lock giving way to its album. */
+  replaceApp?(app: string, params?: Record<string, unknown>): void;
+  /**
+   * Phone shell: after a solve, takes the player through the evidence's door (docs/visual-evidence-v4.md):
+   * the unlocked place, the conversation the next line arrives in, or back so a call can ring.
+   */
+  openDoor?(evidenceId: string): void;
 }
 
 export type BeatEntry = Entry & { k: 'beat' };
@@ -79,6 +86,10 @@ export interface EvidenceViewProps<C = any> {
   triesLeft?: number;
   /** Full-layout views: leave the evidence (back to where it was opened). */
   onBack?(): void;
+  /** Visual kinds: "phone" (where the puzzle lives, compact) or "board" (laid out on its own board). */
+  mode?: 'phone' | 'board';
+  /** What the input wants ("4 digits", "Tap 1 detail"), from the kind or the config's "wants". */
+  wants?: string;
 }
 
 export type { Beat };

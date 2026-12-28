@@ -131,7 +131,7 @@ interface RiddleDraft {
 export const riddleKeys = (c: { format?: string; keys?: 'digits' | 'letters' }) =>
   c.keys ?? (/^[\s_:./-]*$/.test(c.format ?? '') && /:/.test(c.format ?? '') ? 'digits' : 'letters');
 
-export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answer, draft, setDraft, submit }) => {
+export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answer, draft, setDraft, submit, mode }) => {
   const c = evidence.config;
   const d: RiddleDraft = draft && typeof draft === 'object' ? (draft as RiddleDraft) : {};
   const format = c.format ?? '_ _ _ _ _';
@@ -217,7 +217,8 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answ
           ))}
         </div>
       )}
-      <RuleCards />
+      {/* On a visual board the shell shows the rule cards. */}
+      {!mode && <RuleCards />}
       <AnswerSlots format={format} keys={keys} value={text} onChange={(v) => set({ text: v })} onSubmit={tryIt} solved={solved} />
       {!solved && (
         <button className="primary" disabled={text.length < fmt.count} onClick={tryIt}>

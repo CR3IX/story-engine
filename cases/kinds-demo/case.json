@@ -4,7 +4,7 @@
     "id": "kinds-demo",
     "version": 1,
     "title": "The Night Line (kinds demo)",
-    "blurb": "A tiny sample that shows every v3 evidence kind: search, unlock, contradiction, timeline, trace and the case file, plus term collection and message forensics.",
+    "blurb": "A tiny sample that shows every evidence kind: v3 (search, unlock, contradiction, timeline, trace, the case file, terms and message forensics) and the v4 visual kinds (inspect, visual-unlock, compare, sequence, match, riddle-board) in the phone and on a board, with leads and doors.",
     "minutes": [
       5,
       10
@@ -42,6 +42,12 @@
       "name": "Marek Lind",
       "art": "kd_marek",
       "role": "Ruth's ex"
+    },
+    "Iris": {
+      "name": "Iris Vale",
+      "art": "kd_iris",
+      "role": "Scene photographer",
+      "color": "#ffcf6b"
     }
   },
   "voices": {
@@ -51,6 +57,7 @@
     "apps": [
       "messages",
       "archive",
+      "browser",
       "photos",
       "notes",
       "evidence",
@@ -77,8 +84,49 @@
           "kd_stairs"
         ],
         "lock": "phone_lock"
+      },
+      {
+        "id": "kitchen",
+        "title": "Kitchen",
+        "photos": [
+          "kd_fridge",
+          "kd_list"
+        ]
       }
-    ]
+    ],
+    "browser": {
+      "home": "cctv.lindencourt.example/hall",
+      "bookmarks": [
+        "cctv.lindencourt.example/hall"
+      ],
+      "pages": [
+        {
+          "url": "cctv.lindencourt.example/hall",
+          "site": "Linden Court cameras",
+          "title": "Camera 1: the hall",
+          "keywords": [
+            "cctv",
+            "camera",
+            "hall"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Camera 1 · Hall"
+            },
+            {
+              "type": "text",
+              "text": "Residents' camera portal. Stills are kept for fourteen days."
+            },
+            {
+              "type": "image",
+              "art": "kd_hall_thu",
+              "caption": "Thursday, 23:00"
+            }
+          ]
+        }
+      ]
+    }
   },
   "terms": [
     {
@@ -206,6 +254,42 @@
       "id": "sparrow_is",
       "title": "Sparrow is Daniel",
       "text": "The misspelling and the house Wi-Fi both point to Daniel."
+    },
+    {
+      "id": "wet",
+      "title": "A wet umbrella",
+      "text": "A dripping umbrella by the kitchen door at 23:30, under a clear sky.",
+      "fact": "A wet umbrella stood by her door on a dry night: someone came in from outside."
+    },
+    {
+      "id": "code",
+      "title": "Her browser code",
+      "text": "Ruth kept her codes on the fridge, in shopping-list order.",
+      "fact": "Ruth's browser code was on the fridge, read in shopping-list order."
+    },
+    {
+      "id": "inside",
+      "title": "Chain off, boots in",
+      "text": "Thursday 23:00: the door chain is off and a man's boots are on the rack.",
+      "fact": "Thursday 23:00: the chain was off and a man's boots were by the door."
+    },
+    {
+      "id": "order",
+      "title": "The stairwell",
+      "text": "Someone came in, the stair light went on, and they climbed to the top. The daylight still is from another day.",
+      "fact": "Someone came in, switched on the stair light and climbed; the daylight still was another day."
+    },
+    {
+      "id": "rooms",
+      "title": "Where she talked",
+      "text": "Her voice notes were recorded in the kitchen, the conservatory and the bedroom.",
+      "fact": "Her voice notes came from the kitchen, the conservatory and the bedroom."
+    },
+    {
+      "id": "word",
+      "title": "Her list",
+      "text": "The first letters of her shopping list spell SPARROW.",
+      "fact": "Her own shopping list spells SPARROW."
     }
   ],
   "evidence": [
@@ -418,6 +502,421 @@
       ]
     },
     {
+      "id": "kitchen",
+      "kind": "inspect",
+      "title": "Ruth's kitchen, 23:30",
+      "prompt": "It hadn't rained all day. What doesn't belong?",
+      "presentation": {
+        "photo": "kd_kitchen",
+        "note": "This photo bothers me. Something by the door."
+      },
+      "config": {
+        "picture": "@art:kd_kitchen",
+        "question": "It hadn't rained all day. What doesn't belong?",
+        "count": 1,
+        "miss": "Nothing there. Look again.",
+        "regions": [
+          {
+            "id": "umbrella",
+            "label": "the umbrella",
+            "x": 668,
+            "y": 500,
+            "w": 104,
+            "h": 248
+          },
+          {
+            "id": "kettle",
+            "label": "the kettle",
+            "x": 78,
+            "y": 370,
+            "w": 172,
+            "h": 102,
+            "response": "A kettle, cold. Nothing odd about it."
+          },
+          {
+            "id": "bowl",
+            "label": "the fruit bowl",
+            "x": 470,
+            "y": 410,
+            "w": 160,
+            "h": 62,
+            "response": "Just fruit."
+          },
+          {
+            "id": "clock",
+            "label": "the clock",
+            "cx": 170,
+            "cy": 150,
+            "r": 62,
+            "response": "The clock is right: half past eleven."
+          },
+          {
+            "id": "calendar",
+            "label": "the calendar",
+            "x": 614,
+            "y": 104,
+            "w": 92,
+            "h": 112,
+            "response": "An ordinary calendar."
+          },
+          {
+            "id": "window",
+            "label": "the window",
+            "x": 324,
+            "y": 74,
+            "w": 262,
+            "h": 212,
+            "response": "A clear night. Not a cloud. Keep looking."
+          },
+          {
+            "id": "keys",
+            "label": "the keys",
+            "x": 710,
+            "y": 222,
+            "w": 38,
+            "h": 68,
+            "response": "Her keys, on their hook."
+          },
+          {
+            "id": "door",
+            "label": "the door",
+            "x": 760,
+            "y": 150,
+            "w": 200,
+            "h": 600,
+            "response": "The door is shut. What's beside it?"
+          }
+        ]
+      },
+      "answerHash": "9771e4a0ddc40b137d7a915b68631f42504a787491f6cacf2edfd7cf803d42f3",
+      "clues": [
+        "wet"
+      ],
+      "door": {
+        "kind": "voice"
+      },
+      "hints": [
+        "Look at the window first: what was the weather?",
+        "Now look for something that only makes sense if it was raining.",
+        "Look at the floor by the door."
+      ]
+    },
+    {
+      "id": "fridge_lock",
+      "kind": "visual-unlock",
+      "title": "Ruth's browser",
+      "prompt": "Her browser wants a four-digit code. She kept codes on the fridge.",
+      "presentation": {
+        "app": "browser",
+        "note": "Her browser wants a code. She said she kept codes on the fridge."
+      },
+      "requires": {
+        "evidence": [
+          "kitchen"
+        ]
+      },
+      "config": {
+        "lock": "pin",
+        "length": 4,
+        "picture": "@art:kd_fridge",
+        "pictureLabel": "Ruth's fridge (Photos, Kitchen album)",
+        "owner": "Browser",
+        "title": "Enter code",
+        "wallpaper": "@art:kd_fridge",
+        "tries": 3,
+        "cooldown": 30
+      },
+      "answerHash": "d25c0e900073c899e69f1493beb864192ed5f834fe574c2f6d15565217a056b5",
+      "clues": [
+        "code"
+      ],
+      "door": {
+        "lead": "cctv"
+      },
+      "hints": [
+        "Each number on the fridge sits under a fruit magnet.",
+        "The shopping list puts the fruit in an order.",
+        "Read the numbers in the order the list names their fruit: pears first."
+      ]
+    },
+    {
+      "id": "hallway",
+      "kind": "compare",
+      "title": "The hall camera",
+      "prompt": "Monday and Thursday, same camera, same time. What changed? Find two.",
+      "presentation": {
+        "page": "cctv.lindencourt.example/hall",
+        "lock": false,
+        "marker": "Two nights, one camera",
+        "note": "Same camera, Monday and Thursday. What's different?"
+      },
+      "requires": {
+        "evidence": [
+          "fridge_lock"
+        ]
+      },
+      "config": {
+        "pictures": [
+          {
+            "art": "@art:kd_hall_mon",
+            "label": "Monday"
+          },
+          {
+            "art": "@art:kd_hall_thu",
+            "label": "Thursday"
+          }
+        ],
+        "modes": [
+          "slider",
+          "side",
+          "onion",
+          "flicker"
+        ],
+        "count": 2,
+        "question": "Monday and Thursday, 23:00. What changed? Find two.",
+        "miss": "That looks the same on both nights.",
+        "regions": [
+          {
+            "id": "chain",
+            "label": "the door chain",
+            "x": 580,
+            "y": 278,
+            "w": 120,
+            "h": 112
+          },
+          {
+            "id": "boots",
+            "label": "the boots",
+            "x": 238,
+            "y": 568,
+            "w": 132,
+            "h": 78
+          },
+          {
+            "id": "frame",
+            "label": "the picture",
+            "x": 134,
+            "y": 164,
+            "w": 182,
+            "h": 132,
+            "response": "The same picture both nights."
+          },
+          {
+            "id": "lamp",
+            "label": "the lamp",
+            "x": 828,
+            "y": 100,
+            "w": 64,
+            "h": 90,
+            "response": "The lamp is on both nights."
+          },
+          {
+            "id": "plant",
+            "label": "the plant",
+            "x": 828,
+            "y": 378,
+            "w": 94,
+            "h": 186,
+            "response": "The plant hasn't moved."
+          },
+          {
+            "id": "mat",
+            "label": "the doormat",
+            "x": 514,
+            "y": 574,
+            "w": 232,
+            "h": 52,
+            "response": "The mat is where it always is."
+          }
+        ]
+      },
+      "answerHash": "f3ac394eba1244cf4ff46010983b5566a3d876ca8d0ec49f09be0c33d30f19c8",
+      "clues": [
+        "inside"
+      ],
+      "door": {
+        "kind": "call"
+      },
+      "hints": [
+        "Use the slider and drag it slowly across the door.",
+        "One change is on the door itself, one is low on the left.",
+        "Look at the chain on the door and at the shoe rack."
+      ]
+    },
+    {
+      "id": "stills",
+      "kind": "sequence",
+      "title": "Stairwell stills",
+      "prompt": "Put the stills from that night in order. One isn't from that night.",
+      "config": {
+        "items": [
+          {
+            "id": "a",
+            "art": "@art:kd_still_a",
+            "label": "Still 1"
+          },
+          {
+            "id": "b",
+            "art": "@art:kd_still_b",
+            "label": "Still 2"
+          },
+          {
+            "id": "c",
+            "art": "@art:kd_still_c",
+            "label": "Still 3"
+          },
+          {
+            "id": "d",
+            "art": "@art:kd_still_d",
+            "label": "Still 4"
+          },
+          {
+            "id": "e",
+            "art": "@art:kd_still_e",
+            "label": "Still 5"
+          }
+        ],
+        "start": [
+          "c",
+          "e",
+          "a",
+          "d",
+          "b"
+        ],
+        "slots": [
+          "First",
+          "Second",
+          "Third",
+          "Last"
+        ],
+        "odd": true,
+        "oddLabel": "Not from that night",
+        "question": "Put that night in order. One still is from another day.",
+        "slotHashes": [
+          "ac63266299a412d335b6c7fba9bb7764986b9d399aa4100217613a2a3d754ff6",
+          "393757032b9494dc41b53a03d2ae303433968b1a5380dea6b693532129d260ef",
+          "5adc373d807c7bc706eba84453a2049601e3d7fd6ec0d67bff5c55f3adc69304",
+          "6aa1f825f0c97ee50cacd616734254c5bedad65d96072c889507bfd5215b06dd"
+        ]
+      },
+      "answerHash": "6131f57659d1139d04cbff217dc9843266c5ef01df140f8c48bbd70d99fc1ada",
+      "clues": [
+        "order"
+      ],
+      "door": {
+        "kind": "voice"
+      },
+      "hints": [
+        "One still is full of daylight.",
+        "Watch the stair light and the front door.",
+        "The door is open and the light off before anyone climbs; then the figure goes up step by step."
+      ]
+    },
+    {
+      "id": "voices",
+      "kind": "match",
+      "title": "Her voice notes",
+      "prompt": "Match each voice note to the room it was recorded in, by what you hear behind her voice.",
+      "config": {
+        "left": [
+          {
+            "id": "v_kettle",
+            "art": "@art:kd_wave_kettle",
+            "label": "Note 1",
+            "caption": "21:58 · a rising whistle"
+          },
+          {
+            "id": "v_rain",
+            "art": "@art:kd_wave_rain",
+            "label": "Note 2",
+            "caption": "22:31 · drumming on glass"
+          },
+          {
+            "id": "v_bell",
+            "art": "@art:kd_wave_bell",
+            "label": "Note 3",
+            "caption": "23:00 · a bell, far off"
+          }
+        ],
+        "right": [
+          {
+            "id": "kitchen",
+            "art": "@art:kd_room_kitchen",
+            "label": "Kitchen"
+          },
+          {
+            "id": "glass",
+            "art": "@art:kd_room_glass",
+            "label": "Conservatory"
+          },
+          {
+            "id": "church",
+            "art": "@art:kd_room_church",
+            "label": "Bedroom"
+          },
+          {
+            "id": "bath",
+            "art": "@art:kd_room_bath",
+            "label": "Bathroom"
+          }
+        ],
+        "leftTitle": "Voice notes",
+        "rightTitle": "Rooms",
+        "question": "Which room was each note recorded in?",
+        "pairHashes": {
+          "v_kettle": "5dd0ca72d6bf71e091f2acb161b0933ebfeef0e92c4948f7d79994bd2bdaf317",
+          "v_rain": "1dbb131b96e51d17053f4e7f120521c2a7ddcbfc269930cfd7f8f7257d26b98c",
+          "v_bell": "77db06aea77b7ef2afc467084ea861026294b602d9474796fc1828a62cdfba7a"
+        }
+      },
+      "answerHash": "078dc6bd3b576d8a7acc860080c1692092d297bb026b615f132bc3c433f4fbfd",
+      "clues": [
+        "rooms"
+      ],
+      "door": {
+        "kind": "lead",
+        "lead": "list"
+      },
+      "hints": [
+        "Each note's background layer has a picture of what you hear.",
+        "Find the room where that sound would be.",
+        "Whistle: the stove. Rain on glass: the glass roof. A bell: the window facing the church tower."
+      ]
+    },
+    {
+      "id": "note",
+      "kind": "riddle-board",
+      "title": "Her shopping list",
+      "prompt": "Ruth's last shopping list. What does it say?",
+      "presentation": {
+        "album": "kitchen",
+        "lock": false,
+        "note": "Her shopping list from Thursday. Some letters are in red."
+      },
+      "requires": {
+        "evidence": [
+          "voices"
+        ]
+      },
+      "config": {
+        "scene": "@art:kd_list",
+        "format": "_ _ _ _ _ _ _",
+        "question": "What does her list spell?"
+      },
+      "answerHash": "756a6ff0559cec6dd1703dc88e72d446b7366026ebcb6284a1336de0e901dc51",
+      "clues": [
+        "word"
+      ],
+      "door": {
+        "kind": "voice"
+      },
+      "hints": [
+        "Not every letter is the same colour.",
+        "Read only the red letters.",
+        "Read the red first letters from top to bottom."
+      ]
+    },
+    {
       "id": "file",
       "kind": "casefile",
       "final": true,
@@ -429,7 +928,13 @@
           "album",
           "awake",
           "gap",
-          "sparrow_is"
+          "sparrow_is",
+          "wet",
+          "code",
+          "inside",
+          "order",
+          "rooms",
+          "word"
         ]
       },
       "config": {
@@ -471,6 +976,34 @@
         "Sparrow is Daniel; the times are in the timeline.",
         "Daniel, Sparrow; 23:39, 23:48; blue tin."
       ]
+    }
+  ],
+  "leads": [
+    {
+      "id": "fridge",
+      "text": "Her browser wants a code. She kept her codes on the fridge.",
+      "evidence": "fridge_lock"
+    },
+    {
+      "id": "fridge_photo",
+      "text": "The fridge is in her Kitchen album.",
+      "open": {
+        "app": "photos",
+        "params": {
+          "album": "kitchen"
+        }
+      },
+      "until": "evidence:fridge_lock"
+    },
+    {
+      "id": "cctv",
+      "text": "Her last page: the building's camera site.",
+      "evidence": "hallway"
+    },
+    {
+      "id": "list",
+      "text": "Look at her Kitchen album again: the shopping list.",
+      "evidence": "note"
     }
   ]
 }

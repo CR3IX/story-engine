@@ -1,0 +1,27 @@
+<svg viewBox="0 0 1000 750" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="hv" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#0000"/><stop offset="1" stop-color="#000a"/></radialGradient></defs>
+<rect width="1000" height="750" fill="#53604f"/>
+<path d="M0 560L1000 560L1000 750L0 750z" fill="#3d473b"/>
+<g stroke="#46523f" stroke-width="3"><path d="M0 560L-300 750"/><path d="M110 560L-124 750"/><path d="M220 560L52 750"/><path d="M330 560L228 750"/><path d="M440 560L404 750"/><path d="M550 560L580 750"/><path d="M660 560L756 750"/><path d="M770 560L932 750"/><path d="M880 560L1108 750"/><path d="M990 560L1284 750"/></g>
+<!-- door -->
+<rect x="520" y="140" width="220" height="420" fill="#6f7a66" stroke="#2c3329" stroke-width="6"/>
+<rect x="545" y="170" width="170" height="110" fill="#8a9585"/>
+<circle cx="560" cy="380" r="10" fill="#cfd8cf"/>
+<path d="M600 300q40 22 80 0" stroke="#cfd8cf" stroke-width="6" fill="none"/><circle cx="600" cy="300" r="7" fill="#cfd8cf"/><circle cx="680" cy="300" r="7" fill="#cfd8cf"/>
+<!-- picture frame -->
+<rect x="140" y="170" width="170" height="120" fill="#2c3329"/><rect x="152" y="182" width="146" height="96" fill="#7e8d78"/><path d="M152 278l50-50 40 30 30-20 26 40z" fill="#5b6a55"/>
+<!-- lamp -->
+<rect x="840" y="110" width="40" height="70" rx="6" fill="#cfd8cf"/><path d="M860 180v40" stroke="#2c3329" stroke-width="5"/><ellipse cx="860" cy="250" rx="60" ry="22" fill="#d9e2d4" opacity=".25"/>
+<!-- plant -->
+<path d="M840 560h70l-10-70h-50z" fill="#2c3329"/><g fill="#8fa57f"><path d="M875 490c-40-30-50-80-30-90 10 30 30 50 30 90z"/><path d="M875 490c40-40 50-80 30-100-10 40-30 60-30 100z"/><path d="M875 490c0-40 10-80 0-110-14 30-14 70 0 110z"/></g>
+<!-- shoe rack -->
+<rect x="200" y="560" width="200" height="16" fill="#2c3329"/><rect x="200" y="640" width="200" height="16" fill="#2c3329"/>
+<path d="M210 576v64M390 576v64" stroke="#2c3329" stroke-width="10"/>
+<g fill="#a4ae9c"><ellipse cx="240" cy="552" rx="26" ry="9"/><ellipse cx="300" cy="552" rx="26" ry="9"/></g>
+
+<!-- doormat -->
+<rect x="520" y="580" width="220" height="40" rx="4" fill="#4a5446"/>
+<rect width="1000" height="750" fill="url(#hv)"/>
+<g font-family="Helvetica, Arial, sans-serif" fill="#e9f3e6"><text x="26" y="44" font-size="26" font-weight="700">CAM 1 · HALL</text><text x="974" y="44" font-size="26" text-anchor="end">MON 23:00</text></g>
+<circle cx="30" cy="80" r="8" fill="#ff5a4e"/><text x="46" y="88" font-family="Helvetica, Arial, sans-serif" fill="#e9f3e6" font-size="20">REC</text>
+</svg>

@@ -14,6 +14,7 @@ import { coreSounds } from '../audio/audio';
 import { registerPhoneApps } from '../apps';
 import { registerCutsceneBlock } from './cutscene';
 import { registerV3Kinds } from './evidence/v3';
+import { registerVisualKinds } from './evidence/visual';
 
 export const coreRegistry = new Registry(undefined, 'core');
 const r = coreRegistry;
@@ -60,6 +61,10 @@ for (const [id, View] of Object.entries(views)) {
 
 // v3: detective work on the phone (search, unlock, contradiction, timeline, casefile, trace).
 registerV3Kinds(r);
+
+// v4: visual evidence with two presentations, in the phone and on a board (inspect, visual-unlock, compare,
+// sequence, match, riddle-board).
+registerVisualKinds(r);
 
 /* ---- sounds ---- */
 for (const [id, play] of Object.entries(coreSounds)) r.registerSound(id, play);

@@ -23,6 +23,6 @@ export const V3_KINDS = {
 
 export function registerV3Kinds(r: Registry) {
   for (const [id, k] of Object.entries(V3_KINDS)) {
-    r.registerEvidenceKind(id, { logic: V3_LOGIC[id], View: k.View, label: k.label, app: 'app' in k ? k.app : undefined, layout: 'full' });
+    r.registerEvidenceKind(id, { logic: V3_LOGIC[id], View: k.View, label: k.label, app: 'app' in k ? k.app : undefined, layout: 'full', lock: id === 'unlock' });
   }
 }

@@ -34,9 +34,13 @@ No engine file names a case; discovery is by folder. Never edit `src/`, `cases/i
   character too.
 - `voices`: speaker key → Kokoro voice (see below).
 - `openingCutscene`: id of `cutscenes/<id>.json`.
-- `clues`: `{ id, title, text, art? }`. Every clue must be given by some evidence or a `#clue:` tag.
+- `clues`: `{ id, title, text, fact?, art? }`. Every clue must be given by some evidence or a `#clue:` tag; every
+  evidence gives at least one. `fact` is the one line the clue sheet and the solve stamp show (no clue card).
 - `evidence`: `{ id, kind, title, prompt, thumb, config, answerHash: "", clues, hints (3-6), requires?, final?,
-  wrongFeedback?, app?, flags? }`. Exactly one `final: true`. `"@art:<key>"` strings in config resolve to art.
+  wrongFeedback?, app?, flags?, presentation?, door? }`. Exactly one `final: true` (in a partial build, none).
+  `presentation` (visual kinds): where it lives, one of `photo` / `app` / `album` / `page`, plus `note` (the
+  detective's note) and `marker`. `door`: `{ kind: voice | call | open | lead, open?, lead?, delay? }`.
+- `leads`: `[{ id, text, evidence?, open?, until? }]`, given by `#lead:<id>` on a story line or by a door. `"@art:<key>"` strings in config resolve to art.
   `app` picks where it opens (search defaults to the `archive` app, casefile to Notes); `flags` are set on solve
   (e.g. one that lets `#deleted` messages be recovered).
 - `terms`: collectible words `{ id, text, kind, aliases? }` (kinds: person, place, time, object, or any word) and
@@ -108,5 +112,6 @@ screen; photographic or painterly-realistic for photos; cinematic, low-key light
 | `npm run voices -- <id> --dry-run` | lines without a cast voice, clip id reuse |
 | `npm run hashes -- <id>` | writes answer hashes from solutions.json (needs the kinds registered) |
 | `npm test` | the case plays end to end on both choice paths, every clue collected, finale told |
+| `npx tsx tools/puzzle-checks/<id>.ts` | each puzzle's one answer, rushed readings rejected, brute-force cost, leads, doors, first-touch budget (you write it; see `sparrow.ts`) |
 | headless run, cutscene preview | layout, timing, console errors |
 | hand play, sound on, as a stranger | first touch under 60 s, no scrolling walls, nothing guessable, every hook lands |

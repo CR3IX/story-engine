@@ -1,0 +1,10 @@
+<svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg">
+<rect width="600" height="800" fill="#2a2e36"/>
+<g transform="rotate(-2 300 400)">
+<path d="M70 60h460v650l-20 10-25-12-25 12-25-12-25 12-25-12-25 12-25-12-25 12-25-12-25 12-25-12-25 12-25-12-25 12-25-12-25 12-25-12-30 10z" fill="#fbf8ef"/>
+<g stroke="#9bb4d4" stroke-width="2" opacity=".6"><path d="M70 175H530"/><path d="M70 245H530"/><path d="M70 315H530"/><path d="M70 385H530"/><path d="M70 455H530"/><path d="M70 525H530"/><path d="M70 595H530"/><path d="M70 665H530"/></g>
+<path d="M120 60v650" stroke="#e8a0a0" stroke-width="2"/>
+<text x="96" y="140" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="40" fill="#2a3a8a">Thursday</text>
+<text x="96" y="230" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="44" fill="#2a3a8a"><tspan font-weight="700" fill="#b0281e">S</tspan>alt</text><text x="96" y="300" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="44" fill="#2a3a8a"><tspan font-weight="700" fill="#b0281e">P</tspan>ears</text><text x="96" y="370" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="44" fill="#2a3a8a"><tspan font-weight="700" fill="#b0281e">A</tspan>pples</text><text x="96" y="440" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="44" fill="#2a3a8a"><tspan font-weight="700" fill="#b0281e">R</tspan>ice</text><text x="96" y="510" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="44" fill="#2a3a8a"><tspan font-weight="700" fill="#b0281e">R</tspan>ye bread</text><text x="96" y="580" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="44" fill="#2a3a8a"><tspan font-weight="700" fill="#b0281e">O</tspan>ats</text><text x="96" y="650" font-family="'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive" font-size="44" fill="#2a3a8a"><tspan font-weight="700" fill="#b0281e">W</tspan>alnuts</text>
+</g>
+</svg>

@@ -120,6 +120,9 @@ export function autoUnlock(def: CaseDef, save: CaseSave): string[] {
   const opened: string[] = [];
   for (const ev of def.evidence) {
     if (save.found[ev.id] !== undefined || def.handed.includes(ev.id) || !ev.requires) continue;
+    // Evidence that lives somewhere on the phone (a presentation) is found there, not announced (src/engine/visual.ts).
+    const p = ev.presentation;
+    if (p && (p.photo || p.app || p.album || p.page)) continue;
     if (!meets(ev.requires, save)) continue;
     save.found[ev.id] = save.feed.length;
     save.feed.push({ k: 'sys', event: 'unlock', id: ev.id });
@@ -231,7 +234,7 @@ export function lockerItems(def: CaseDef, save: CaseSave, types?: LockerItem['ty
   }
   if (want('photo'))
     for (const a of def.phone?.albums ?? [])
-      if (!a.lock || save.solved[a.lock])
+      if (!albumLock(def, a) || save.solved[albumLock(def, a)!])
         for (const art of a.photos)
           if (!pics.has(art)) {
             pics.add(art);
@@ -243,6 +246,13 @@ export function lockerItems(def: CaseDef, save: CaseSave, types?: LockerItem['ty
       if (r) out.push({ id: `rec:${r.id}`, type: 'rec', title: r.title ?? ([name(r.speaker), r.date].filter(Boolean).join(' · ') || 'Record'), text: r.text, from: r.title ? name(r.speaker) : undefined, art: r.art });
     }
   return out;
+}
+
+/** The evidence that locks an album: its own `lock`, else evidence presented on it as a lock (presentation.album). */
+export function albumLock(def: CaseDef, album: { id: string; lock?: string }): string | undefined {
+  if (album.lock) return album.lock;
+  const ev = def.evidence.find((e) => e.presentation?.album === album.id && !e.presentation.photo && (e.presentation.lock ?? !!def.registry?.evidenceKind(e.kind)?.lock));
+  return ev?.id;
 }
 
 /** Every locker id a case could ever produce (for the checker). */

@@ -1,12 +1,67 @@
 {
   "archive": "r5",
   "phone_lock": "1108",
-  "statement": { "line": "l2", "item": "msg:readlog" },
-  "night": ["call", "stairs", "sparrow", "read"],
-  "sparrow": { "$any": [
-    { "person": "Daniel", "items": ["clue:typo", "photo:kd_wifi"] },
-    { "person": "Daniel", "items": ["rec:r5", "photo:kd_wifi"] },
-    { "person": "Daniel", "items": ["clue:typo", "msg:wifi"] }
-  ] },
-  "file": { "writer": "Daniel", "handle": "Sparrow", "fell": "23:39", "read": "23:48", "hid": "blue tin" }
+  "statement": {
+    "line": "l2",
+    "item": "msg:readlog"
+  },
+  "night": [
+    "call",
+    "stairs",
+    "sparrow",
+    "read"
+  ],
+  "sparrow": {
+    "$any": [
+      {
+        "person": "Daniel",
+        "items": [
+          "clue:typo",
+          "photo:kd_wifi"
+        ]
+      },
+      {
+        "person": "Daniel",
+        "items": [
+          "rec:r5",
+          "photo:kd_wifi"
+        ]
+      },
+      {
+        "person": "Daniel",
+        "items": [
+          "clue:typo",
+          "msg:wifi"
+        ]
+      }
+    ]
+  },
+  "file": {
+    "writer": "Daniel",
+    "handle": "Sparrow",
+    "fell": "23:39",
+    "read": "23:48",
+    "hid": "blue tin"
+  },
+  "kitchen": "umbrella",
+  "fridge_lock": "2409",
+  "hallway": [
+    "boots",
+    "chain"
+  ],
+  "stills": {
+    "order": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "odd": "e"
+  },
+  "voices": {
+    "v_kettle": "kitchen",
+    "v_rain": "glass",
+    "v_bell": "church"
+  },
+  "note": "SPARROW"
 }

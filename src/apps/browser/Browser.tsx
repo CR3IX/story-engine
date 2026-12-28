@@ -11,6 +11,9 @@ import { normUrl } from '../../phone/config';
 import { Art } from '../../blocks/ui/Art';
 import { Bubble } from '../../blocks/story/messages';
 import { TermText } from '../../blocks/ui/Terms';
+import { ExamineCard } from '../../blocks/ui/Examine';
+import { examinesAt } from '../../engine/visual';
+import { status } from '../../engine/runtime';
 
 const SEARCH = 'search:';
 
@@ -136,7 +139,13 @@ export function BrowserApp({ phone, ctx, params }: AppProps) {
             })()}
           </div>
         )}
-        {cur && !query && page && page.lock && !ctx.save.solved[page.lock] && (
+        {cur && !query && page && page.lock && !ctx.save.solved[page.lock] && ctx.def.evidence.find((e) => e.id === page.lock)?.presentation && (
+          <div className="weblocked visual" key={`vlock-${cur}`}>
+            {page.site && <p className="wb-site">{page.site}</p>}
+            <ExamineCard ev={ctx.def.evidence.find((e) => e.id === page.lock)!} ctx={ctx} locked />
+          </div>
+        )}
+        {cur && !query && page && page.lock && !ctx.save.solved[page.lock] && !ctx.def.evidence.find((e) => e.id === page.lock)?.presentation && (
           <div className="weblocked" key={`lock-${cur}`}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
             <h2>{page.site ?? page.title}</h2>
@@ -149,6 +158,11 @@ export function BrowserApp({ phone, ctx, params }: AppProps) {
         {cur && !query && page && !(page.lock && !ctx.save.solved[page.lock]) && (
           <article className="webpage" key={cur}>
             {page.site && <p className="wb-site">{page.site}</p>}
+            {examinesAt(ctx.def, 'page', page.url, normUrl)
+              .filter((e) => status(e, ctx.save) === 'open')
+              .map((e) => (
+                <ExamineCard key={e.id} ev={e} ctx={ctx} />
+              ))}
             {page.blocks.map(render)}
           </article>
         )}

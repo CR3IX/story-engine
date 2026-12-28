@@ -59,7 +59,7 @@ Why config options and not plug-ins: each is a presentation tool any visual case
 
 ## Audio
 - Music: `#music:<id>` resolves to `assets/music/<id>.*` in the case, else the shared `public/audio/music/<id>.mp3` (made by `npm run music`); missing tracks are silent and only warn in validation.
-- Cinematic sound kit (shared, CC0, `npm run music`): ambience loops rain, city_night, wind, drone, heartbeat, clock_tick, neon_buzz; one-shots thunder, footsteps, door_creak, door_slam, riser, whoosh, impact, phone_buzz, glass, glass_break, key_click, lighter; score `noir_theme` (music). Usable from cutscenes and from `#sfx:<id>` (the checker accepts them in the story since Dec 28; a new message already makes a sound, so don't add one).
+- Cinematic sound kit (shared, CC0, `npm run music`): ambience loops rain, city_night, wind, drone, heartbeat, clock_tick, neon_buzz, gutter, room_tone; one-shots thunder, thunder_far, footsteps, door_creak, door_slam, stair_creak, floor_creak, chain_rattle, drip, riser, reverse_swell, whoosh, whip, impact, sub_hit, phone_buzz, glass, glass_break, key_click, lighter; score `noir_theme` and `score_drone` (beds) and score cues `piano_steps`, `strings_rise`, `stinger`, `shimmer` (music, one-shots for shot `score`). Usable from cutscenes and from `#sfx:<id>` (the checker accepts them in the story since Dec 28; a new message already makes a sound, so don't add one).
 - Voices: `npm run voices -- <id>` (tools/voices, Kokoro) reads `voices` in case.json and renders every `#voice` line and every voiced cutscene line, including `#incall` lines (telephone band-pass by default), to `assets/voice/<clip>.mp3`; re-runnable by hash. The validator fails if a `#voice` line has no clip.
 - Offline: the service worker precaches js, css, svg, png, jpg, webp, mp3, ogg, m4a and json (up to 20 MB per file).
 
@@ -87,6 +87,17 @@ A cinematic, skippable full-screen film authored as data. Played by `#cutscene:<
 - Sound cue (`sfx`): `{ id, at, volume, loop, dur, fadeIn, fadeOut, pan, rate }`. Ids resolve to the case's assets/sfx, a plug-in sound, then the shared kit in `public/audio/sfx/`.
 - Title card: `{ text, kicker?, sub?, at, dur, style: main | place | chapter, align }`. Typing: `{ text, at, speed, hold, sound: "key_click", align }` (one key sound per character).
 - Effects: `rain` (intensity, angle, color, speed), `grain`, `vignette`, `flash`, `lightning`, `fog` (y, intensity, color), `dust`, `lightleak`, `glow` (x, y, r, color, period), `tint` (color, opacity, blend); each with `at` / `dur` inside its shot.
+
+**Film language (Dec 28, 2026; every option is optional, older cutscenes play exactly as before):**
+- *Depth:* `depth` up to 3 (things passing the lens; >1 moves faster than the camera). `haze: { color, amount }` lays a colour over a layer's own shape (atmospheric perspective: far planes sink into the rain). `soft` is a layer's out-of-focus version: an art key (a pre-blurred image, cheapest) or a blur radius (SVG art is re-rendered blurred once at load; raster art gets a static CSS blur). `focus: { from, to, at, dur, ease }` racks between sharp (0) and soft (1) by crossfading the two copies: nothing blurs live. `clip: true` clips a layer's art to its box (a shape passing behind a window).
+- *Camera:* `keys: [{ at, x, y, zoom, rotate, ease }]` is a path with holds (crane up, push then settle), overriding from / to; `handheld` (percent, 0.05 to 0.3) adds an operator's slow sway and small jitter. Parallax comes from each layer's depth, so a crane needs bigger numbers than a layer's move (y 20 moves a depth 0.45 plane 9%).
+- *Transitions:* `whip-left` / `whip-right` (both shots slide with a horizontal smear, default 420 ms), `match` (a quick dissolve while the new shot settles from `scale` around `x`, `y`). Any `in` can carry `stinger` (a sound on the cut) and `riser` (a sound that ends exactly on the cut).
+- *Editing rhythm:* cutscene `bpm`; a shot can last `beats` and a cue can sit on a `beat`.
+- *Light:* effects `practical` (a lamp, a pendant, a screen: hot core and wide halo, `flicker` "bulb" / "candle" / "fluorescent"), `rays` (god rays from x, y at an `angle`, `spread`, `count`, swaying), `sweep` (a band of light crossing the frame), `grade` (per-shot colour grade from blend layers: `lift` tints the blacks, `tint`, `highlights`, `top` / `bottom`, `contrast`), `lens` (rain drops on the glass, some running), `breath`; `rain` takes `layers` 1 to 4 (3 adds a fine far mist, 4 big soft streaks at the lens) and `splash` (y percent of a band where drops hit the ground; `splashH`, `splashSize`); `dust` takes `count`, `size`, `near` (big soft motes), `box`, `mask`, `dir`. Layer motions `stutter` (irregular flicker), `buzz` (`times`, `dur`, `amp`: a phone vibrating), `drift`, `pass` (one crossing from x0, y0 to x1, y1); `motion` can be a list to stack them. Any effect with a numeric `depth` rides the camera like a layer (rays from a lamp in the picture), drawn at `z` among the layers.
+- *Sound:* shot `score` cues are music tracks (case assets/music, then the shared music) on the music bus, ducked under speech; cues take `align: "end"` (at = when the sound ends: a riser into a cut), `beat`, `lowpass`, `highpass`; beds take `pan`, `lowpass` (the same rain heard from inside), `highpass` and `duck` (their own level under speech; music ducks to `duck` by default, beds only when asked). A layer's `sfx` is foley tied to its own move (`at` counts from the move's start), an effect's `sfx` is tied to the effect (thunder after the lightning).
+- *Phones:* lighting, blur and texture belong in the art (bake them; WebP layers are fine), effects only animate transforms and opacity, and effect textures (rain, grain, rays, dust) are drawn once into bitmaps instead of being SVG filters on every paint.
+- *Fixed:* a shot that comes in on a cut (or under a dip) is mounted early to decode but stays hidden until its first frame (it used to show 0.7 s early).
+- *Review:* `node tools/cutscene-render/render.mjs <case> <cutscene> out.mp4 [--from --to --tail --fps --width --scale --stills]` (dev server running) captures frames with deterministic seeking and muxes the player's own offline mixdown (`window.__cutscene.mix(from, to)`), so the video sounds exactly like the game. Painted layers: `node tools/art/paint.mjs <scene.js> <outDir>` (Canvas 2D in Chromium, saved as WebP with alpha; helpers in tools/art/paintkit.js; example tools/art/scenes/sparrow-opening.js).
 
 **Playback:** full screen, the frame keeps its aspect and the rest is black (natural letterbox). All motion is Web Animations on transforms and opacity (GPU), each registered on one cutscene clock, so pause, resume and seek move everything together and a resync every second keeps picture on time. Art is shown as decoded images (SVG as data URLs), preloaded with every sound before the first frame. Sound runs on the Web Audio clock from the same timeline (voices, one-shots, loops with fades, music ducked under speech), honours the game's mute and volumes, and silences the game's music while it plays. Captions are always on. Tap to pause (Resume / Skip cutscene); hold Skip for 0.75 s (a tap shows "Hold to skip"); Space pauses, Escape opens the pause menu; it pauses when the page is hidden. If sound is still locked (no tap yet) it shows "Tap to play" first. The takeover closes with outcome `answered`, so the story moves on whether it was watched or skipped; the feed keeps a "Watch again" card.
 
@@ -216,3 +227,117 @@ The checker validates gates, read times, item ids (unique), background sounds an
 ### Phone additions
 - `phone.locks` (app → evidence), `phone.albums[].lock`, `phone.browser.pages[].lock`, `phone.names` (app renames, e.g. `{ "archive": "Line archive" }`).
 - Core app `archive` (shown by default only when some evidence opens in it). Banners, the case widget and the Evidence list open evidence in its app.
+
+## Visual evidence v4: the puzzle where it lives, and on its own board (Dec 28, 2026)
+Spec (the owner's rules, in his words): `docs/visual-evidence-v4.md`. Every puzzle is visual at its heart; how it is
+brought up can change: in the phone where it naturally lives, or laid out as an exact visual puzzle on a board. Never
+clueless (an examine marker, the detective's note, an input that says what it wants, leads that say where to look),
+and every solve opens the next door. All generic blocks configured by case content; core never names a case.
+Code: kinds in `src/blocks/evidence/visual/` (`logic.ts` is the pure side, one view per kind, `ui.tsx` shared
+pieces: `Picture` with zoom/pan/taps in picture units, `Rings`, `Wants`, `Line`, `pictureSvg`), the two
+presentations in `src/apps/evidence/VisualDetail.tsx`, tiered hints and the door in `src/apps/evidence/shared.tsx`,
+presentations / leads / doors (pure) in `src/engine/visual.ts`, the marker and examine card in
+`src/blocks/ui/Examine.tsx`, Notes > Open leads in `src/apps/notes/Notes.tsx`, styles in
+`src/blocks/evidence/visual/visual.css`. Tests: `tests/visual.test.ts`. Demo: `cases/kinds-demo` (hidden; Iris's
+thread), open with `#case-kinds-demo`.
+
+### The kinds (layout "visual": each view gets `mode` "phone" or "board" and draws the picture and the input)
+Every visual config may also set `"question"` (shown over the picture), `"wants"` (what the input wants, overriding
+the kind's own words), `"rules"` (rule cards on the board) and the lockout fields `"tries"`, `"cooldown"`,
+`"growth"`, `"cooldownLine"`. `"@art:<key>"` resolves to the art (SVG keeps its viewBox as the unit of regions; a
+raster image takes `"size": [w, h]`). Answers are hashed (`npm run hashes`), with derived hashes for "N of M" feedback.
+
+| kind | config, in one line | solution | default lockout | the input wants |
+| --- | --- | --- | --- | --- |
+| `inspect` | `{ "picture": "@art:k", "question": "...", "regions": [{ "id", "label", "x","y","w","h" \| "cx","cy","r" \| "points", "response" }], "count": 1, "miss": "Nothing there." }` | `"tin"` (or `["tin","clock"]`) | 3 tries / 20 s, doubling | "Tap 1 detail" |
+| `visual-unlock` | `{ "lock": "pin" \| "pattern" \| "wheels" \| "pictures" \| "slider" \| "word", "length": 4, "picture": "@art:fridge", "pictureLabel": "...", "owner": "...", "title": "...", "hint": "...", "wallpaper": "@art:w" }` + per lock: `rows`/`cols`/`smudges`/`reversible`; `"wheels": ["012", "0123456789", ":", "012345", "0123456789"]`; `"pictures": [{ "id", "art", "label" }]`; `"slider": { "min", "max", "step", "unit", "start" }` | `"2409"`, `[0,4,8]`, `"23:39"`, `["cat","door","tin"]`, `19`, `"sparrow"` | 3 tries / 30 s, doubling | "4 digits", "Turn 4 wheels", "Tap 3 pictures in order", "Set the dial (°C)" |
+| `compare` | `{ "pictures": [{ "art": "@art:mon", "label": "Monday" }, { "art": "@art:thu", "label": "Thursday" }], "modes": ["side","slider","onion","flicker"], "regions": [...], "count": 2, "miss": "..." }` | `["chain","rack"]` | 3 tries / 20 s | "Tap 2 differences" |
+| `sequence` | `{ "items": [{ "id", "art": "@art:s1", "label", "caption" }], "slots": ["First", "...", "Last"], "start": [...], "feedbackAfter": 2, "odd": true, "oddLabel": "Doesn't fit" }` | `["a","b","c","d"]`, with `odd`: `{ "order": [...], "odd": "e" }` | none | "Put 4 pictures in order and set 1 aside" |
+| `match` | `{ "left": [{ "id", "art", "label", "caption" }], "right": [...], "leftTitle": "Voice notes", "rightTitle": "Rooms", "feedbackAfter": 2 }` | `{ "v1": "kitchen", "v2": "hall" }` | none | "Match 3 pairs" |
+| `riddle-board` | the `riddle` config (`scene`, `format`, `keys`, `draw`, `compare`, `variants`, `feedback`...) | `"SPARROW"` | none | "7 letters" |
+
+Details:
+- `inspect`: tap anywhere; a tap on a region marks it (a ring; the region's `label` shows in the bar), a tap on
+  nothing says `miss` and costs nothing; "This is it" checks. A wrong pick says the picked region's `response` (or
+  the evidence's `wrongFeedback`) and costs a try. Regions are written in the picture's own units (an SVG's viewBox),
+  the smallest region under the finger wins. Pinch, double tap, the zoom button or the wheel zoom (up to `zoom`, 4).
+- `visual-unlock`: in the phone it is the lock screen over what it guards (wallpaper, owner, title, the wants chip,
+  tries left, the cooldown); on the board the picture the answer is read from (`picture`) sits above the lock.
+  A PIN checks on the last digit, a pattern on lifting the finger, pictures on the last tap, wheels and slider on Open.
+- `compare`: side by side (each picture zooms), a slider wiping between two, an overlay with a strength slider, or a
+  flicker every half second; more than two pictures get chips to pick the pair. Rings show on every picture.
+- `sequence`: tap a picture, then another, to swap; the magnifier opens one full size; with `odd`, tap one, then
+  the "Doesn't fit" tray. Checked whole; from the `feedbackAfter`-th wrong try "N of M are in the right place"
+  (`slotHashes`), never which.
+- `match`: tap a left card, then its partner on the right (pairs share a colour and a number; tap a pair to undo);
+  "right" may hold spares. From the `feedbackAfter`-th wrong try "N of M pairs are right" (`pairHashes`).
+- `riddle-board`: the classic visual riddle (`RiddleView`) as a visual kind, so it gets both presentations.
+- Kinds declare `lock: true` (`visual-unlock`, and the v3 `unlock`), their `rules`, and `logic.wants(config)`.
+  A plug-in kind with `layout: "visual"` gets both presentations for free.
+
+### Dual presentation (evidence `"presentation"`)
+```json
+"presentation": { "photo": "kd_kitchen", "note": "This photo bothers me. Look at the counter." }
+"presentation": { "app": "browser", "note": "Her browser wants a code. She kept codes on the fridge." }
+"presentation": { "album": "kitchen", "lock": false, "note": "Something about this list." }
+"presentation": { "page": "cctv.example/hall", "marker": "CCTV", "note": "Two nights, same camera." }
+```
+Give one place (or none: the evidence lives on its board, in the Evidence app).
+- `photo` (art key): the photo carries the examine marker wherever it shows: in Photos (Recents and albums) and in
+  any chat attachment (`#photo` / `#doc` of that art). Tapping it opens the puzzle in the phone, inside Photos. The
+  evidence is handed over when that photo's line is delivered (or when it is in an open album), no `#evidence` needed.
+- `app`: a lock over the whole app (as `phone.locks`); found from the start (its `requires` still apply).
+- `album` / `page`: with `"lock": true` (the default for lock kinds) the album or page stays shut until solved; with
+  `"lock": false` an examine card (picture, marker, the note, Examine) sits at the top of it.
+- `note`: the detective's own note, shown with the marker, on the examine card and over the puzzle. `marker`: the
+  examine card's kicker.
+- The phone presentation (any app but Evidence): dark and full screen, Back to the app, the note, the question, the
+  view, hints behind `?`, and a **Board** button that opens the same puzzle on its board (`evidence` app,
+  `{ id, board: true }`). The board: "Evidence board", the title, the question card with the wants chip, the note,
+  the picture in a frame, rule cards, tiered hints inline, and "Where it was found" back to the place. The Evidence
+  app always shows visual evidence on its board. Both share the draft, so work carries across.
+
+### Leads (case.json `"leads"`, story tag `#lead:<id>`)
+```json
+"leads": [
+  { "id": "fridge", "text": "Her browser code is on the fridge.", "evidence": "fridge_lock" },
+  { "id": "cctv", "text": "The building's camera site, in her browser.", "evidence": "hallway" },
+  { "id": "list", "text": "Check the kitchen album again.", "open": { "app": "photos", "params": { "album": "kitchen" } }, "until": "evidence:note" }
+]
+```
+A lead is given by a story line tagged `#lead:<id>` (a character's message, or the detective's note: `#note` or
+`#me`; the message carries a "Lead · <app>" chip that opens the place, "Lead followed" once cleared) or by a solve
+(`"door": { "lead": "<id>" }`, announced by a "New lead" banner). It badges the app it points to until the player has been there,
+is listed first in **Notes > Open leads** with that app's icon and who gave it, opens the exact place on tap (where
+its `evidence` lives: the photo as the puzzle in Photos, the locked app, the album, the page, else the board; or its
+own `open`), shows on the home widget as the next step, and clears when its evidence is solved (or its `until` gate
+holds). Saved in `save.leads`. Helpers: `visibleLeads`, `openLeads`, `leadPlace`, `leadsInto`, `placeOf`.
+
+### Every solve opens the next door (evidence `"door"`) and one-line facts
+```json
+"door": { "kind": "voice" }
+"door": { "kind": "call" }
+"door": { "kind": "open", "open": { "app": "photos", "params": { "album": "kitchen" } } }
+"door": { "kind": "lead", "lead": "list", "delay": 900 }
+```
+A solve shows a short stamp (a check, one line per fact, any new lead), then within `delay` ms (default 1100) the
+phone goes through the door: `voice` to the conversation the next story line arrives in (the after_<id> knot's
+voice note or message), `call` back out so the call (`#call` in after_<id>) rings over the phone, `open` to the
+place (defaults to the album / page / app the evidence locked), `lead` back with a banner for the new lead. Default:
+`open` for a lock over a place, else `voice`. Leads named by the door are given at the solve. No explanatory clue
+card interrupts: a clue with `"fact": "One line."` shows as that one line in the stamp and on the clue sheet (Notes
+lists facts as one-line rows above any older clue cards). Non-visual evidence gets the same behaviour when it sets
+`"door"`; without one it keeps its solved sheet.
+
+### Plug-ins
+A plug-in kind registered with `layout: "visual"` (and `lock`, `rules`, `logic.wants`) gets both presentations,
+leads and doors from the shell. The API also exports `Picture`, `Rings`, `Ripple`, `Wants`, `Line`, `RegionShape`,
+`pictureSvg`, `regionAt`, `unitOf`, `ExamineMark`, `ExamineCard`, `LeadChips`, `VISUAL_LOGIC`, `rulesOf`,
+`formatWants`, `placeOf`, `leadPlace`, `openLeads`, `visibleLeads`, `doorOf` and the config types.
+
+### Checker (tools/checkCase.ts, `checkVisual` in src/engine/visual.ts)
+Each kind's config and solution (`logic.check`, `logic.checkSolution`: regions, counts, lock shapes, wheel symbols,
+slider steps, every item once, pairs to real items); a presentation names one place that exists (art in assets,
+an app, a `phone.albums` id, a `phone.browser.pages` url) and a photo the story or an album shows; doors name known
+apps and leads; leads point somewhere, clear somehow, are given (a `#lead` tag or a door) and every `#lead` names a
+lead. Presented evidence counts as reachable (no `#evidence` needed); the playthrough finds it like the player does.

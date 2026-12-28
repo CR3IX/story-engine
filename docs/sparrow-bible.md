@@ -1,6 +1,8 @@
 # SPARROW: case bible
 
-Status: bible complete for all four chapters; **chapter 1 built** in `cases/sparrow/`. Written with
+Status: bible complete for all four chapters; **chapter 1 built** in `cases/sparrow/`, rebuilt on Dec 28 with
+visual evidence (docs/visual-evidence-v4.md: every puzzle visual, in the phone and on a board, never clueless, leads,
+every solve opens the next door, one burning question per chapter). Proof: `npx tsx tools/puzzle-checks/sparrow.ts`. Written with
 `skills/case-writer/`. Source of truth for `story.ink`, `case.json`, cutscenes and `docs/sparrow-art-briefs.md`.
 Pitch origin: `docs/rethink-2026-12-28.md` section 3A (the owner picked it).
 
@@ -37,12 +39,15 @@ managed life), never with relish. The death is a fall in a struggle; we never sh
   Threads: one per person (Agnes, Daniel, Okafor, later Gull, Marek, Noor) and "Unknown number" from the end of
   chapter 1. Lock screen and clock start Saturday 21:40.
 - **Ruth's Lamplight work phone** (the home screen's **Lamplight** app: the engine's `archive` app renamed with
-  `phone.names`): the volunteer log Lamplight's server kept: every caller
+  `phone.names`). The app locks itself after 24 hours unused, with the volunteer's own pattern (on Thursday night it
+  was open: Ruth was using it); chapter 1's first evidence is that lock. Behind it, the volunteer log Lamplight's server kept: every caller
   message (with the time Ruth opened it) and every voice reply Ruth sent, six weeks, 29 Oct to 10 Dec. It is a
   `search` archive in chapter 1 and is searched again with new keys in chapter 4.
-- **Ruth's personal phone cloud backup** (chapter 3, `unlock`): her texts with Daniel (some deleted), with Marek,
+- **Ruth's personal phone cloud backup** (chapter 3, `visual-unlock` over a Backup app): her texts with Daniel (some deleted), with Marek,
   her notes, her photos (an anniversary Live Photo).
-- **Police photos** (album, from chapter 1; more in chapter 3), **the in-game web** (Lamplight's site, the local
+- **Police photos** (Okafor's, forwarded by Agnes in chapter 1: the property photo of the work phone, the front
+  door, the landing, the stairs; the paramedics' body-camera still in chapter 3; the hall shelf in chapter 4), **the
+  house's smart-bulb app screenshots** (chapter 2), **Noor's doorbell clips** (chapter 2), **the in-game web** (Lamplight's site, the local
   paper, later the school, the ferry company, the weather service).
 
 Lamplight, as the world knows it (`lamplight.example`): a voice-first night line for lonely people. Callers
@@ -106,13 +111,18 @@ The night: Thursday 10 December
 - 22:30 Daniel locks up and chains the front door, goes up. 22:31 Marek's car through the ferry gate;
   22:55 he clocks on for the night ferry (on the water until 06:00).
 - 22:51 Sparrow: "long day. are you there" (Daniel, from the bedroom). 22:52 Ruth replies.
-- 23:19 Sparrow: "do you ever think about leaving". 23:21 Ruth: "Every day, Sparrow... I'm going to make some
+- 23:19 Sparrow: "do you ever think about leaving". 23:20 Daniel, having typed it, crosses the landing and
+  photographs Ruth from the box-room doorway as she reads it (her back to him, the work phone in her left hand, her
+  violet Lamplight mug on the desk). She doesn't turn round. 23:21 Ruth: "Every day, Sparrow... I'm going to make some
   tea. Stay with me. I'm not going anywhere tonight." Sparrow is silent after that.
-- 23:31 Ruth switches on the hall light (smart bulb log) to go down for tea, the work phone in her hand. Daniel
+- 23:31 Ruth switches on the hall light (smart bulb log) to go down for tea, the work phone in one hand and her
+  violet Lamplight mug in the other. Daniel
   comes out of the bedroom. On the landing she says she knows: "I know it's you, Daniel. It's all on the
-  server." He grabs for the work phone; she pulls back; she falls the thirteen steps. 23:34.
+  server." He grabs for the work phone; she pulls back; she falls the thirteen steps. 23:34. The mug
+  breaks at the foot of the stairs.
 - 23:36 her watch's heart-rate record ends.
-- 23:36-23:50 Daniel in the hall. He fetches a wine glass and the open bottle from the kitchen, wets her
+- 23:36-23:50 Daniel in the hall. He gathers the pieces of her mug into the kitchen bin (one small shard stays
+  under the lip of the second tread). He fetches a wine glass and the open bottle from the kitchen, wets her
   cardigan, breaks the glass on treads 2-3. Puts her sleeping tablets on the landing table. 23:47 from Sparrow's
   phone he sends "are you still there ruth" (so Sparrow looks like an outsider still waiting). 23:48 he picks up
   her work phone from the hall floor beside her hand to see what the log holds and opens the message: the log
@@ -132,12 +142,13 @@ After
 
 | who | says | ch | true? | why | disproved by |
 |---|---|---|---|---|---|
-| Daniel | "I was asleep before eleven. I didn't wake until my alarm at seven." | 1 | **no** | hide that he was up | `account`: Opened 23:48 + watch 23:36 + chain on (ch1) |
-| Daniel | "I got up for water at quarter to twelve; the phone was buzzing on the landing table; I read it and went back to bed; I never looked down." | 1 | **no** | a shameful half-truth to explain 23:48 | the hall light log 23:31-23:50 (ch2 timeline); police photo of the phone on the hall floor beside her hand (ch3 `landing`); the opening film shows it on the floor (fair play) |
+| Daniel | "I was asleep before eleven. I didn't wake until my alarm at seven." | 1 | **no** | hide that he was up | `last_photo` (ch1): his own photo of her screen, after 23:19 |
+| Daniel | "The last picture I took of her. Thursday, half ten, when I said goodnight." | 1 | **no** | to look like a loving husband | `last_photo` (ch1): the 23:19 message on her screen |
+| Daniel | "I sat on the landing listening; at twenty past eleven I took that picture and went to bed. I got up for water at quarter to twelve; the phone was buzzing on the landing table; I read it and went back to bed; the landing light was off; I never looked down." | 1 | **no** (the 23:20 picture is true) | a shameful half-truth to explain 23:48 | `lights` (ch2): hall lit 23:31-23:50; `as_found` (ch3): the work phone on the hall floor by her hand; the opening film shows it on the floor (fair play) |
 | Daniel | "Marek still has a key to the back door." | 1 | probably true, irrelevant | point at Marek | ch2 timeline: Marek on the ferry by 22:55 |
-| Daniel | "Sorry, one second, the kettle." (20 s pause on a call while Sparrow texts the detective) | 2 | **no** | a staged alibi for Sparrow | ch3 `sparrow` trace: Sparrow's text lands inside the pause on the call log |
+| Daniel | "Sorry, one second, the kettle." (20 s pause on a call while Sparrow texts the detective) | 2 | **no** | a staged alibi for Sparrow | ch3: the call log time against Unknown number's text, and `live` |
 | Daniel | "I made Sparrow to test her. I never touched her." | 3 | half | after the unmasking | ch4 recording |
-| Police note | "Fall, likely after alcohol with medication." | 1 | no | a busy Friday | Ruth six years sober (Agnes, Lamplight profile); ch2 toxicology: no alcohol |
+| Police note | "Fall, likely after alcohol with medication." | 1 | no | a busy Friday | Ruth six years sober (Agnes, Lamplight profile); `mug` (ch1): she went down with tea; ch2 toxicology: no alcohol |
 | Gull | "I never followed her home." | 2 | yes (he waited at the office once) | - | line log: on the line with volunteer Pim 23:25-23:58 Thu |
 | Marek | "I left before half ten and went to work." | 2 | yes | - | doorbell cam with the clock fixed; ferry roster |
 | Noor | "I heard a thump at half eleven, I thought it was the bins." | 2 | yes | - | supports 23:34 |
@@ -172,6 +183,10 @@ Lines that reread after the twist (all in chapter 1):
 6. Ruth, last reply: "I'm not going anywhere tonight." (she was going on Saturday)
 7. Daniel: "the step that sings" / Sparrow: "the fourth one sings" (same house)
 8. Opening film: the phone on the hall floor, a hand's shadow, the light going off, someone climbing.
+9. Daniel's "last picture" of her (23:20): he took it a minute after Sparrow asked "do you ever think about
+   leaving", to watch her read it.
+10. Daniel's confession: "I sat on the landing and listened to her talk to them" (he was listening to her talk to
+   him).
 
 Fair clues (each in two places):
 - "definately": Sparrow (5 Nov, 3 Dec, in the log from ch1) and Daniel (his text in ch1; his texts in the
@@ -182,143 +197,202 @@ Fair clues (each in two places):
 - The kettle pause: Daniel's call in ch2 has a 20-second silence; Sparrow's text to the detective lands inside it
   (call log time + transcript, ch2; proven ch3).
 - The work phone was on the hall floor beside her hand (opening film; police photo ch3), not on the landing table.
-- Ruth was sober (Agnes ch1; Lamplight profile ch1; toxicology ch2).
+- Ruth was sober (Agnes ch1; Lamplight profile ch1; toxicology ch2), and went down with tea: her last reply
+  (ch1 log), her mug on the desk (ch1 Daniel's photo), its shard on the stairs (ch1 `mug`).
 - Anniversary Live Photo (ch3 backup): in the last half-second, Daniel's second phone glows Lamplight violet in his
-  hand.
+  jacket pocket.
+- Daniel knew her codes: Agnes's sticky note "PIN (from Daniel): 0203" (ch1 album) is her sobriety day, the answer
+  to her backup's question (ch3).
 
 ## 8. Chapter plan
 
-Running time 95-120 min. Each chapter ends on a hook.
+Running time 95-120 min. Each chapter has **one burning question** (shown on its chapter card and in Notes), three
+or four pieces of **visual evidence** (docs/visual-evidence-v4.md), each surfacing where it would live on the phone
+with a lead that says where to look, each solve opening the next door within seconds, and a hook at the end.
 
 ### Chapter 1 · The Read Receipt (Sat 12 Dec, 21:40-23:47; 20-25 min) - BUILT
+**Burning question: who opened Sparrow's last message at 23:48?**
 - Opening film `opening` (~60 s): Wren Steps in rain at 23:41; the chained door; the stairs and a broken glass;
   the work phone on the hall floor lighting violet, "are you still there ruth"; "Opened 23:48" under a hand's
-  shadow; the hall light goes off and someone climbs; title SPARROW; the detective's phone buzzing, Agnes: "The
-  police say she fell. I don't think she did."
-- Agnes: who Ruth was, Sparrow, the last screen. Hands over the log (E1). The police note; "six years sober".
-  Daniel's voice notes ("the step that sings") arrive while the log is open.
-- E1 `archive` (search). Solve: Sparrow knew the singing step: he has been inside her house.
-- Agnes is shaken; sends the training film (cutscene `training_tape`: "The job is to stay... listen to the room
-  they're in").
-- Surprise call: Daniel. His account of Thursday. E2 `account` (contradiction). Solve: someone was awake at 23:48.
-- Daniel's voice notes: he lied; he got up, read it on the landing, never looked down. "Marek lived in that house
-  before me... I'd bet my life he still has a key."
-- E3 `page1` (casefile, page 1). Solve: anyone else came in by the back door, and only Marek has a key; the wine
-  glass was put there.
-- Surprise call: Okafor (won't reopen; rushes toxicology; will find Marek). 23:47: Unknown number: "are you
-  still there detective". Stop card: Chapter 2 · The Regulars, coming soon.
+  shadow; the hall light goes off and someone climbs; title SPARROW; the detective's phone buzzing, Agnes.
+- Agnes (74 words): the courier has brought Ruth's work phone; Sparrow; "the app locks itself after a day, and I
+  never knew her pattern"; Okafor's property photo of the phone. Lead `work_phone`.
+- **E1 `item3`** (visual-unlock, pattern, over the Lamplight app). Door: the app opens on her log. Agnes: the last
+  screen (`sp_last_message`), the police note (watch 23:36), "Who opened it, Detective?", six years sober, "I think he
+  knew her house". Daniel's voice notes arrive ("the step that sings", "definately"). Lead `her_house`.
+- **S `archive`** (search, supporting step; opens by itself). Door: Agnes, "He's been inside her house"; the training
+  film `training_tape`; a surprise call from Daniel, his account ("asleep before eleven"); then his photo, "The last
+  picture I took of her. Thursday, half ten". Lead `last_picture`.
+- **E2 `last_photo`** (riddle-board, a time). Door: Daniel cracks at once in his thread: he sat on the landing
+  listening, took the picture at twenty past eleven, got up again at quarter to twelve, **read it** on the landing
+  table and "never looked down" (the burning question answered, by a half-truth); then Marek and the back-door key.
+  Agnes: Okafor's scene photos ("he says there's nothing in them"). Lead `the_stairs`.
+- **E3 `mug`** (inspect). Door: the detective to Agnes, "She went down with tea. Not wine."; Agnes; a surprise call
+  from Okafor (not enough to reopen; bloods rushed; he'll find Marek). 23:47: Unknown number, "are you still there
+  detective". Stop card: Chapter 2 · The Regulars, whose question is on the card: who was in her hall after she fell?
 
 ### Chapter 2 · The Regulars (Sun 13 Dec; 25-30 min)
-- Cold open: Unknown number again at 08:02: "she talked about you lot. the ones who never look up." Agnes:
-  Gull rang the office line in tears.
-- E4 `gull` (trace): unmask the caller Gull as Teodor Vass (pieces: his sign-off "dead slow" also ends a reader's
-  letter by "T. Vass, retired pilot" in The River Courier; Gull's "saw your lamp from the ferry steps" + the
-  Lamplight incident note giving the man who waited outside as living on the Ferry Steps). Payoff: Teodor's voice
-  note: Ruth, 3 Dec, off script: "If anything happens to me, it won't be an accident. Tell Agnes to listen to
-  me." The line log shows him on with Pim 23:25-23:58 Thursday.
-- Surprise call: Daniel (he wants to help find Marek). Mid-call: "Sorry, one second, the kettle." 20 s silence.
-  During it, Unknown number texts the detective: "ask him where marek was on thursday". The player has
-  "watched" Sparrow write while Daniel was on the line.
-- Noor's voice note and her doorbell clips; Marek's voice note (angry, then broken: "She asked me to keep a bag
-  for her. Saturday. She was leaving him.").
-- E5 `thursday` (timeline): eight cards from metadata: Ruth's goodnight to Gull 21:58 (log); Marek at the door
-  and walking away (doorbell overlay 21:10 / 21:24, but the church clock in the frame says 22:10); Marek's car at
-  the ferry gate 22:31 and clock-on 22:55 (ferry page); Ruth's last reply 23:21 (log); hall light on 23:31 and
-  off 23:50 (the house's smart-bulb history, which Okafor pulls from the hub);
-  watch 23:36 (police note); Opened 23:48. Only fit: the doorbell clock is an hour slow. Result: Marek was on the
-  water; someone was in the lit hall with Ruth for fourteen minutes after she died.
-- Hook: Okafor calls: toxicology rushed: **no alcohol**, and fingertip bruises on her left wrist. "Somebody
-  held her arm." Unknown number: "she wasnt who you think."
-- Optional mid-case film `ferry_night` (~20 s: Marek's ferry crossing at 23:34, lights on black water, under
-  Noor's "a thump at half eleven"). Add only if the chapter feels film-poor in playtest.
+**Burning question: who was in Ruth's hall after she fell?**
+- Cold open: Unknown number at 08:02: "she talked about you lot. the ones who never look up." Agnes: Gull rang the
+  office line in tears; Lamplight's door camera caught a man waiting outside on 17 Nov.
+- **E4 `gull`** (inspect, on a Browser page: the River Courier letters page, examine card). Lead: Agnes, "Gull
+  signs off 'dead slow'. An old harbour pilot, he says." + the door-camera still (from above: a cap with a small brass
+  gull badge, a scarf with the ferry company's two-stripe, a walking stick with a brass gull-head handle; no face).
+  The page shows four readers' letters with small portraits. Tap the writer who is Gull. Twist: another writer's
+  letter says "dead slow" in its text (a rusher matches words); only T. Vass, Ferry Steps, has the gull-head stick and
+  the two-stripe scarf. Door: Teodor's voice note: Ruth, 3 Dec, off script: "If anything happens to me, it won't be an
+  accident. Tell Agnes to listen to me." The line log shows him on with Pim 23:25-23:58 Thursday (cleared).
+- Surprise call: Daniel. Mid-call: "Sorry, one second, the kettle." 20 s silence; Unknown number texts the
+  detective during it: "ask him where marek was on thursday". (Staged: ch3 proves it.)
+- Noor's voice note and her doorbell clips; Marek's voice note (angry, then broken: she asked him to keep a bag for
+  Saturday).
+- **E5 `doorbell`** (riddle-board, a time): Noor's doorbell still of Marek walking away. The overlay says "THU
+  21:24"; across the steps, the church clock in the frame says twenty-four minutes past ten. Format `_ _ : _ _`:
+  **22:24**. Twists: the overlay (an hour slow; Noor never changed it) and the 12-hour face at night (10:24 is
+  rejected: "At night?"). Door: Okafor's voice note: the ferry gate logged Marek's car at 22:31, he clocked on at
+  22:55 and was on the water till six. Marek cleared.
+- **E6 `lights`** (compare, two screenshots of the same view): the house's smart-bulb app, hall light, Thursday 3 Dec
+  and Thursday 10 Dec. Look-alikes the same on both nights (evening on, 07:05 on, landing lamp). Two differences:
+  on the 10th the hall is lit **23:31-23:50**, and her usual after-shift bar at **00:04** is missing. Answer: both.
+  Door: Okafor calls: toxicology rushed, **no alcohol**, fingertip bruises on her left wrist. "Somebody held her arm."
+  Also breaks Daniel's "the landing light was off". Unknown number: "she wasnt who you think."
 
 ### Chapter 3 · Her Other Phone (Mon 14 Dec; 25-30 min)
-- Cold open film `vigil` (~35 s): Lamplight's office, candles, volunteers; a mourner's phone video of Daniel's
-  eulogy: "She heard everyone. She even heard me." Chilling on rewatch.
-- Okafor gets a court order for Ruth's cloud backup; the provider releases it behind her own security question.
-- E6 `backup` (unlock, security question "The day I came back"): answer **2 March** (Lamplight profile: "Six
-  years sober. Ask me about 2 March." and her sobriety chip in the police photo of the landing table: "II · 2.III").
-  3 tries, then a cooldown ("The account is cooling off. So should you."). Opens: Ruth's texts with Daniel
-  (deleted ones restored, marked), with Marek (the bag), her Notes, her Photos.
-- E7 `landing` (contradiction) on Daniel's chapter-1 confession ("buzzing on the landing table... never looked
-  down"): proof: Okafor's scene photo "Work phone as found: hall floor, by right hand" (now in the album). Daniel
-  stood over her to read it.
-- E8 `sparrow` (trace): link Unknown number / Sparrow to a person with two independent pieces. Valid pieces
-  (any two): (a) "definately" in Sparrow's log and in Daniel's restored texts; (b) the call log of chapter 2: the
-  kettle pause 19:05:10-19:05:30 and Unknown number's text at 19:05:21; (c) 19 Nov: Daniel's texts to Ruth at
-  22:05 and 22:31 fall exactly in Sparrow's two silences; (d) the anniversary Live Photo: Daniel's other phone
-  glowing violet. Only Daniel fits two.
-- Twist 1 lands: Sparrow is Daniel. He answers with one typed message from Sparrow's phone, in Sparrow's style
-  and then, for the first time, Daniel's voice note from the same number: "I made him to hear her. That's all. I
-  never touched her."
+**Burning question: who is Sparrow?**
+- Cold open film `vigil` (~35 s): Lamplight's office, candles; a mourner's phone video of Daniel's eulogy: "She
+  heard everyone. She even heard me."
+- Okafor gets Ruth's cloud backup; it sits behind her own security question: "The day I came back (DDMM)".
+- **E7 `backup`** (visual-unlock, pin, over the Backup app). Picture: Okafor's close-up of the six-year chip from the
+  landing table (planted in ch1's `sp_scene_landing`), its back stamped "2·III". Answer **0203** (2 March). Twist:
+  the Roman month; MMDD (0302) is rejected by the hint. Second plant: Agnes's sticky note in ch1, "PIN (from
+  Daniel): 0203": the code Daniel gave for her work phone is her sobriety day. 3 tries, cooldown. Door: the backup
+  opens: her texts with Daniel (deleted ones restored), with Marek (the bag), Notes, Photos.
+- **E8 `as_found`** (inspect): the paramedics' body-camera still, 07:18 Friday, from the landing looking down. On the
+  landing table: tablets and a phone in a **black** case (Daniel's own, put down while he called). At the foot, by a
+  cardigan cuff, a phone glowing **violet**. Tap Ruth's work phone. Twist: the phone on the landing table, where
+  Daniel said it buzzed. Door: Daniel's voice note, defensive, then silence.
+- **E9 `live`** (inspect, a Live Photo shown as its six frames): the anniversary Live Photo in her backup (14 Feb):
+  Ruth and Daniel at a restaurant table; her work phone face down by her plate (violet). In the last frame only,
+  Daniel's jacket pocket glows Lamplight violet with the app's lamp. Tap the second glow. Twist: her own phone on the
+  table is violet too. Door: Unknown number types one message in Sparrow's style, then, from the same number, for
+  the first time, Daniel's voice: "I made him to hear her. That's all. I never touched her." (Fair pieces also in
+  play as story: "definately" in Sparrow's log and Daniel's texts; the kettle pause; 19 Nov's silences.)
 - Hook: Agnes: "Gull said she told him: listen to me. Detective, what if she meant the log?"
 
 ### Chapter 4 · Ruth's Pointers (Tue 15 Dec; 25-30 min)
-- E9 `pointers` (search over the same `lamplight` archive): Ruth's Notes in the backup hold a note titled "for
-  whoever listens" with three dates only: 10 Nov, 19 Nov, 26 Nov. Searching those dates ("nov" plus a word from
-  that night) surfaces her three pointer replies; each record gives a finale term when opened (`terms`:
-  `a12` voice, `a19` closer, `a24` blue tin). The key record that solves the item is `a24` ("Old voices"),
-  gated with `findBy` [voices] so only the note's last line ("old voices") reaches it.
-- Okafor and the detective at 14 Wren Steps (photo series): the hall shelf; the blue tin; inside, buttons, a key,
-  a small voice recorder.
-- E10 `recorder` (search over a second archive, `recorder`): the recorder's Thursday file split into one-minute
-  segments titled by time ("23:30" to "23:52"), most of them silence, rain and the clock. The player narrows to the
-  minute with what they hold (hall light on 23:31, watch 23:36, Noor's thump "half eleven") and searches the times
-  (`minLength: 2`, so "23 34" works). The key segment `rec_2334` carries Ruth: "I know it's you, Daniel. It's all on
-  the server." Daniel: "Give me the phone." The fall. Segments 23:47 and 23:48 hold a phone's send sound and the
-  Lamplight open chime. Opening them gives finale terms (`landing`, `work phone`, `23:34`). If playtest wants real
-  scrubbing, that is a generic "recording" evidence kind for the engine, not a Sparrow plug-in.
-- E11 `casefile` (final), batches of three, terms from every chapter:
-  1. Sparrow was [Daniel]. He typed from the [bedroom] next to the box room. Ruth knew from [5 Nov] ("definately").
-  2. She kept him talking because the line [keeps every message]; her pointers: [voice], [closer], [blue tin].
-  3. At [23:34] on the landing, Daniel grabbed for the [work phone]; Ruth fell. He [poured wine] on her and opened
-     Sparrow's message at [23:48].
-  4. Why: Ruth was leaving him on [Saturday].
-  Last batch plays the finale film `ruths_tape`: Ruth's own note recorded in the box room on 26 Nov, found last
-  on the recorder: "If you're listening, you found it. I knew someone would stay." Then Daniel's arrest as one
-  narration line; Agnes's last voice note; silence.
+**Burning question: what did Ruth leave for us?**
+- **S `pointers`** (search, supporting, same archive): her note "for whoever listens" with three dates; searching
+  them surfaces her three pointer replies (terms voice, closer, blue tin; key `a24` "Old voices").
+- **E10 `tin`** (inspect): Okafor's photo of the hall shelf by the front door: seven containers. Ruth: "an old blue
+  tin by the door... a thing you never open... Buttons. Keys. Old voices." Two blue tins: a bright new biscuit tin by
+  the stairs, and an old dented one, lid rusted, nearest the door. Tap the old one. Twist: the bright blue tin.
+  Door: Okafor on a call opens it: buttons, a key, a small voice recorder.
+- **E11 `recorder`** (inspect, the recorder's Thursday file as a waveform with a time ruler 23:28-23:52). Two big
+  spikes. 23:34: two voices (speech blobs), then a long run of thirteen knocks. 23:41: one sharp spike alone (the
+  glass, broken on purpose). Tap the moment she fell. Twist: the biggest spike is the glass. Door: the recording
+  plays: Ruth, "I know it's you, Daniel. It's all on the server." Daniel, "Give me the phone." The fall.
+- **E12 `casefile`** (final, the case file form, checked in batches of three; terms from every chapter): section 10.
+  Last batch plays the finale film `ruths_tape`.
 
 ## 9. Evidence list (all chapters)
 
-| id | ch | kind | title | player notices (where) | answer | changes |
+Visual kinds: `docs/visual-evidence-v4.md`; configs: `docs/engine-blocks.md` ("Visual evidence v4"). S = a
+supporting step (non-visual kind) around a visual core.
+
+| id | ch | kind | where it surfaces (lead) | what you notice | answer | door |
 |---|---|---|---|---|---|---|
-| archive | 1 | search | Ruth's Lamplight log | Daniel's "the step that sings" (voice note) | open log item `a25` via sings / singing / thirteen / fourth | Sparrow has been inside the house; Agnes plays the training film; Daniel calls |
-| account | 1 | contradiction | Daniel's account | "Opened 23:48" under Agnes's screenshot; watch 23:36 and chain on (police note) | line `d3` + `photo:sp_last_message` (or log item `z05`) | Daniel confesses half; points at Marek |
-| page1 | 1 | casefile | Case file, page 1 | police note (chained front, back door locked, no forced entry); Daniel (Marek's key); Agnes (sober, wine glass) | back door / Marek / wine glass | Okafor rushes toxicology, hunts Marek; Sparrow writes to the detective |
-| gull | 2 | trace | Who is Gull? | "dead slow" in log + Courier letter; ferry steps in log + Lamplight incident note | Teodor Vass | witness: "tell Agnes to listen to me"; Gull's alibi |
-| thursday | 2 | timeline | Thursday night | church clock in doorbell frame; ferry gate time; bulb log | order with the doorbell an hour slow | Marek cleared; the lit hall, 23:36-23:50 |
-| backup | 3 | unlock | Ruth's cloud backup | Lamplight profile "2 March"; chip on landing table | 2 March | her texts, notes, photos |
-| landing | 3 | contradiction | Daniel's confession | police photo of phone by her hand | "on the landing table" line + photo | Daniel stood over her |
-| sparrow | 3 | trace | Who is Sparrow? | definately; kettle pause; 19 Nov silences; Live Photo | Daniel (any two pieces) | twist 1; Daniel's voice from Sparrow's number |
-| pointers | 4 | search | Ruth's log, again | "for whoever listens" note: 10 Nov, 19 Nov, 26 Nov, "old voices" | open `a24` (a12, a19 give terms) | the blue tin |
-| recorder | 4 | search (second archive) | The blue tin | hall light 23:31, watch 23:36, thump at half eleven | open segment `rec_2334` | the truth in their voices |
-| casefile | 4 | casefile (final) | Case file | every chapter | see section 10 | Ruth's tape |
+| item3 | 1 | visual-unlock (pattern) | lock over the Lamplight app (Agnes + Okafor's photo; lead `work_phone`) | grease strokes on the glass; the earpiece is at the bottom: the phone is upside down | pattern 6-7-4-5-2 (either way) | the log opens; Agnes: last screen, 23:36, "who opened it?" |
+| archive | 1 | S: search | Lamplight app (Daniel's voice note; lead `her_house`) | "the step that sings" | record a25 | Agnes; training film; Daniel's call and photo |
+| last_photo | 1 | riddle-board (time) | Daniel's photo in his thread (lead `last_picture`) | her screen: the newest bubble, half under her thumb, is "do you ... leaving" | 23:19 or 23:20 | Daniel cracks: read it at 23:48; Marek's key; Okafor's photos |
+| mug | 1 | inspect | Okafor's stairs photo in Agnes's thread (lead `the_stairs`) | a violet china shard under tread 2: her mug, in Daniel's photo | the shard | Agnes; Okafor's call; Unknown number |
+| gull | 2 | inspect | Courier letters page in Browser (Agnes + door-cam still) | gull-head stick, two-stripe scarf | T. Vass | Teodor's voice note: "tell Agnes to listen to me" |
+| doorbell | 2 | riddle-board (time) | Noor's clip in her thread | the church clock in the frame, not the overlay | 22:24 | Okafor: ferry gate 22:31; Marek cleared |
+| lights | 2 | compare | smart-bulb app screenshots from Okafor | hall lit 23:31-23:50; no 00:04 bar | both differences | Okafor's call: no alcohol, bruises |
+| backup | 3 | visual-unlock (pin) | lock over Backup (security question) | chip back "2·III"; Daniel's sticky note | 0203 | her texts, notes, photos |
+| as_found | 3 | inspect | body-cam still in the backup album | violet phone by her cuff; black phone on the table is Daniel's | the violet phone | Daniel's voice note |
+| live | 3 | inspect | anniversary Live Photo (frames) | a second violet glow, in Daniel's pocket, last frame | the pocket | Daniel's voice from Sparrow's number |
+| pointers | 4 | S: search | Lamplight app (her note "for whoever listens") | her three dates, "old voices" | record a24 | the blue tin |
+| tin | 4 | inspect | Okafor's hall-shelf photo | the old dented blue tin nearest the door | the old tin | Okafor opens it: a recorder |
+| recorder | 4 | inspect (waveform) | the recorder's file | voices then thirteen knocks at 23:34; the 23:41 spike is alone | 23:34 spike | the recording plays |
+| casefile | 4 | casefile (final) | Notes | every chapter | section 10 | finale film `ruths_tape` |
 
-Chapter 1 items in full (prompts, hints, clues, configs) are in `cases/sparrow/case.json`; design notes:
+### Chapter 1 evidence in full (configs in `cases/sparrow/case.json`, proof in `tools/puzzle-checks/sparrow.ts`)
 
-**E1 archive (search).** Corpus: 44 log records (Sparrow, Ruth's voice replies, Gull, Moth), oldest first; each record's date line
-carries "opened HH:MM" for callers or "voice reply to X" for Ruth. Key `a25` (Tue 1 Dec 23:58) "do you count them going up. thirteen. the fourth is the step that sings. funny
-what we both know" is gated by `findBy` [sings, thirteen, fourth]: obvious words (stairs, step, house, night,
-ruth) never surface it, and every query word must be in the record, so "step that sings" (Daniel's words, also a
-collectible term) finds it. Motivation: Agnes asks "Was he a stranger? I think he knew her. I think he knew
-her house." Term: Daniel's voice note "The step that sings, she called it." (term `step that sings`) Decoys: Moth's "my flatmate sings in
-the shower", "thirteen hours till my exam"; Ruth's "mind your step on the ferry stairs". One answer: only `a25` is
-key. Near misses: `a26` (Ruth: "How do you know that, Sparrow?") is not the key but is shown with it.
-Anti-brute-force: 5 results, term-gated key. Changes: Sparrow is no stranger.
+Pictures: `docs/sparrow-art-briefs.md`, "Chapter 1 visual evidence" (exact contents and coordinates).
 
-**E2 account (contradiction).** Statement = Daniel's call, six lines:
-d1 box room from eight (true) · d2 up at half ten, took a tablet (unprovable) · **d3 asleep before eleven,
-didn't wake till seven (false)** · d4 found her 07:10 (true) · d5 chain on, crew waited (true, and the police note
-says so independently) · d6 she never told me about Sparrow (true). Proof: Agnes's screenshot `photo:sp_last_message` "Opened 23:48"
-(or the opened log record `rec:z05`; both accepted with `$any`). The police note gives the watch (23:36) and the chain from the crew's side, so the read can't be
-pinned on an intruder: d5 is confirmed by someone other than Daniel. Changes: Daniel admits he was up.
+**E1 `item3` · Ruth's work phone (visual-unlock, pattern).**
+- *Where*: a lock over the home screen's Lamplight app (`presentation.app: "archive"`), reachable from the first
+  second. The lock screen says what it wants ("A pattern on 3 × 3 dots"), the owner (Ruth's work phone), tries left.
+  Lead `work_phone`, given by Agnes's line with Okafor's photo `sp_ev_item3` attached. The detective's note on the
+  lock: "Grease on the glass, under Okafor's lamp. She drew the same shape every night."
+- *Board*: Okafor's photo above the lock; rule cards "Patterns run dot to dot in straight lines." and "Not every mark
+  on the glass is a pattern."
+- *Picture*: the phone face up, screen off, upside down to the camera (earpiece and camera at the bottom), the
+  property tag upright beside it; four straight grease strokes; a curved sleeve-wipe and a thumb oval as decoys.
+- *Chain*: (1) under the raking lamp the grease shows where a finger ran; (2) only straight strokes dot to dot are a
+  pattern (the arc and the oval are not); (3) the strokes, as seen, make a little staircase; (4) the earpiece slot and
+  camera are at the bottom: the phone is upside down; (5) turn the shape half a turn: Ruth's pattern climbs
+  right-up-right-up from the bottom-left dot (6-7-4-5-2). Ruth drew her own stairs.
+- *Twist*: drawn as seen, the shape is also a staircase (up-right-up-right): a valid, wrong pattern. The upright tag
+  makes the photo look the right way up.
+- *One answer*: the strokes form one simple path that spans all three rows and columns, so it sits on the grid one
+  way; turned, it fits exactly one pattern (and its reverse: the lock is `reversible`); seen-as-is, mirrored and
+  quarter-turned readings are all different patterns (proved).
+- *Brute force*: 389,000+ valid patterns; 3 tries, then 30 s doubling.
+- *Hints*: the glass, not the tag · straight strokes, the curve is a wipe · which end is the top? · upside down: turn
+  the shape half a turn.
+- *Door*: `open` to the Lamplight app at the last message (record z05); Agnes, within seconds. Fact:
+  "Her watch stopped at 23:36; Sparrow's last message was opened at 23:48, behind a chained door."
 
-**E3 page1 (casefile).** One batch, two sentences, three blanks:
-"The front door was chained from inside, so anyone else came and went by the [back door]. Only [Marek] still has
-a key." / "Ruth was six years sober, so someone put the [wine glass] on the stairs." Two blanks are deductions (police
-note; Agnes), one is a lead (Daniel). Chips only (`typing: false`); terms are collectible from text: "back door" and
-"Marek" (Daniel's messages), "wine glass" (Agnes's message); decoys of each kind: front door, box room,
-landing; Daniel, Okafor, Sparrow; work phone, tablets, chain. Changes: the police get pushed; Sparrow notices the detective.
+**S `archive` · Ruth's Lamplight log (search, supporting).** Unchanged corpus (44 records). Opens by itself once the
+phone is unlocked (`requires: item3`). Key `a25` gated by `findBy` [sings, thirteen, fourth]: Daniel's "the step that
+sings" finds it; stairs, step, house, night, ruth, sparrow, wife, door, count never do (proved). Lead `her_house` on
+Daniel's voice note. Door `voice`: Agnes. Fact: "Sparrow knew the step that sings: he has been inside her house."
+
+**E2 `last_photo` · Daniel's last picture (riddle-board, a time).**
+- *Where*: the photo Daniel sends in his thread right after his call, saying "Thursday, half ten, when I said
+  goodnight". Examine marker on the photo (in Messages and Photos); note "Her screen is in the shot." Lead
+  `last_picture`. Question: "When did Daniel take this?" Input: `_ _ : _ _` (digits), "A time (HH:MM)".
+- *Board*: the photo (zoom to 4x) and a compare tray: her screen cropped from the photo beside the last screen of
+  her log (`sp_last_message`).
+- *Picture*: Ruth from behind at her desk, her violet mug on the desk, the work phone raised in her left hand. Its
+  screen, top to bottom: "long day. are you there" with 22:51 under it; her voice reply, 0:04; a two-line bubble of
+  which her thumb leaves only "do you" and "leaving", and hides its time. Nothing under it. No other clock.
+- *Chain*: (1) the screen is in the shot; (2) the newest message is at the bottom; (3) its visible words, "do you ...
+  leaving", match one message in her log: "do you ever think about leaving", 23:19 (the last screen shows it, with
+  the bubbles above it in the same order); (4) her 23:21 reply isn't under it yet: the photo was taken 23:19-23:20.
+  He said half ten, and asleep before eleven.
+- *Twist*: the readable time on the screen is 22:51 (the top bubble): a rusher types it, and it wouldn't even break
+  his story. Other near misses: 22:30 (his words), 22:52, 23:21, 23:48: each rejected with its own line.
+- *One answer*: one run of three bubbles in the whole thread matches the screen; only one message in the log has
+  "do you" and "leaving"; the window is exactly 23:19 and 23:20, both accepted (`$any`).
+- *Brute force*: 1,440 times; 3 tries, then 30 s doubling.
+- *Hints*: his words vs her screen · the newest is at the bottom · find the same words in her log · "do you ...
+  leaving" came at 23:19; her reply isn't there yet.
+- *Door*: `voice`: the detective's two lines to Daniel and his confession in his thread (texts, then his voice). He
+  **read it** (the burning question answered by him, as a half-truth). Fact: "Daniel photographed Ruth at her desk
+  after 23:19, not at half ten." Rereads after the twist: at 23:19 Sparrow asked "do you ever think about leaving"
+  and at 23:20 Daniel was in her doorway, photographing her read it.
+
+**E3 `mug` · The stairs (inspect).**
+- *Where*: Okafor's scene photo of the stairs, third of three Agnes forwards ("he says there's nothing in them").
+  Examine marker on the photo; note "She said she was going to make some tea." Lead `the_stairs`. Question: "What
+  did Ruth carry down the stairs?" Input: "Tap 1 detail"; zoom to 5x.
+- *Board*: the same photo, rule cards, hints.
+- *Picture*: the foot of the stairs by flash: police marker 1 by the wine glass (stem on tread 2, bowl shards on 2-3),
+  marker 2 by wine drops, a stair rod, tread 4 worn at its edge, a knot in a floorboard, the dark landing; and,
+  unmarked, half under the lip of tread 2, one small opaque **violet china** shard with a white painted curve.
+- *Chain*: (1) her last words: she was going down to make tea; (2) Daniel's photo: at 23:20 her violet Lamplight mug
+  was on her desk, and no glass; (3) among the clear glass, one piece is not glass: violet china with white paint;
+  (4) it is her mug: she fell carrying her tea; someone cleared the mug and broke a wine glass in its place.
+- *Twist*: the police marked the wine glass; a rusher taps it ("That's what the police saw. Look closer.").
+- *One answer*: of ten tappable details only the shard is china and violet; the glass and wine match nothing she had
+  at 23:20; the lamp motif alone would also fit her desk lamp, but that is brass (proved). The mug is planted in three
+  pictures before this: Daniel's photo, the training film, Agnes's photo of Ruth.
+- *Brute force*: ten regions; 3 tries, then 30 s growing x3 (six and a half minutes to tap them all).
+- *Hints*: her last words · her desk at 23:20 · not everything is glass · under the lip of the second step.
+- *Door*: `voice`: the detective to Agnes; Agnes; Okafor's call rings. Fact: "A piece of her violet mug lay under the
+  wine glass: she went down with tea; the wine was set after."
 
 ## 10. The finale (case file, ch4)
 
@@ -327,22 +401,41 @@ Batches (each locks green only when all its blanks are right), with term sources
    room. Ruth knew from [5 Nov] (ch1 log 'definately')."
 2. "She kept him talking because the line [keeps every message] (ch1 Lamplight site). She left three pointers:
    her [voice] reply, [closer than we think], and the [blue tin] (ch4)."
-3. "At [23:34] (ch2 Noor + ch4 recorder) on the landing, Daniel grabbed for the [work phone] (ch4); Ruth fell. He
-   [poured wine] on her (ch1 + ch2 toxicology) and opened Sparrow's message at [23:48] (ch1)."
+3. "At [23:34] (ch2 Noor + ch4 recorder) on the landing, Daniel grabbed for the [work phone] (ch4); Ruth fell with
+   her [mug] (ch1). He [poured wine] on her (ch1 + ch2 toxicology) and opened Sparrow's message at [23:48] (ch1)."
 4. "She was leaving him on [Saturday] (ch2 Marek), with the proof in the [tin] (ch4)."
 Payoff: film `ruths_tape`.
 
 ## 11. Integration notes (for the engineers)
 
-Chapter 1 integrated for release on Dec 28, 2026:
+Chapter 1 rebuilt with visual evidence on Dec 28, 2026 (supersedes the first build's `account` contradiction and
+`page1` case file):
+
+1. **Kinds and fields used** exactly as documented in `docs/engine-blocks.md`, "Visual evidence v4":
+   `visual-unlock` (pattern) with `presentation.app`, `riddle-board` and `inspect` with `presentation.photo`,
+   `leads` + `#lead`, `door`, clue `fact`. No evidence is handed over with `#evidence` any more: the lock is reachable
+   from the start, the photos are found when their lines arrive, the log opens by itself (`requires: item3`).
+2. **Wanted, generic**: the Archive app opening a record from params (`{ "record": "z05" }`, as Browser opens a
+   `url`), so the pattern lock's door lands on "are you still there ruth · opened 23:48". The door and the lock's
+   `opens` already pass it; today the app ignores it and opens the search (Agnes's next message carries the
+   screen, so nothing is lost).
+3. **Wanted, generic**: a burning question per chapter in the case file (rule 5). Until a field exists it is the
+   chapter card's `#recap` (kept in Notes): chapter 1 "...Someone opened Sparrow's last message at 23:48. Who?",
+   chapter 2's on the stop card. Suggested: `"questions": { "1": "Who opened Sparrow's last message at 23:48?" }`.
+4. `meta.version` raised to 2: evidence ids changed, so old chapter 1 saves restart.
+5. `item3` sets `"app": "evidence"` so the solved lock isn't listed inside the Lamplight app beside the log (the
+   archive app lists every evidence hosted there, and a lock's presentation app hosts it). Generic fix worth making:
+   leave solved locks out of a host app's list; then the field can go.
+
+Chapter 1's first build (still true):
 
 1. **Voices inside archives**: done. `npm run voices -- sparrow` reads archive records and renders all 50 clips
    (30 story and cutscene clips, 20 log replies). Calls and Agnes's two film lines are phone-filtered; voice notes,
    log replies and films are clean.
-2. **Partial case**: done. `meta.chapters: 4`, `released: 1`; `page1` is no longer `final`; chapter 1 ends in
-   `after_page1` on the stop line `#chapter:2`. The case is listed (first, and the only listed case). When chapter 2
-   ships, move the stop line to the top of a knot `chapter_2`, end `after_page1` with `-> chapter_2`, raise
-   `released`, keep `meta.version` at 1 so saves carry over, and later make the chapter 4 `casefile` final.
+2. **Partial case**: done. `meta.chapters: 4`, `released: 1`; chapter 1 ends in `after_mug` on the stop line
+   `#chapter:2`. The case is listed (first, and the only listed case). When chapter 2 ships, move the stop line to
+   the top of a knot `chapter_2`, end `after_mug` with `-> chapter_2`, raise `released`, keep `meta.version` (now 2)
+   so saves carry over, and later make the chapter 4 `casefile` final.
 3. **Contacts**: done. `Unknown` has `"contact": false`, so it appears in Contacts only after it writes.
 4. **Story sounds**: `#sfx:` in the story now accepts the shared cinematic kit too.
 5. Art: final art is being delivered by the illustrators (`docs/sparrow-art-briefs.md`).

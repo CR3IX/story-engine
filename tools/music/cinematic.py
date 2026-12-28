@@ -547,8 +547,294 @@ def noir_theme() -> tuple[np.ndarray, dict]:
     return out, {'bpm': bpm, 'bars': bars, 'key': 'D minor'}
 
 
+
+# ------------------------------------------------------------ film kit v2 (Dec 28, 2026)
+# Sounds for a prestige-thriller sound design: interior room tone, a gutter, far thunder, wood that
+# sings, a door chain, sub hits and swells that land on cuts, and score stems (drone bed, a four-note
+# piano figure, a string rise, a stinger, a shimmer) to cue per shot. All synthesized, CC0.
+
+def gutter() -> tuple[np.ndarray, dict]:
+    """Rain water running down a downpipe into a drain, with heavy drips. 10 s loop."""
+    L = 10.0
+    n = int(L * SR)
+    rng = np.random.default_rng(401)
+    out = np.zeros((2, n))
+    for c in range(2):
+        flow = norm(fshape(rng.standard_normal(n), 250, 2600, tilt=-0.3))
+        # bubbling: the stream's level wobbles quickly and irregularly (periodic noise envelope)
+        bub = fshape(rng.standard_normal(n), None, 9, order=2)
+        bub = 0.6 + 0.4 * np.tanh(norm(bub) * 2.5)
+        out[c] += flow * bub * 0.45
+        gurgle = norm(fshape(rng.standard_normal(n), 120, 500, order=3)) * (0.5 + 0.5 * np.clip(per(n, 3, c), 0, 1))
+        out[c] += gurgle * 0.3
+    for t0 in rng.integers(0, n, 34):
+        k = t_axis(0.09)
+        f0 = rng.uniform(500, 1100)
+        d = np.sin(2 * np.pi * f0 * k * (1 + 2.5 * k)) * np.exp(-k / 0.016)
+        place(out[int(rng.integers(0, 2))], d * rng.uniform(0.15, 0.45), int(t0))
+    out = reverb(out, 0.7, 0.4, seed=402, circular=True, damp=5000)
+    return out, {'loop': True, 'what': 'downpipe and drain: running water, drips'}
+
+
+def room_tone() -> tuple[np.ndarray, dict]:
+    """A quiet house at night: low air, a faint mains hum, the building settling. 12 s loop."""
+    L = 12.0
+    n = int(L * SR)
+    rng = np.random.default_rng(411)
+    out = np.zeros((2, n))
+    t = np.arange(n) / SR
+    for c in range(2):
+        air = norm(fshape(rng.standard_normal(n), 30, 380, tilt=-0.8))
+        out[c] += air * 0.5 * (1 + 0.08 * per(n, 1, c))
+        hiss = norm(fshape(rng.standard_normal(n), 2000, 7000, tilt=-0.4))
+        out[c] += hiss * 0.025
+    hum = (np.sin(2 * np.pi * 50 * t) * 0.5 + np.sin(2 * np.pi * 100 * t) * 0.3 + np.sin(2 * np.pi * 150 * t) * 0.12) * 0.03
+    out += np.stack([hum, hum * 0.9])
+    # two small ticks of the house settling (timber cooling)
+    for at, pan_ in ((3.1, -0.6), (8.4, 0.5)):
+        k = t_axis(0.12)
+        x = filt(rng.standard_normal(len(k)), 'band', [700, 2600]) * np.exp(-k / 0.012) * 0.25
+        place(out[0], x * np.cos((pan_ + 1) * np.pi / 4), int(at * SR))
+        place(out[1], x * np.sin((pan_ + 1) * np.pi / 4), int(at * SR))
+    out = reverb(out, 0.9, 0.3, seed=412, circular=True, damp=3000)
+    return out, {'loop': True, 'what': 'quiet house at night: air, faint hum, timber settling'}
+
+
+def thunder_far() -> tuple[np.ndarray, dict]:
+    """Distant thunder: no crack, a long low roll that rises and dies away across the sky. 7 s."""
+    L = 7.0
+    n = int(L * SR)
+    rng = np.random.default_rng(421)
+    t = np.arange(n) / SR
+    out = np.zeros((2, n))
+    for c in range(2):
+        roll = filt(rng.standard_normal(n), 'low', 170)
+        env = np.zeros(n)
+        for at, a, w in ((0.4, 0.7, 0.9), (1.5, 1.0, 1.3), (2.8, 0.6, 1.1), (4.0, 0.35, 1.5)):
+            env += a * np.exp(-((t - at - 0.1 * c) / w) ** 2)
+        grit = filt(rng.standard_normal(n), 'band', [200, 700]) * 0.12
+        out[c] = (roll + grit) * env
+    out = reverb(out, 3.0, 0.5, seed=422, damp=1500)
+    return fade_out(out, 1.5), {'what': 'distant thunder roll, no crack'}
+
+
+def _creak(L: float, f0: float, f1: float, seed: int, formants, rate_jit: float = 0.25,
+           sing: float = 0.0) -> np.ndarray:
+    """Stick-slip wood: an impulse train whose rate glides f0 -> f1, through wood resonances.
+    `sing` adds the tonal partial a loaded tread makes when it sings."""
+    rng = np.random.default_rng(seed)
+    n = int(L * SR)
+    t = np.arange(n) / SR
+    p = t / L
+    rate = f0 + (f1 - f0) * np.sin(np.pi * 0.5 * p) + rate_jit * f0 * filt(rng.standard_normal(n), 'low', 6) * 8
+    ph = np.cumsum(np.clip(rate, 10, None)) / SR
+    pulses = np.diff(np.floor(ph), prepend=0) > 0
+    x = pulses.astype(float) * rng.uniform(0.5, 1.0, n)
+    body = sum(filt(x, 'band', [fc * 0.8, fc * 1.25]) * g for fc, g in formants)
+    if sing:
+        body += np.sin(2 * np.pi * np.cumsum(rate * 3) / SR) * sing * 0.15
+    env = np.sin(np.pi * np.clip(p * 1.05, 0, 1)) ** 0.7
+    return body * env
+
+
+def stair_creak() -> tuple[np.ndarray, dict]:
+    """A stair tread taking weight and singing: a slow, pitched groan of old wood. 1.9 s."""
+    x = _creak(1.9, 70, 125, 431, ((280, 1.0), (640, 0.8), (1350, 0.4)), sing=0.6)
+    out = reverb(pan2(x, 0.15), 1.4, 0.45, seed=432, damp=3500)
+    return fade_out(out, 0.4), {'what': 'stair tread taking weight, a pitched singing creak'}
+
+
+def floor_creak() -> tuple[np.ndarray, dict]:
+    """A floorboard behind a door: short, low, someone shifting their weight. 1.1 s."""
+    x = _creak(1.0, 45, 75, 441, ((190, 1.0), (430, 0.7), (900, 0.3)))
+    out = reverb(pan2(x, 0.0), 0.8, 0.35, seed=442, damp=2500)
+    return fade_out(out, 0.25), {'what': 'floorboard creak, low and short'}
+
+
+def chain_rattle() -> tuple[np.ndarray, dict]:
+    """A door chain swinging against its keeper: a few small metal clinks. 1.0 s."""
+    L = 1.0
+    n = int(L * SR)
+    rng = np.random.default_rng(451)
+    out = np.zeros((2, n))
+    for i, at in enumerate((0.0, 0.07, 0.16, 0.24, 0.37, 0.52)):
+        k = t_axis(0.35)
+        x = sum(np.sin(2 * np.pi * f * k + rng.uniform(0, 6)) * np.exp(-k / d) * a
+                for f, a, d in ((rng.uniform(2600, 3400), 1.0, 0.05), (rng.uniform(5200, 6800), 0.5, 0.03), (rng.uniform(8000, 9800), 0.3, 0.015)))
+        x += filt(rng.standard_normal(len(k)), 'high', 3000) * np.exp(-k / 0.002) * 0.6
+        place(out[i % 2], x * (0.9 ** i) * 0.5, int(at * SR), circular=False)
+        place(out[(i + 1) % 2], x * (0.9 ** i) * 0.3, int(at * SR), circular=False)
+    out = reverb(out, 0.7, 0.35, seed=452, damp=8000)
+    return fade_out(out, 0.2), {'what': 'door chain clinking against its keeper'}
+
+
+def drip() -> tuple[np.ndarray, dict]:
+    """One fat drop falling into a puddle, close. 0.7 s."""
+    L = 0.7
+    n = int(L * SR)
+    rng = np.random.default_rng(461)
+    t = np.arange(n) / SR
+    f = 700 * (1 + 2.2 * t / 0.06)
+    plink = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.03)
+    splat = filt(rng.standard_normal(n), 'band', [1500, 6000]) * np.exp(-t / 0.006) * 0.4
+    out = reverb(pan2(plink * 0.7 + splat, -0.1), 0.9, 0.35, seed=462)
+    return fade_out(out, 0.2), {'what': 'a single drop into a puddle'}
+
+
+def whip() -> tuple[np.ndarray, dict]:
+    """A whip-pan swish: very fast air past the lens, left to right. 0.6 s."""
+    L = 0.6
+    n = int(L * SR)
+    rng = np.random.default_rng(471)
+    t = np.arange(n) / SR
+    env = np.exp(-((t - 0.22) / 0.07) ** 2)
+    x = filt(rng.standard_normal(n), 'band', [600, 7000]) * env
+    pan = np.clip((t - 0.22) / 0.12, -1, 1)
+    th = (pan + 1) * np.pi / 4
+    out = reverb(np.stack([x * np.cos(th), x * np.sin(th)]), 0.4, 0.2, seed=472)
+    return fade_out(out, 0.15), {'what': 'whip-pan swish, left to right'}
+
+
+def sub_hit() -> tuple[np.ndarray, dict]:
+    """A felt-more-than-heard hit for a hard cut: sub thump with a pitch drop and a dark tail. 3.5 s."""
+    L = 3.5
+    n = int(L * SR)
+    rng = np.random.default_rng(481)
+    t = np.arange(n) / SR
+    sub = np.sin(2 * np.pi * np.cumsum(30 + 55 * np.exp(-t / 0.07)) / SR) * np.exp(-t / 0.7)
+    thump = filt(rng.standard_normal(n), 'low', 150) * np.exp(-t / 0.06) * 0.7
+    air = filt(rng.standard_normal(n), 'band', [300, 1200]) * np.exp(-t / 0.4) * 0.05
+    x = sub + thump + air
+    out = reverb(np.stack([x, x]), 2.8, 0.35, seed=482, damp=1200)
+    return fade_out(out, 0.8), {'what': 'sub thump for a hard cut'}
+
+
+def reverse_swell() -> tuple[np.ndarray, dict]:
+    """A reversed reverb swell that sucks into the cut (align its end to the cut). 3 s."""
+    L = 3.0
+    n = int(L * SR)
+    rng = np.random.default_rng(491)
+    t = np.arange(n) / SR
+    hit = np.zeros(n)
+    k = t_axis(0.3)
+    burst = filt(rng.standard_normal(len(k)), 'band', [400, 6000]) * np.exp(-k / 0.05)
+    tone = sum(np.sin(2 * np.pi * hz(m(nm)) * k) for nm in ('E3', 'B3', 'G4')) * np.exp(-k / 0.2) * 0.2
+    hit[:len(k)] = burst + tone
+    wet = reverb(np.stack([hit, hit]), 2.6, 1.0, seed=492, damp=5000)
+    out = wet[:, ::-1].copy()
+    out *= (t / L) ** 0.5
+    end = int((L - 0.02) * SR)
+    out[:, end:] *= np.linspace(1, 0, n - end)
+    return out, {'what': 'reversed swell into a cut; ends at the peak'}
+
+
+# ------------------------------------------------------------ score stems (music bus, cue per shot)
+
+def score_drone() -> tuple[np.ndarray, dict]:
+    """Underscore bed in E minor: low bowed strings that slowly open and close, sub E, a far
+    high harmonic now and then. Quiet and wide: score cues sit on top of it. 32 s loop."""
+    L = 32.0
+    tr = Track(L, seed=501)
+    rng = tr.rng
+    n = tr.n
+    # two long string chords crossfading on a whole-loop cycle (wraps on the seam)
+    tr.add(pad(chord(['E2', 'B2', 'G3']), 18.0, attack=5.0, release=6.0, bright=600, vel=0.9, rng=rng), 0.0, send=0.6)
+    tr.add(pad(chord(['C2', 'G2', 'E3', 'B3']), 18.0, attack=5.0, release=6.0, bright=520, vel=0.75, rng=rng), 16.0, send=0.6)
+    for at, nm in ((7.0, 'B5'), (23.0, 'F#5')):
+        k = t_axis(6.0)
+        h = np.sin(2 * np.pi * hz(m(nm)) * k) * np.sin(np.pi * k / 6.0) ** 2 * 0.015
+        tr.add(h, at, pan=0.4 if nm == 'B5' else -0.4, send=0.9)
+    t = np.arange(n) / SR
+    f = round(41.2 * L) / L
+    sub = np.sin(2 * np.pi * f * t) * 0.06 * (0.85 + 0.15 * per(n, 2))
+    tr.dry += np.stack([sub, sub])
+    out = tr.mix(rt60=4.0, wet_gain=1.0, damp=2500)
+    return out, {'key': 'E minor', 'what': 'underscore drone bed: low strings, sub E'}
+
+
+def piano_steps() -> tuple[np.ndarray, dict]:
+    """The case's figure: four soft piano notes climbing, one per second, the fourth held and
+    left hanging (four steps up to the one that sings), over a low E. 9 s, one-shot."""
+    L = 9.0
+    tr = Track(L, seed=511, circular=False)
+    rng = tr.rng
+    tr.add(piano(hz(m('E2')), 6.0, 0.35, rng), 0.0, pan=-0.2, send=0.6)
+    for i, (nm, vel) in enumerate((('E4', 0.32), ('G4', 0.33), ('A4', 0.35), ('B4', 0.42))):
+        tr.add(piano(hz(m(nm)), 5.0 if i == 3 else 1.6, vel, rng), i * 1.0 + rng.normal(0, 0.008), pan=0.2, send=0.7)
+    # the fourth note's ghost an octave up, like the tread singing back
+    tr.add(piano(hz(m('B5')), 4.0, 0.12, rng), 3.02, pan=0.35, send=0.9)
+    out = tr.mix(rt60=3.6, wet_gain=1.1, damp=4000)
+    return fade_out(out, 1.5), {'what': 'four rising piano notes, the fourth held (E G A B over low E)'}
+
+
+def strings_rise() -> tuple[np.ndarray, dict]:
+    """A string cluster swelling and bending up a semitone into a cut (align its end). 5.5 s."""
+    L = 5.5
+    n = int(L * SR)
+    rng = np.random.default_rng(521)
+    t = np.arange(n) / SR
+    p = t / L
+    out = np.zeros((2, n))
+    for c in range(2):
+        for nm in ('E3', 'F3', 'B3', 'C4', 'G4'):
+            f = hz(m(nm)) * 2 ** ((p ** 3) / 12)
+            for d in (-0.004, 0.0, 0.005):
+                ph = 2 * np.pi * np.cumsum(f * (1 + d + 0.002 * c)) / SR + rng.uniform(0, 6)
+                for k in range(1, 9):
+                    out[c] += np.sin(k * ph) / k ** 1.3 * 0.02
+        out[c] = filt(out[c], 'low', 900)
+        out[c] += filt(rng.standard_normal(n), 'band', [2000, 8000]) * 0.02
+    out *= p ** 2.4
+    out = reverb(out, 2.0, 0.4, seed=522, damp=4000)
+    end = int((L - 0.02) * SR)
+    out[:, end:] *= np.linspace(1, 0, n - end)
+    return out, {'what': 'string cluster crescendo, bends up, ends on the cut'}
+
+
+def stinger() -> tuple[np.ndarray, dict]:
+    """A dark stinger on a cut: low piano cluster (E and F), a short string stab, a sub, long tail. 6 s."""
+    L = 6.0
+    tr = Track(L, seed=531, circular=False)
+    rng = tr.rng
+    for nm, v in (('E1', 0.6), ('E2', 0.5), ('F2', 0.4), ('B2', 0.3)):
+        tr.add(piano(hz(m(nm)), 4.5, v, rng), 0.0, pan=-0.1, send=0.7)
+    stab = pad(chord(['E3', 'F3', 'B3']), 0.6, attack=0.02, release=1.2, bright=1400, vel=1.6, rng=rng)
+    tr.add(stab, 0.0, pan=0.1, send=0.8)
+    k = t_axis(3.0)
+    sub = np.sin(2 * np.pi * np.cumsum(32 + 30 * np.exp(-k / 0.1)) / SR) * np.exp(-k / 0.9) * 0.4
+    tr.add(sub, 0.0, send=0.1)
+    out = tr.mix(rt60=4.2, wet_gain=1.0, damp=2600)
+    return fade_out(out, 1.5), {'what': 'dark stinger: low E/F piano cluster, string stab, sub'}
+
+
+def shimmer() -> tuple[np.ndarray, dict]:
+    """A glassy shimmer swelling up (a screen lighting in the dark): high beating partials. 4.5 s."""
+    L = 4.5
+    n = int(L * SR)
+    rng = np.random.default_rng(541)
+    t = np.arange(n) / SR
+    out = np.zeros((2, n))
+    env = np.clip(t / 0.9, 0, 1) ** 1.5 * np.exp(-np.clip(t - 1.2, 0, None) / 1.3)
+    for c in range(2):
+        for nm, a in (('B5', 1.0), ('E6', 0.7), ('F#6', 0.4), ('B6', 0.3)):
+            f = hz(m(nm))
+            out[c] += (np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) + np.sin(2 * np.pi * f * (1.003 + 0.002 * c) * t)) * a * 0.1
+        out[c] *= env
+    out = reverb(out, 3.0, 0.7, seed=542, damp=9000)
+    return fade_out(out, 0.8), {'what': 'glassy high shimmer swell'}
+
+
+SCORE_CUES = {
+    # one-shot score stems, played as per-shot cues on the music bus (public/audio/music/)
+    'piano_steps': (piano_steps, -22.0),
+    'strings_rise': (strings_rise, -22.0),
+    'stinger': (stinger, -19.0),
+    'shimmer': (shimmer, -26.0),
+}
+
 SCORE = {
     'noir_theme': (noir_theme, -21.0),
+    'score_drone': (score_drone, -26.0),
 }
 
 AMBIENCE = {
@@ -560,6 +846,8 @@ AMBIENCE = {
     'heartbeat': (heartbeat, -22.0),
     'clock_tick': (clock_tick, -26.0),
     'neon_buzz': (neon_buzz, -30.0),
+    'gutter': (gutter, -28.0),
+    'room_tone': (room_tone, -34.0),
 }
 ONESHOTS = {
     'thunder': (thunder, -18.0),
@@ -574,4 +862,12 @@ ONESHOTS = {
     'glass_break': (glass_break, -20.0),
     'key_click': (key_click, -24.0),
     'lighter': (lighter, -24.0),
+    'thunder_far': (thunder_far, -24.0),
+    'stair_creak': (stair_creak, -22.0),
+    'floor_creak': (floor_creak, -24.0),
+    'chain_rattle': (chain_rattle, -24.0),
+    'drip': (drip, -24.0),
+    'whip': (whip, -20.0),
+    'sub_hit': (sub_hit, -18.0),
+    'reverse_swell': (reverse_swell, -20.0),
 }

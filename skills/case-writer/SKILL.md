@@ -1,6 +1,6 @@
 ---
 name: case-writer
-description: Use when writing, planning or revising a detective case for the Nightdesk phone engine in this repo (cases/<id>/) - pitching a mystery, writing its bible, designing phone-native evidence (search, unlock, contradiction, timeline, casefile, trace), writing story.ink for the phone, writing cutscene JSON, casting Kokoro voices, writing art briefs, or checking a case before the owner plays it. Gives the house rules, the craft method and the production checklist so every case is consistent and needs no engine edits.
+description: Use when writing, planning or revising a detective case for the Nightdesk phone engine in this repo (cases/<id>/) - pitching a mystery, writing its bible, designing visual evidence that lives on the phone and on a board (inspect, visual-unlock, compare, sequence, match, riddle-board, with leads and doors; search, contradiction, timeline, trace and casefile as supporting steps), proving each puzzle has one answer, writing story.ink for the phone, writing cutscene JSON, casting Kokoro voices, writing art briefs, or checking a case before the owner plays it. Gives the house rules, the craft method and the production checklist so every case is consistent and needs no engine edits.
 ---
 
 # Case writer: building a mystery on the Nightdesk phone
@@ -16,9 +16,12 @@ instead of copying them:
 |---|---|
 | Owner's standing rules, feedback history | this file, section 1 (and `docs/rethink-2026-12-28.md` for why) |
 | Story tags, phone config, cutscene format, plug-in API | `docs/engine-blocks.md`, `README.md` |
-| Evidence kinds (search, unlock, contradiction, timeline, casefile, trace) | `docs/evidence-kinds-v3.md` (spec); exact configs in `docs/engine-blocks.md` once documented, else `src/blocks/evidence/v3/logic.ts` |
+| Owner's evidence rules (visual, two presentations, never clueless, leads, doors, burning question) | `docs/visual-evidence-v4.md`; craft in `references/evidence-design.md` |
+| Visual kinds (inspect, visual-unlock, compare, sequence, match, riddle-board), presentation, leads, door, facts | `docs/engine-blocks.md` "Visual evidence v4"; else `src/blocks/evidence/visual/logic.ts`, `src/engine/visual.ts` |
+| Supporting kinds (search, unlock, contradiction, timeline, casefile, trace) | `docs/evidence-kinds-v3.md` (spec); configs in `docs/engine-blocks.md`, else `src/blocks/evidence/v3/logic.ts` |
+| What a good visual riddle is (the quality bar) | `docs/research.md`, last section (real Thinky Dailies visual riddles) |
 | Types of case.json (archives, terms, phone) | `src/engine/types.ts`, `src/blocks/cutscene/schema.ts` (read only; never edit `src/`) |
-| Worked examples | `cases/sparrow/` (v3 phone mystery), `cases/velvet-room/cutscenes/cold_open.json` (cutscene), `cases/blue-hour/case.json` (phone section, web pages) |
+| Worked examples | `cases/sparrow/` (chapter 1: three visual items + a search; proof `tools/puzzle-checks/sparrow.ts`), `cases/velvet-room/cutscenes/cold_open.json` (cutscene), `cases/blue-hour/case.json` (phone section, web pages) |
 
 Craft detail lives in `references/`: `mystery-craft.md` (story), `evidence-design.md` (evidence),
 `ink-for-the-phone.md` (story file), `cutscenes.md` (films), `production.md` (files, voices, art, checks),
@@ -37,23 +40,34 @@ Quoted where they are his words. A case that breaks one of these is not done, ho
    relative, no backstory for the player, nobody the player loves in danger).
 2. **"An awesome mystery like a silent patient."** A psychological core, a twist that recontextualises what
    the player already read, dread, stakes. Not a heist, not a puzzle box with a story stapled on.
-3. **Evidence is detective work on the phone.** He "hated" the abstract picture riddles ("definitely not
-   interesting"). Evidence = something on the phone the player chooses to look at, notices something in, and
-   uses as a move. Never a question we pose about a picture. Exactly one valid answer, solvable by anyone.
-4. **Every solve changes the investigation**: opens a thread, a page, a person, a call, a new suspicion.
-5. **The finale is a true meta** on the case file: it needs pieces from every chapter; the story never states
+3. **Puzzles are visual, made of the story's own things.** "i would still like the puzzles to be visual kind": every
+   puzzle is a picture the player looks at and notices something in (a photo, a screenshot, a lock screen, a page).
+   He "hated" The Blue Hour's abstract picture riddles ("definitely not interesting") because they were tricks
+   stapled to a story; a visual puzzle here is the case's own object (her phone's lock, his photo of her, the stairs)
+   at the Thinky Dailies bar (`docs/research.md`, last section). Exactly one valid answer, solvable by anyone,
+   multi-step, with a twist that stops a rusher, brute force resisted.
+4. **Two presentations.** "how it is brought up can change ... It can actually come up as an exact visual puzzle
+   lined up on a board as well": each puzzle lives where it would on the phone (`presentation`) and on its board.
+5. **Never clueless.** "it shouldnt feel wierd or clueless when its on the phone", "how do i know where to look": an
+   examine marker, the detective's note, an input that says what it wants, and a **lead** given in-world.
+6. **Every solve opens the next door within seconds** (his "agreed"): a voice note, a call, an unlocked app or
+   album, a new lead. No explanatory clue cards; the clue sheet gets one line (`fact`).
+7. **One burning question per chapter**, on the chapter card, answered or turned by the chapter's evidence.
+8. **The finale is a true meta** on the case file: it needs pieces from every chapter; the story never states
    the answer first.
-6. **Cutscenes.** The story starts with a skippable cutscene; "cutscenes should be as cinematic as possible
+9. **Cutscenes.** The story starts with a skippable cutscene; "cutscenes should be as cinematic as possible
    voice, music, sound effects". Seen cutscenes replay in order from the phone's Cutscenes app.
-7. **The phone.** "A phone with apps and a chat app, notifications, browser", not one long conversation.
+10. **The phone.** "A phone with apps and a chat app, notifications, browser", not one long conversation.
    Lines come one at a time; little text at once; characters send **voice notes**; **surprise calls**.
-8. **Banned:** a ticking clock, an interrogation room, red string. Call them evidence and clues, never puzzles.
-9. **Plug and play.** A new case needs only "new assets, a new storyline, and a few stuff"; never edit the
+   "i want the ui to look clean like an iphone": anything a case draws as phone UI (screens in photos, web pages,
+   lock screens, app icons) stays clean and minimal in our own original style, never Apple's icons or assets.
+11. **Banned:** a ticking clock, an interrogation room, red string. Call them evidence and clues, never puzzles.
+12. **Plug and play.** A new case needs only "new assets, a new storyline, and a few stuff"; never edit the
    engine for a case. If a case truly needs code, it is a plug-in (`plugins.ts`) through `src/plugin-api.ts`,
    and you should first ask whether the need is generic (then it belongs in a core block, built by an engineer).
-10. **"Optimize for time."** Short lines, short chapters, first touch within 60 seconds of the opening film,
+13. **"Optimize for time."** Short lines, short chapters, first touch within 60 seconds of the opening film,
     no chores (no repeated clicking, no memory tests). Give milestones, never time estimates.
-11. Phone audio: iPhones block autoplay until a tap. Never rely on sound starting by itself.
+14. Phone audio: iPhones block autoplay until a tap. Never rely on sound starting by itself.
 
 ---
 
@@ -64,8 +78,10 @@ Quoted where they are his words. A case that breaks one of these is not done, ho
 2. **Bible** (`docs/<case>-bible.md`, template `templates/bible.md`). Truth first: the true timeline to the
    minute, then what each character believes and says, then the twist and its fair clues, then the chapter plan,
    then the evidence list for every chapter, then the finale. Write the whole case's bible before chapter 1.
-3. **Evidence design** (references/evidence-design.md). For each item: kind, what the player notices, the one
-   answer and why nothing else fits, what stops guessing, what changes when it is solved. Write the clue cards.
+3. **Evidence design** (references/evidence-design.md). Per chapter: the burning question, then three or four
+   visual items. For each: where it surfaces and its lead, the board, the picture (exact contents), the answer
+   format, the solution chain, the twist, why one answer, brute-force guard, tiered hints, the door, a one-line fact.
+   Then **prove** them in `tools/puzzle-checks/<case>.ts` (ALL CHECKS PASS) before writing the story.
 4. **Phone design**: which phone the player holds, its apps, threads, contacts, albums, web pages
    (references/production.md, "case.json").
 5. **story.ink** (references/ink-for-the-phone.md). One chapter at a time; read it aloud; cut.
@@ -73,7 +89,8 @@ Quoted where they are his words. A case that breaks one of these is not done, ho
    beats a message.
 7. **Voices**: cast in case.json `voices`, then `npm run voices -- <id>` (references/production.md).
 8. **Art briefs** (`docs/<case>-art-briefs.md`, template `templates/art-briefs.md`): every art key with exact
-   contents, size, layers and the details evidence depends on.
+   contents, size, layers and the details evidence depends on. Evidence pictures get coordinates in the picture's
+   units, the twist detail called out, and a "must not show" list; ship placeholder SVGs with that geometry.
 9. **Check** (section 6). Then hand-play it yourself as a stranger would.
 
 Build a chapter at a time and stop at a clear "Chapter N coming soon" when only part is ready; the owner
@@ -94,7 +111,8 @@ wants to play early (rethink, section 4).
   clear them by evidence (not by the story saying so). The culprit is in chapter 1, likeable and helpful.
 - **Unreliable statements.** Characters lie, misremember and protect people; each lie is a future
   contradiction item. Narration (lines with no speaker) never lies.
-- **Pacing.** Four chapters of 20-30 minutes, each: a cold open or call, two or three evidence items, a
+- **Pacing.** Four chapters of 20-30 minutes, each: one burning question, a cold open or call, three or four
+  visual evidence items (plus at most one supporting step), a
   reveal, a hook. Chapter 1 hooks in the first minute. Every chapter ends on a question the player wants
   answered, ideally delivered by a surprise call or a message from someone unexpected.
 - **Tone.** Dread over gore. Care with real harm: no self-harm content, no sexual violence, no harm to
@@ -102,29 +120,27 @@ wants to play early (rethink, section 4).
 
 ## 4. Evidence in one page (details: references/evidence-design.md)
 
-Kinds (spec: `docs/evidence-kinds-v3.md`; exact configs: `docs/engine-blocks.md`):
-`search` (an archive searched with words the player noticed), `unlock` (passcode, pattern, password,
-security question, with lockout), `contradiction` (pick the false line of a statement and attach the item
-that proves it), `timeline` (order events by their metadata), `casefile` (fill blanks with collected terms,
-checked in batches; also the finale), `trace` (link an anonymous handle to a person with two independent
-pieces). Plus message forensics on messages (deleted, edited, read times, voice-note background).
+Visual kinds (rules `docs/visual-evidence-v4.md`; configs `docs/engine-blocks.md`, "Visual evidence v4"):
+`inspect` (tap the detail in a picture), `visual-unlock` (a lock whose answer is read from a picture elsewhere: PIN,
+pattern, wheels, pictures, slider, word), `compare` (two pictures of one view: tap what changed), `sequence` (order
+pictures), `match` (connect pictures to pictures), `riddle-board` (a picture and a typed answer, Thinky-style).
+Every item sets `presentation` (where it lives: a photo, a lock over an app, an album or a page; the board comes
+free), a `lead` (case.json `leads` + `#lead:<id>` on the line that gives it), a `door` (what opens within seconds)
+and gives a clue with a one-line `fact`. Supporting steps (search, contradiction, timeline, trace) may sit between
+visual items; the casefile is the finale's form.
 
-Every item must pass these five tests (write the answers in the bible):
-1. **One answer.** Name the answer and say why every near miss fails. If two readings fit, change the
-   evidence, not the hint.
-2. **Noticing.** The input comes from a detail elsewhere on the phone (a word, a time, a face, a sound),
-   never from the prompt. The prompt says what the item *is*, not what to find ("Daniel's account of Thursday
-   night", not "Which line is a lie?").
-3. **Anti-brute-force.** Search: the key needs a term only evidence gives (`findBy`), 5 results max. Unlock:
-   facts not free digits, lockout. Contradiction: line and item checked as a pair. Timeline and casefile:
-   whole or batch checks.
-4. **It changes the investigation.** Solving opens a door: a person reacts, a call comes, a thread or page
-   appears, a suspect moves. If the only result is a clue card, redesign it.
-5. **It is the story.** The item exists in this world for a reason (a server log, a police note, a husband's
-   account). No abstract optics, no ciphers nobody would write.
+Every item must pass these tests (write them in the bible; prove 1-3 in the puzzle-check script):
+1. **One answer.** Name it; enumerate the answer space; every near miss fails for a visible reason.
+2. **Noticing, with a twist.** The input comes from something seen elsewhere on the phone; three to five steps; a
+   rushed reading gives a plausible wrong answer that the engine rejects with a kind line.
+3. **Anti-brute-force.** Lockouts (`tries`, `cooldown`, `growth`) or batch checks; compute the cost.
+4. **Never clueless.** A lead that says where to look, the detective's note, an input that says what it wants.
+5. **It opens a door.** Within seconds a person reacts, a call rings, an app or album opens, a lead appears. If the
+   only result is a fact on the clue sheet, redesign it.
+6. **It is the story.** The picture would exist without the game (a police photo, a husband's snapshot, a lock).
 
-Hints: 3 to 6, from a nudge about *where to look* to nearly the answer. Clue cards: short, factual, one
-deduction each; they feed the finale.
+Hints: 3 to 6, tiered from where to look to nearly the answer. The question asks what the investigation needs
+("When did he take this?"), never the trick.
 
 ## 5. Writing for the phone in one page (details: references/ink-for-the-phone.md)
 
@@ -134,7 +150,9 @@ deduction each; they feed the finale.
   of the opening film.
 - Route by thread (`#thread:`, or a character's default thread), move the clock (`#time:`), send links to
   in-game web pages (`#link:`), photos and documents (`#photo:`, `#doc:`), voice notes (`#voice:`), calls
-  (`#call:` then `#incall` lines, `#endcall`). Hand over evidence with `#evidence:<id>` on a short line.
+  (`#call:` then `#incall` lines, `#endcall`). Visual evidence needs no handover: send the photo it lives on and
+  tag the line that points there with `#lead:<id>`. (`#evidence:<id>` remains for items with no presentation.)
+- Each after_<id> knot opens with someone reacting or a call (the door), and moves the case on.
 - Give each character a texting voice (punctuation, length, emoji or none, typos) and keep it; typos and
   habits can be clues, so log them in the bible.
 - Voice notes for feeling, texts for facts, calls for surprises. A call interrupts: use it at most once or
@@ -159,7 +177,8 @@ Run, fix, repeat until clean (details and what each catches: references/producti
    `/tools/cutscene-preview/?case=<id>&id=<cutscene>`.
 6. A hand-played run with sound on, as a stranger: is the first touch inside 60 s? Did any line make you
    scroll? Did you ever not know what you could do next? Is any answer reachable by guessing?
-7. Rules sweep: section 1, line by line.
+7. Puzzle proof: `npx tsx tools/puzzle-checks/<id>.ts` prints ALL CHECKS PASS.
+8. Rules sweep: section 1, line by line.
 
 ## 7. Notes from use (keep adding)
 

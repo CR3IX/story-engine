@@ -8,9 +8,9 @@ import type { CaseDef } from '../../engine/types';
 import { audio } from '../../audio/audio';
 import { CutsceneClock } from './clock';
 import { ClockContext, CORE_EFFECTS, CORE_MOTIONS, EffectSlot, useCutsceneAnimation, type CutsceneEffect, type CutsceneEffectProps, type CutsceneMotion } from './effects';
-import type { CutsceneDef, Layer } from './schema';
-import { CutsceneAudio, type SoundUrl } from './sound';
-import { cameraTransform, compileTimeline, easing, lineAt, poseStyle, wobbleKeyframes, type Timeline, type TShot } from './timeline';
+import type { CutsceneDef, Layer, Motion } from './schema';
+import { CutsceneAudio, wavBytes, type SoundUrl } from './sound';
+import { cameraKeyframes, cameraTransform, compileTimeline, easing, lineAt, poseStyle, wobbleKeyframes, type Timeline, type TShot } from './timeline';
 import { ensureStyles } from './styles';
 
 export type CutsceneOutcome = 'watched' | 'skipped';
@@ -42,11 +42,44 @@ export function artUrl(def: CaseDef, key: string | undefined): string | undefine
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+const softCache = new Map<string, string | undefined>();
+/**
+ * A layer's out-of-focus image: an art key, or for a blur radius, the SVG art re-rendered with the blur
+ * baked in (decoded once like any image: no live filter). Raster art returns undefined (the player then
+ * uses a static CSS blur on a copy).
+ */
+export function softArtUrl(def: CaseDef, key: string | undefined, soft: string | number | undefined): string | undefined {
+  if (!key || soft === undefined) return undefined;
+  if (typeof soft === 'string') return artUrl(def, soft);
+  const a = def.assets.art[key];
+  if (!a || !a.trimStart().startsWith('<')) return undefined;
+  const ck = `${def.meta.id}|${key}|${soft}`;
+  if (softCache.has(ck)) return softCache.get(ck);
+  const open = /<svg[^>]*>/.exec(a);
+  const close = a.lastIndexOf('</svg>');
+  let url: string | undefined;
+  if (open && close > open.index) {
+    const head = a.slice(0, open.index + open[0].length);
+    const body = a.slice(open.index + open[0].length, close);
+    const svg = `${head}<defs><filter id="cs-soft" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${soft}"/></filter></defs><g filter="url(#cs-soft)">${body}</g></svg>`;
+    url = artUrlOf(svg);
+  }
+  softCache.set(ck, url);
+  return url;
+}
+const artUrlOf = (svg: string) => {
+  if (!/<svg[^>]*\swidth=/.test(svg)) {
+    const vb = /viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*"/.exec(svg);
+    if (vb) svg = svg.replace('<svg', `<svg width="${vb[1]}" height="${vb[2]}"`);
+  }
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+
 /** Where a sound of the timeline comes from: the case's own files first, then the shared library. */
 export function soundUrlFor(def: CaseDef): SoundUrl {
   return ({ kind, id }) => {
     if (kind === 'voice') return def.assets.voice[id];
-    if (kind === 'music') return def.assets.music[id] ?? `${BASE}audio/music/${id}.mp3`;
+    if (kind === 'music' || kind === 'score') return def.assets.music[id] ?? `${BASE}audio/music/${id}.mp3`;
     const own = def.assets.sfx[id];
     if (own) return own;
     const reg = def.registry.sound(id);
@@ -58,7 +91,11 @@ export function soundUrlFor(def: CaseDef): SoundUrl {
 /** Every art key a cutscene shows (for preloading and checking). */
 export function cutsceneArt(cs: CutsceneDef): string[] {
   const keys = new Set<string>();
-  for (const sh of cs.shots) for (const l of sh.layers ?? []) if (l.art) keys.add(l.art);
+  for (const sh of cs.shots)
+    for (const l of sh.layers ?? []) {
+      if (l.art) keys.add(l.art);
+      if (typeof l.soft === 'string') keys.add(l.soft);
+    }
   if (cs.thumb) keys.add(cs.thumb);
   return [...keys];
 }
@@ -128,21 +165,24 @@ export function CutscenePlayer({ def, id, onEnd, replay }: CutscenePlayerProps) 
     let done = 0;
     const total = keys.length + 1;
     const bump = () => setProgress(++done / total);
-    const images = Promise.all(
-      keys.map(async (k) => {
-        const u = artUrl(def, k);
-        if (u) {
-          const img = new Image();
-          img.src = u;
-          await img.decode().catch(() => {});
-        }
+    const softs = cs.shots.flatMap((sh) => (sh.layers ?? []).map((l) => (typeof l.soft === 'number' ? softArtUrl(def, l.art, l.soft) : undefined))).filter((u): u is string => !!u);
+    const decodeUrl = async (u: string | undefined) => {
+      if (!u) return;
+      const img = new Image();
+      img.src = u;
+      await img.decode().catch(() => {});
+    };
+    const images = Promise.all([
+      ...keys.map(async (k) => {
+        await decodeUrl(artUrl(def, k));
         bump();
       }),
-    );
+      ...softs.map(decodeUrl),
+    ]);
     const lengths = await sound.load(draft);
     bump();
     await Promise.race([images, new Promise((r) => setTimeout(r, 6000))]);
-    setTl(compileTimeline(cs, (clip) => lengths.get(clip)));
+    setTl(compileTimeline(cs, (clip) => lengths.get(clip), (kind, sid) => lengths.get(`${kind}:${sid}`)));
   }, [cs, def, sound]);
 
   useEffect(() => {
@@ -257,6 +297,13 @@ export function CutscenePlayer({ def, id, onEnd, replay }: CutscenePlayerProps) 
       play: () => {
         clock.play();
         sound.start(tl, clock.now());
+      },
+      /** Offline mixdown of the sound from..to ms as base64 WAV (renders, exports). */
+      mix: async (from = 0, to = tl.duration, rate = 48000, startsBefore = Infinity) => {
+        const bytes = wavBytes(await sound.mixdown(tl, from, to, rate, startsBefore));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
       },
     };
     return () => {
@@ -430,9 +477,49 @@ function ShotView({ s, tl, art, def }: { s: TShot; tl: Timeline; art: (k: string
           return { keyframes: [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], options: { duration: ms, easing: ease } };
         case 'iris':
           return { keyframes: [{ clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)' }], options: { duration: ms, easing: ease } };
+        case 'whip-left':
+        case 'whip-right': {
+          const d = s.inType === 'whip-left' ? 1 : -1;
+          return { keyframes: [{ transform: `translate3d(${d * 100}%,0,0) scaleX(1.08)` }, { transform: 'translate3d(0,0,0) scaleX(1)' }], options: { duration: ms, easing: 'cubic-bezier(0.6, 0, 0.25, 1)' } };
+        }
+        case 'match': {
+          const tr = shot.in ?? { type: 'match' };
+          return {
+            keyframes: [
+              { opacity: 0, transform: `scale(${tr.scale ?? 1.12})`, transformOrigin: `${tr.x ?? 50}% ${tr.y ?? 50}%` },
+              { opacity: 1, transform: 'scale(1)', transformOrigin: `${tr.x ?? 50}% ${tr.y ?? 50}%` },
+            ],
+            options: { duration: ms, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+          };
+        }
         default:
-          return null;
+          // A cut (or a dip through a colour): hidden until its first frame, though it is mounted early to decode.
+          return { keyframes: [{ opacity: 0 }, { opacity: 1 }], options: { duration: 1, easing: 'linear' } };
       }
+    },
+    s.start,
+  );
+  // Leaving by a whip pan: this shot smears out the other way while the next one comes in.
+  const next = tl.shots[s.index + 1];
+  const exit = useRef<HTMLDivElement>(null);
+  const smear = useRef<HTMLDivElement>(null);
+  const whipOut = next && next.inType.startsWith('whip') ? next : undefined;
+  useCutsceneAnimation(
+    exit,
+    () => {
+      if (!whipOut) return null;
+      const d = whipOut.inType === 'whip-left' ? -1 : 1;
+      return { keyframes: [{ transform: 'translate3d(0,0,0) scaleX(1)' }, { transform: `translate3d(${d * 100}%,0,0) scaleX(1.08)` }], options: { duration: whipOut.inMs, delay: whipOut.start - s.start, easing: 'cubic-bezier(0.6, 0, 0.25, 1)' } };
+    },
+    s.start,
+  );
+  const whipIn = s.inType.startsWith('whip');
+  useCutsceneAnimation(
+    smear,
+    () => {
+      const w = whipIn ? { at: 0, ms: s.inMs } : whipOut ? { at: whipOut.start - s.start, ms: whipOut.inMs } : null;
+      if (!w) return null;
+      return { keyframes: [{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], options: { duration: w.ms, delay: w.at, easing: 'ease-in-out' } };
     },
     s.start,
   );
@@ -448,14 +535,28 @@ function ShotView({ s, tl, art, def }: { s: TShot; tl: Timeline; art: (k: string
   const effProps = (e: (typeof tl.effects)[number]): CutsceneEffectProps => ({ effect: e.effect, start: e.start, end: e.end, shot: s, art });
   return (
     <div className="cs-shot" ref={root} style={{ zIndex: s.index + 1, background: shot.bg ?? '#000' }} data-shot={s.id}>
-      <div className="cs-wobble" ref={wob}>
-        {(shot.layers ?? []).map((l, i) => (
-          <LayerView key={i} layer={l} i={i} s={s} art={art} def={def} />
-        ))}
-        {Kind && <Kind effect={{ id: shot.kind!, ...shot }} start={s.start} end={s.end} shot={s} art={art} />}
+      <div className="cs-exit" ref={exit}>
+        <div className="cs-wobble" ref={wob}>
+          {(shot.layers ?? []).map((l, i) => (
+            <LayerView key={i} layer={l} i={i} s={s} art={art} def={def} />
+          ))}
+          {tl.effects
+            .map((e, i) => [e, i] as const)
+            .filter(([e]) => e.shot === s.index && typeof e.effect.depth === 'number')
+            .map(([e, i]) => {
+              const Effect = effectFor(def, e.effect.id);
+              return Effect ? (
+                <CameraFollow key={`d${i}`} s={s} depth={e.effect.depth as number} z={typeof e.effect.z === 'number' ? e.effect.z : 500}>
+                  <EffectSlot Effect={Effect} props={effProps(e)} zero={s.start} total={s.duration} />
+                </CameraFollow>
+              ) : null;
+            })}
+          {Kind && <Kind effect={{ id: shot.kind!, ...shot }} start={s.start} end={s.end} shot={s} art={art} />}
+        </div>
+        {(whipIn || whipOut) && <div className="cs-smear" ref={smear} />}
       </div>
       {tl.effects
-        .filter((e) => e.shot === s.index)
+        .filter((e) => e.shot === s.index && typeof e.effect.depth !== 'number')
         .map((e, i) => {
           const Effect = effectFor(def, e.effect.id);
           return Effect ? <EffectSlot key={i} Effect={Effect} props={effProps(e)} zero={s.start} total={s.duration} /> : null;
@@ -467,12 +568,16 @@ function ShotView({ s, tl, art, def }: { s: TShot; tl: Timeline; art: (k: string
 function LayerView({ layer, i, s, art, def }: { layer: Layer; i: number; s: TShot; art: (k: string | undefined) => string | undefined; def: CaseDef }) {
   const cam = useRef<HTMLDivElement>(null);
   const own = useRef<HTMLDivElement>(null);
-  const mot = useRef<HTMLDivElement>(null);
+  const softRef = useRef<HTMLImageElement>(null);
+  const sharpRef = useRef<HTMLImageElement>(null);
   const c = s.shot.camera;
   const p = layer.depth ?? 1;
   useCutsceneAnimation(
     cam,
-    () => (c?.from || c?.to ? { keyframes: [{ transform: cameraTransform(c.from, p) }, { transform: cameraTransform(c.to ?? c.from, p) }], options: { duration: s.duration, easing: easing(c.ease) } } : null),
+    () => {
+      const kf = cameraKeyframes(c, p, s.duration);
+      return kf ? { keyframes: kf, options: { duration: s.duration, easing: c?.keys?.length ? 'linear' : easing(c?.ease) } } : null;
+    },
     s.start,
   );
   useCutsceneAnimation(
@@ -487,19 +592,91 @@ function LayerView({ layer, i, s, art, def }: { layer: Layer; i: number; s: TSho
     },
     s.start,
   );
-  const motion = typeof layer.motion === 'string' ? { id: layer.motion } : layer.motion;
-  const m = motion ? motionFor(def, motion.id)?.(motion, s.duration) : undefined;
-  useCutsceneAnimation(mot, () => (m ? { keyframes: m.keyframes, options: m.options } : null), s.start);
+  // Rack focus: the soft copy fades in (or out) over the sharp one; nothing blurs live.
+  const f = layer.focus;
+  // Softness s: the soft copy is on top at min(1, 2s), the sharp one under it at min(1, 2(1 - s)), so the
+  // picture never goes thin in the middle of the pull.
+  const focusKf = (which: 'soft' | 'sharp') => {
+    if (!f || layer.soft === undefined) return null;
+    const a = clamp01(f.from ?? 0);
+    const b = clamp01(f.to ?? 1);
+    const op = (v: number) => (which === 'soft' ? Math.min(1, 2 * v) : Math.min(1, 2 * (1 - v)));
+    return { keyframes: [0, 0.25, 0.5, 0.75, 1].map((t) => ({ offset: t, opacity: op(a + (b - a) * t) })), options: { duration: Math.max(1, f.dur ?? 800), delay: f.at ?? 0, easing: easing(f.ease, 'inOut') } };
+  };
+  useCutsceneAnimation(softRef, () => focusKf('soft'), s.start);
+  useCutsceneAnimation(sharpRef, () => focusKf('sharp'), s.start);
+  const motions = (Array.isArray(layer.motion) ? layer.motion : layer.motion ? [layer.motion] : []).map((m: Motion) => (typeof m === 'string' ? { id: m } : m));
   const box: CSSProperties = layer.box ? { left: `${layer.box.x}%`, top: `${layer.box.y}%`, width: `${layer.box.w}%`, height: `${layer.box.h}%` } : { inset: '-6%' };
-  const still = c?.from && !c.to ? { transform: cameraTransform(c.from, p) } : undefined;
+  const still = c?.from && !c.to && !c.keys?.length ? { transform: cameraTransform(c.from, p) } : undefined;
   const src = art(layer.art);
+  const fit = layer.fit ?? 'cover';
+  const soft = layer.soft !== undefined && src ? (softArtUrl(def, layer.art, layer.soft) ?? src) : undefined;
+  const cssBlur = soft === src && typeof layer.soft === 'number' ? `blur(${layer.soft}px)` : undefined;
+  const softOpacity = f ? Math.min(1, 2 * clamp01(f.from ?? 0)) : 1;
+  let picture = src ? (
+    <>
+      <img ref={sharpRef} src={src} alt="" draggable={false} style={{ objectFit: fit, ...(soft && !f ? { opacity: 0 } : {}) }} />
+      {soft && <img ref={softRef} className="cs-soft" src={soft} alt="" draggable={false} style={{ objectFit: fit, filter: cssBlur, opacity: softOpacity }} />}
+      {layer.haze && (
+        <div
+          className="cs-haze"
+          style={{
+            background: layer.haze.color ?? '#8a9bb5',
+            opacity: clamp01(layer.haze.amount ?? 0.35),
+            WebkitMaskImage: `url("${src}")`,
+            maskImage: `url("${src}")`,
+            WebkitMaskSize: fit === 'contain' ? 'contain' : 'cover',
+            maskSize: fit === 'contain' ? 'contain' : 'cover',
+            WebkitMaskPosition: 'center',
+            maskPosition: 'center',
+            WebkitMaskRepeat: 'no-repeat',
+            maskRepeat: 'no-repeat',
+          }}
+        />
+      )}
+    </>
+  ) : layer.fill ? (
+    <div className="cs-fill" style={{ background: layer.fill }} />
+  ) : null;
+  for (let k = motions.length - 1; k >= 0; k--) picture = <MotionView key={k} motion={motions[k]} s={s} def={def}>{picture}</MotionView>;
   return (
     <div className="cs-layer" ref={cam} style={{ zIndex: i, mixBlendMode: (layer.blend as any) ?? undefined, ...still }}>
-      <div className="cs-box" ref={own} style={{ ...box, ...(layer.from && !layer.to ? poseStyle(layer.from) : {}) }}>
-        <div className="cs-motion" ref={mot} style={{ transformOrigin: m?.origin }}>
-          {src ? <img src={src} alt="" draggable={false} style={{ objectFit: layer.fit ?? 'cover' }} /> : layer.fill ? <div className="cs-fill" style={{ background: layer.fill }} /> : null}
-        </div>
+      <div className="cs-box" ref={own} style={{ ...box, ...(layer.clip ? { overflow: 'hidden' } : {}), ...(layer.from && !layer.to ? poseStyle(layer.from) : {}) }}>
+        {motions.length ? picture : <div className="cs-motion">{picture}</div>}
       </div>
+    </div>
+  );
+}
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/** Moves an effect with the camera as if it sat at `depth` (rays from a lamp, a glow on a window). */
+function CameraFollow({ s, depth, z, children }: { s: TShot; depth: number; z: number; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const c = s.shot.camera;
+  useCutsceneAnimation(
+    ref,
+    () => {
+      const kf = cameraKeyframes(c, depth, s.duration);
+      return kf ? { keyframes: kf, options: { duration: s.duration, easing: c?.keys?.length ? 'linear' : easing(c?.ease) } } : null;
+    },
+    s.start,
+  );
+  const still = c?.from && !c.to && !c.keys?.length ? { transform: cameraTransform(c.from, depth) } : undefined;
+  return (
+    <div className="cs-layer" ref={ref} style={{ zIndex: z, ...still }}>
+      {children}
+    </div>
+  );
+}
+
+function MotionView({ motion, s, def, children }: { motion: { id: string; [k: string]: unknown }; s: TShot; def: CaseDef; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const m = motionFor(def, motion.id)?.(motion, s.duration);
+  useCutsceneAnimation(ref, () => (m ? { keyframes: m.keyframes, options: m.options } : null), s.start);
+  return (
+    <div className="cs-motion" ref={ref} style={{ transformOrigin: m?.origin }}>
+      {children}
     </div>
   );
 }

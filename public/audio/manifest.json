@@ -43,6 +43,52 @@
       "bpm": 56,
       "bars": 16,
       "key": "D minor"
+    },
+    "score_drone": {
+      "id": "score_drone",
+      "url": "audio/music/score_drone.mp3",
+      "loop": true,
+      "seconds": 32.0,
+      "lufs": -26.0,
+      "bytes": 384671,
+      "key": "E minor",
+      "what": "underscore drone bed: low strings, sub E"
+    },
+    "piano_steps": {
+      "id": "piano_steps",
+      "url": "audio/music/piano_steps.mp3",
+      "loop": false,
+      "seconds": 9.0,
+      "lufs": -22.1,
+      "bytes": 108818,
+      "what": "four rising piano notes, the fourth held (E G A B over low E)"
+    },
+    "strings_rise": {
+      "id": "strings_rise",
+      "url": "audio/music/strings_rise.mp3",
+      "loop": false,
+      "seconds": 5.5,
+      "lufs": -22.1,
+      "bytes": 66814,
+      "what": "string cluster crescendo, bends up, ends on the cut"
+    },
+    "stinger": {
+      "id": "stinger",
+      "url": "audio/music/stinger.mp3",
+      "loop": false,
+      "seconds": 6.0,
+      "lufs": -19.5,
+      "bytes": 72769,
+      "what": "dark stinger: low E/F piano cluster, string stab, sub"
+    },
+    "shimmer": {
+      "id": "shimmer",
+      "url": "audio/music/shimmer.mp3",
+      "loop": false,
+      "seconds": 4.5,
+      "lufs": -26.0,
+      "bytes": 54902,
+      "what": "glassy high shimmer swell"
     }
   },
   "sfx": {
@@ -251,6 +297,96 @@
       "lufs": -24.5,
       "bytes": 17599,
       "what": "lighter flint and flame"
+    },
+    "gutter": {
+      "id": "gutter",
+      "url": "audio/sfx/gutter.mp3",
+      "loop": true,
+      "seconds": 10.0,
+      "lufs": -28.0,
+      "bytes": 120730,
+      "what": "downpipe and drain: running water, drips"
+    },
+    "room_tone": {
+      "id": "room_tone",
+      "url": "audio/sfx/room_tone.mp3",
+      "loop": true,
+      "seconds": 12.0,
+      "lufs": -34.0,
+      "bytes": 144867,
+      "what": "quiet house at night: air, faint hum, timber settling"
+    },
+    "thunder_far": {
+      "id": "thunder_far",
+      "url": "audio/sfx/thunder_far.mp3",
+      "loop": false,
+      "seconds": 7.0,
+      "lufs": -24.1,
+      "bytes": 84681,
+      "what": "distant thunder roll, no crack"
+    },
+    "stair_creak": {
+      "id": "stair_creak",
+      "url": "audio/sfx/stair_creak.mp3",
+      "loop": false,
+      "seconds": 1.9,
+      "lufs": -22.1,
+      "bytes": 23555,
+      "what": "stair tread taking weight, a pitched singing creak"
+    },
+    "floor_creak": {
+      "id": "floor_creak",
+      "url": "audio/sfx/floor_creak.mp3",
+      "loop": false,
+      "seconds": 1.0,
+      "lufs": -24.1,
+      "bytes": 12897,
+      "what": "floorboard creak, low and short"
+    },
+    "chain_rattle": {
+      "id": "chain_rattle",
+      "url": "audio/sfx/chain_rattle.mp3",
+      "loop": false,
+      "seconds": 1.0,
+      "lufs": -24.0,
+      "bytes": 12897,
+      "what": "door chain clinking against its keeper"
+    },
+    "drip": {
+      "id": "drip",
+      "url": "audio/sfx/drip.mp3",
+      "loop": false,
+      "seconds": 0.7,
+      "lufs": -24.1,
+      "bytes": 9135,
+      "what": "a single drop into a puddle"
+    },
+    "whip": {
+      "id": "whip",
+      "url": "audio/sfx/whip.mp3",
+      "loop": false,
+      "seconds": 0.6,
+      "lufs": -20.1,
+      "bytes": 7881,
+      "what": "whip-pan swish, left to right"
+    },
+    "sub_hit": {
+      "id": "sub_hit",
+      "url": "audio/sfx/sub_hit.mp3",
+      "loop": false,
+      "seconds": 3.5,
+      "lufs": -19.1,
+      "bytes": 42676,
+      "what": "sub thump for a hard cut"
+    },
+    "reverse_swell": {
+      "id": "reverse_swell",
+      "url": "audio/sfx/reverse_swell.mp3",
+      "loop": false,
+      "seconds": 3.0,
+      "lufs": -20.1,
+      "bytes": 36720,
+      "what": "reversed swell into a cut; ends at the peak"
     }
   }
 }

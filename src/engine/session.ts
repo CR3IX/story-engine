@@ -8,6 +8,7 @@ import { applySolve, autoUnlock, chapterInfo, chapterOf, evidenceById, gateHolds
 import { isCorrect } from './answers';
 import { afterMiss, lockedFor, type Lockout } from './guard';
 import { StoryRunner, type StoryStep } from '../story/storyRunner';
+import { doorOf, giveLead, presentedOnPhoto, reachPresentations } from './visual';
 import { migrate, type SaveStore } from '../storage/saveStore';
 
 export interface SubmitResult {
@@ -18,7 +19,14 @@ export interface SubmitResult {
 }
 
 /** Tags the engine itself acts on when a line arrives (on top of whatever block renders it). */
-export const ENGINE_TAGS = { evidence: 'evidence', clue: 'clue', cutscene: 'cutscene', term: 'term', chapter: 'chapter' } as const;
+export const ENGINE_TAGS = { evidence: 'evidence', clue: 'clue', cutscene: 'cutscene', term: 'term', chapter: 'chapter', lead: 'lead' } as const;
+
+/** Evidence that opens by itself (requires hold), and presented evidence the player can now walk up to. */
+function unlockAll(def: CaseDef, save: CaseSave): string[] {
+  const opened = autoUnlock(def, save);
+  reachPresentations(def, save);
+  return opened;
+}
 
 export class CaseSession {
   save: CaseSave;
@@ -55,7 +63,7 @@ export class CaseSession {
       const open = def.openingCutscene;
       if (open) session.save.feed.push({ k: 'beat', block: ENGINE_TAGS.cutscene, text: def.cutscenes?.[open]?.title ?? '', tags: { [ENGINE_TAGS.cutscene]: open } });
       session.absorb(session.story.run('intro'));
-      autoUnlock(def, session.save);
+      unlockAll(def, session.save);
       await session.persist();
     } else if (session.resumeRelease(vars)) {
       await session.persist();
@@ -74,7 +82,7 @@ export class CaseSession {
     for (const [k, v] of Object.entries(vars)) this.story.setVar(k, v);
     this.collector = null;
     this.absorb(this.story.run(`chapter_${a.chapter}`));
-    autoUnlock(this.def, this.save);
+    unlockAll(this.def, this.save);
     this.save = { ...this.save };
     return true;
   }
@@ -156,6 +164,12 @@ export class CaseSession {
     if (clue) for (const c of clue.split(/[\s,]+/).filter(Boolean)) giveClue(this.save, c, at);
     const term = beat.tags[ENGINE_TAGS.term];
     if (term) for (const t of term.split(/[\s,]+/).filter(Boolean)) giveTerm(this.save, t, at);
+    // #lead:<id>: a pointer to where to look next (Notes > Open leads, a badge on the app it points to).
+    const lead = beat.tags[ENGINE_TAGS.lead];
+    if (lead) for (const l of lead.split(/[\s,]+/).filter(Boolean)) giveLead(this.save, l, at);
+    // A photo that carries a visual evidence item (presentation.photo) hands it over when it arrives.
+    const pic = beat.tags.photo ?? beat.tags.doc;
+    if (pic) for (const e of presentedOnPhoto(this.def, pic)) if (this.save.found[e.id] === undefined) this.save.found[e.id] = at;
     // #chapter:<n> for a chapter this build doesn't release yet is the release stop.
     const ch = chapterOf(beat.tags);
     if (ch > chapterInfo(this.def).released && !this.save.awaiting) this.save.awaiting = { chapter: ch, at };
@@ -220,7 +234,7 @@ export class CaseSession {
     const first = step.beats[0];
     if (first && 'me' in first.tags && first.text.trim() === text.trim()) step.beats.shift();
     this.absorb(step);
-    autoUnlock(this.def, this.save);
+    unlockAll(this.def, this.save);
     this.changed();
   }
 
@@ -277,9 +291,11 @@ export class CaseSession {
     }
     // Feed order: solved, new clues, the story's reaction, then anything that opened.
     applySolve(this.def, this.save, ev, answer);
+    // The door may hand over leads at once (shown in Notes > Open leads and as a badge on their app).
+    for (const l of doorOf(this.def, ev).leads) giveLead(this.save, l, -1);
     this.collector = null;
     this.absorb(this.story.run(ev.final ? 'finale' : `after_${id}`));
-    const opened = autoUnlock(this.def, this.save);
+    const opened = unlockAll(this.def, this.save);
     this.changed();
     void this.persist();
     return { correct: true, opened };

@@ -1,0 +1,48 @@
+<svg viewBox="0 0 1000 750" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="kw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3140"/><stop offset="1" stop-color="#1d212c"/></linearGradient>
+<linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a33"/><stop offset="1" stop-color="#1e3358"/></linearGradient>
+<radialGradient id="klamp" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#ffd99133"/><stop offset="1" stop-color="#ffd99100"/></radialGradient>
+</defs>
+<rect width="1000" height="750" fill="url(#kw)"/>
+<rect width="1000" height="750" fill="url(#klamp)"/>
+<!-- tiles -->
+<g stroke="#3a4152" stroke-width="2" opacity=".6"><path d="M0 330H700"/><path d="M0 358H700"/><path d="M0 386H700"/><path d="M0 414H700"/><path d="M0 442H700"/><path d="M0 330V470"/><path d="M46 330V470"/><path d="M92 330V470"/><path d="M138 330V470"/><path d="M184 330V470"/><path d="M230 330V470"/><path d="M276 330V470"/><path d="M322 330V470"/><path d="M368 330V470"/><path d="M414 330V470"/><path d="M460 330V470"/><path d="M506 330V470"/><path d="M552 330V470"/><path d="M598 330V470"/><path d="M644 330V470"/><path d="M690 330V470"/></g>
+<!-- window, clear night with moon and stars -->
+<rect x="330" y="80" width="250" height="200" rx="6" fill="url(#ksky)" stroke="#a9b2c4" stroke-width="10"/>
+<path d="M455 80v200M330 180h250" stroke="#a9b2c4" stroke-width="8"/>
+<circle cx="520" cy="125" r="22" fill="#f3efd8"/><circle cx="530" cy="118" r="20" fill="#16274a"/>
+<g fill="#e8eefc"><circle cx="360" cy="110" r="2.2"/><circle cx="395" cy="150" r="2.2"/><circle cx="420" cy="100" r="2.2"/><circle cx="375" cy="230" r="2.2"/><circle cx="540" cy="220" r="2.2"/><circle cx="490" cy="250" r="2.2"/><circle cx="560" cy="160" r="2.2"/><circle cx="410" cy="255" r="2.2"/></g>
+<!-- wall clock -->
+<circle cx="170" cy="150" r="52" fill="#e9e4d6" stroke="#6b5844" stroke-width="8"/>
+<g stroke="#333" stroke-width="3"><path d="M170.0 106.0L170.0 112.0"/><path d="M192.0 111.9L189.0 117.1"/><path d="M208.1 128.0L202.9 131.0"/><path d="M214.0 150.0L208.0 150.0"/><path d="M208.1 172.0L202.9 169.0"/><path d="M192.0 188.1L189.0 182.9"/><path d="M170.0 194.0L170.0 188.0"/><path d="M148.0 188.1L151.0 182.9"/><path d="M131.9 172.0L137.1 169.0"/><path d="M126.0 150.0L132.0 150.0"/><path d="M131.9 128.0L137.1 131.0"/><path d="M148.0 111.9L151.0 117.1"/></g>
+<path d="M170 150L193 145M170 150L170 108" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+<!-- calendar -->
+<rect x="620" y="110" width="80" height="100" rx="4" fill="#f4f1e8"/><rect x="620" y="110" width="80" height="24" fill="#c0392b"/>
+<g fill="#999"><rect x="628" y="142" width="9" height="9"/><rect x="642" y="142" width="9" height="9"/><rect x="656" y="142" width="9" height="9"/><rect x="670" y="142" width="9" height="9"/><rect x="684" y="142" width="9" height="9"/><rect x="628" y="156" width="9" height="9"/><rect x="642" y="156" width="9" height="9"/><rect x="656" y="156" width="9" height="9"/><rect x="670" y="156" width="9" height="9"/><rect x="684" y="156" width="9" height="9"/><rect x="628" y="170" width="9" height="9"/><rect x="642" y="170" width="9" height="9"/><rect x="656" y="170" width="9" height="9"/><rect x="670" y="170" width="9" height="9"/><rect x="684" y="170" width="9" height="9"/><rect x="628" y="184" width="9" height="9"/><rect x="642" y="184" width="9" height="9"/><rect x="656" y="184" width="9" height="9"/><rect x="670" y="184" width="9" height="9"/><rect x="684" y="184" width="9" height="9"/></g>
+<!-- counter -->
+<rect x="0" y="470" width="700" height="34" fill="#c9b79a"/>
+<rect x="0" y="504" width="700" height="246" fill="#4a3b31"/>
+<g stroke="#2f251f" stroke-width="4" fill="none"><rect x="20" y="525" width="200" height="200" rx="6"/><rect x="240" y="525" width="200" height="200" rx="6"/><rect x="460" y="525" width="220" height="200" rx="6"/></g>
+<g fill="#c9b79a"><rect x="110" y="610" width="22" height="8" rx="4"/><rect x="330" y="610" width="22" height="8" rx="4"/><rect x="560" y="610" width="22" height="8" rx="4"/></g>
+<!-- kettle -->
+<path d="M120 470c0-60 20-88 60-88s60 28 60 88z" fill="#b8c2cc"/><path d="M150 382c0-22 60-22 60 0" fill="none" stroke="#7d8790" stroke-width="10"/>
+<path d="M120 440l-38-24" stroke="#b8c2cc" stroke-width="14" stroke-linecap="round"/>
+<!-- fruit bowl -->
+<path d="M480 470c0-40 140-40 140 0z" fill="#e6e0d4"/><circle cx="520" cy="440" r="20" fill="#d94a3a"/><circle cx="555" cy="436" r="22" fill="#f0c33c"/><circle cx="585" cy="446" r="16" fill="#86b04a"/>
+<!-- door with coat hooks -->
+<rect x="760" y="150" width="200" height="600" fill="#5b4636"/><rect x="775" y="165" width="170" height="270" rx="4" fill="#4e3b2d"/><rect x="775" y="455" width="170" height="280" rx="4" fill="#4e3b2d"/>
+<circle cx="935" cy="470" r="9" fill="#d7b46a"/>
+<path d="M715 230h40" stroke="#8a7a66" stroke-width="8" stroke-linecap="round"/>
+<g fill="#d7b46a"><circle cx="728" cy="250" r="9"/><rect x="724" y="256" width="8" height="26" rx="3"/></g>
+<!-- umbrella dripping, puddle -->
+<ellipse cx="720" cy="738" rx="70" ry="10" fill="#7fb0e0" opacity=".55"/>
+<path d="M705 732L735 520" stroke="#222" stroke-width="7"/>
+<path d="M735 520c-40 10-60 80-50 200l20 6c0-60 10-120 30-206z" fill="#244f86"/>
+<path d="M735 520c30 14 40 90 22 205l-20 3c8-60 4-130-2-208z" fill="#2f63a6"/>
+<path d="M735 520q-6-14 6-18" stroke="#222" stroke-width="6" fill="none"/>
+<g fill="#9fd0ff"><path d="M690 700q4 8 0 12q-4-4 0-12z"/><path d="M752 705q4 8 0 12q-4-4 0-12z"/><path d="M722 690q4 8 0 12q-4-4 0-12z"/><path d="M700 670q4 8 0 12q-4-4 0-12z"/><path d="M745 676q4 8 0 12q-4-4 0-12z"/></g>
+<!-- floor -->
+<rect x="0" y="745" width="1000" height="5" fill="#222"/>
+<text x="24" y="728" fill="#ffffff55" font-family="Helvetica, Arial, sans-serif" font-size="20">23:30</text>
+</svg>

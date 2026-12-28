@@ -12,6 +12,38 @@ I was asleep by eleven. I definately didn't hear her fall. #speaker:Daniel #edit
 Sorry. I can't sleep. I keep listening to the house. #speaker:Daniel #voice:kd_daniel_1 #bg:key_click #bgtext:Under his voice, fast phone-keyboard clicks. Someone is typing while he talks.
 I'll find out what happened. #me #read:00:09
 Search the line archive for anything you noticed. Tap underlined words to note them. #speaker:Agnes #evidence:archive
+Iris here, scene photos. This is Ruth's kitchen at 23:30. #speaker:Iris #photo:kd_kitchen
+-> DONE
+
+// Visual evidence v4 (Iris's thread): each solve opens the next door.
+=== after_kitchen ===
+A wet umbrella on a dry night. Someone came in from outside. #speaker:Iris
+Her browser wants a code. She kept her codes on the fridge, she told me once. #speaker:Iris #lead:fridge
+The fridge is in her Kitchen album. #speaker:Iris #lead:fridge_photo
+-> DONE
+
+=== after_fridge_lock ===
+You're in. Her last page was the building's camera site. #speaker:Iris
+-> DONE
+
+=== after_hallway ===
+#call:Iris
+The chain was off on Thursday, and those are a man's boots. He was already inside. #incall
+I'm sending you the stairwell stills. They're out of order, and one isn't from that night. #incall
+Stairwell stills, camera 2. #speaker:Iris #evidence:stills
+-> DONE
+
+=== after_stills ===
+The door, the light, then up the stairs. The daylight one is from last week. #speaker:Iris
+Last thing: three voice notes from her phone. Match each to the room it was recorded in. #speaker:Iris #evidence:voices
+-> DONE
+
+=== after_voices ===
+Kitchen, conservatory, bedroom. She walked through the house while she talked. #speaker:Iris
+-> DONE
+
+=== after_note ===
+SPARROW, in her own hand, days before. She knew who he was. #speaker:Iris
 -> DONE
 
 === after_archive ===

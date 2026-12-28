@@ -2,7 +2,7 @@
   "format": 2,
   "meta": {
     "id": "sparrow",
-    "version": 1,
+    "version": 2,
     "title": "Sparrow",
     "blurb": "A volunteer on a night listening line is found dead at the foot of her stairs. For six weeks an anonymous caller wrote to her, and his last message was read after she died. The police call it a fall. You have her phone.",
     "minutes": [
@@ -262,23 +262,8 @@
       "kind": "person"
     },
     {
-      "id": "okafor",
-      "text": "Okafor",
-      "kind": "person"
-    },
-    {
-      "id": "front_door",
-      "text": "front door",
-      "kind": "place"
-    },
-    {
       "id": "back_door",
       "text": "back door",
-      "kind": "place"
-    },
-    {
-      "id": "box_room",
-      "text": "box room",
       "kind": "place"
     },
     {
@@ -294,19 +279,6 @@
     {
       "id": "work_phone",
       "text": "work phone",
-      "kind": "object"
-    },
-    {
-      "id": "tablets",
-      "text": "tablets",
-      "kind": "object",
-      "aliases": [
-        "tablet"
-      ]
-    },
-    {
-      "id": "chain",
-      "text": "chain",
       "kind": "object"
     },
     {
@@ -670,37 +642,113 @@
   },
   "clues": [
     {
+      "id": "opened_after",
+      "title": "Opened after she died",
+      "text": "Ruth's watch stopped at 23:36. Sparrow's last message was opened on her work phone at 23:48, with the front door chained from inside.",
+      "fact": "Her watch stopped at 23:36; Sparrow's last message was opened at 23:48, behind a chained door."
+    },
+    {
       "id": "sober",
       "title": "Six years sober",
-      "text": "Agnes: Ruth hadn't had a drink in six years. The police found a broken wine glass on her stairs."
+      "text": "Agnes: Ruth hadn't had a drink in six years. The police found a broken wine glass on her stairs.",
+      "fact": "Ruth hadn't had a drink in six years (Agnes)."
     },
     {
       "id": "knew_the_step",
       "title": "Sparrow knew the singing step",
-      "text": "Tue 1 Dec, 23:58, Sparrow: \"thirteen. the fourth is the step that sings.\" That is what Ruth called her own stair. Sparrow has been inside her house."
+      "text": "Tue 1 Dec, 23:58, Sparrow: \"thirteen. the fourth is the step that sings.\" That is what Ruth called her own stair.",
+      "fact": "Sparrow knew the step that sings: he has been inside her house."
     },
     {
-      "id": "awake_2348",
-      "title": "Someone was awake at 23:48",
-      "text": "Ruth's watch stopped at 23:36. Sparrow's last message was opened on her work phone at 23:48, with the front door chained from inside. Daniel said he slept from eleven to seven."
+      "id": "awake_2320",
+      "title": "Daniel was up at 23:20",
+      "text": "Daniel's last picture of Ruth shows Sparrow's 23:19 message on her screen, and not her 23:21 reply. He said half ten.",
+      "fact": "Daniel photographed Ruth at her desk after 23:19, not at half ten."
+    },
+    {
+      "id": "read_it",
+      "title": "Daniel read the message",
+      "text": "Daniel: he got up for water at quarter to twelve, read Sparrow's message on the work phone on the landing table, and never looked down the stairs.",
+      "fact": "Daniel says he read it on the landing table at quarter to twelve and never looked down."
     },
     {
       "id": "marek_key",
       "title": "Marek's old key",
-      "text": "Daniel: Marek lived at 14 Wren Steps with Ruth before him, and she never changed the back door lock."
+      "text": "Daniel: Marek lived at 14 Wren Steps with Ruth before him, and she never changed the back door lock.",
+      "fact": "Daniel says Marek still has a key to the back door."
     },
     {
-      "id": "staged",
-      "title": "The fall was dressed up",
-      "text": "Anyone else came and went by the back door, and only Marek still has a key. Ruth was sober: someone put the wine glass on the stairs."
+      "id": "tea_not_wine",
+      "title": "Tea, not wine",
+      "text": "A piece of Ruth's violet Lamplight mug lay under the second step, among the wine glass. She went down with tea.",
+      "fact": "A piece of her violet mug lay under the wine glass: she went down with tea; the wine was set after."
     }
   ],
   "evidence": [
     {
+      "id": "item3",
+      "kind": "visual-unlock",
+      "title": "Ruth's work phone",
+      "prompt": "Lamplight's app on Ruth's work phone. It locked itself a day after she last used it.",
+      "thumb": "sp_ev_item3",
+      "app": "evidence",
+      "presentation": {
+        "app": "archive",
+        "note": "Grease on the glass, under Okafor's lamp. She drew the same shape every night.",
+        "marker": "Look closer"
+      },
+      "config": {
+        "lock": "pattern",
+        "rows": 3,
+        "cols": 3,
+        "reversible": true,
+        "picture": "@art:sp_ev_item3",
+        "pictureLabel": "Okafor's photo · Item 3",
+        "owner": "Ruth's work phone",
+        "title": "Lamplight · Draw your pattern",
+        "hint": "Locked after 24 hours without use",
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 2,
+        "cooldownLine": "Too many tries. Lamplight will let you try again in a moment.",
+        "rules": [
+          "Patterns run dot to dot in straight lines.",
+          "Not every mark on the glass is a pattern."
+        ],
+        "opens": {
+          "app": "archive",
+          "params": {
+            "record": "z05"
+          },
+          "label": "Open her log"
+        }
+      },
+      "door": {
+        "kind": "open",
+        "open": {
+          "app": "archive",
+          "params": {
+            "record": "z05"
+          }
+        }
+      },
+      "answerHash": "5eb4bb048c67c825f2b2b76f46fcca33fa2387770bf2d95af07e498d69f0e1ee",
+      "clues": [
+        "opened_after"
+      ],
+      "hints": [
+        "Okafor's photo of the phone, under his desk lamp. Look at the glass, not the tag.",
+        "The lamp shows grease where a finger ran. Patterns go dot to dot in straight lines; the curved smear is a wipe.",
+        "Which end of the phone is the top? Find the earpiece slot and the camera.",
+        "The phone lies upside down in the photo. Turn the shape you see half a turn before you draw it."
+      ],
+      "wrongFeedback": "Wrong pattern."
+    },
+    {
       "id": "archive",
       "kind": "search",
       "title": "Ruth's Lamplight log",
-      "prompt": "Six weeks of Ruth's shifts, as Lamplight's server kept them. The police read the last night.",
+      "prompt": "Six weeks of Ruth's shifts on the line, as Lamplight's server kept them.",
       "thumb": "sp_ev_archive",
       "config": {
         "archive": "lamplight",
@@ -713,107 +761,247 @@
         "knew_the_step"
       ],
       "hints": [
-        "Agnes thinks Sparrow knew Ruth's house. What would only someone inside it know?",
+        "Agnes thinks Sparrow knew Ruth's house. What would only someone who'd been inside it know?",
         "Listen to Daniel's voice notes again.",
         "Ruth had a name for one step on her stairs.",
         "Search for: step that sings."
       ],
-      "wrongFeedback": "Nothing there gives him away. What would only someone who'd been inside her house know?"
+      "wrongFeedback": "Nothing there gives him away. What would only someone who'd been inside her house know?",
+      "requires": {
+        "evidence": [
+          "item3"
+        ]
+      },
+      "door": {
+        "kind": "voice"
+      }
     },
     {
-      "id": "account",
-      "kind": "contradiction",
-      "title": "Daniel's account",
-      "prompt": "Daniel's account of Thursday night, as he gave it to you on the phone.",
-      "thumb": "sp_ev_account",
+      "id": "last_photo",
+      "kind": "riddle-board",
+      "title": "Daniel's last picture",
+      "prompt": "The last photo Daniel took of Ruth, he says at half ten on Thursday, when he said goodnight.",
+      "thumb": "sp_last_photo",
+      "requires": {
+        "evidence": [
+          "archive"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_last_photo",
+        "note": "Her screen is in the shot."
+      },
       "config": {
-        "statement": {
-          "title": "Daniel's account",
-          "source": "Call, Saturday 12 Dec",
-          "speaker": "Daniel",
-          "lines": [
+        "scene": "@art:sp_last_photo",
+        "question": "When did Daniel take this?",
+        "format": "_ _ : _ _",
+        "keys": "digits",
+        "rules": [
+          "Not all details will be important.",
+          "Exactly one answer fits.",
+          "24-hour clock."
+        ],
+        "compare": {
+          "title": "Compare",
+          "items": [
             {
-              "id": "d1",
-              "text": "Thursday was one of her line nights. She was in the box room from eight, with that phone."
+              "id": "screen",
+              "label": "Her screen, in Daniel's photo",
+              "crop": [
+                540,
+                740,
+                260,
+                400
+              ]
             },
             {
-              "id": "d2",
-              "text": "I went up at half ten. I had a headache, so I took one of my tablets."
-            },
-            {
-              "id": "d3",
-              "text": "I was asleep before eleven. I didn't wake until my alarm at seven."
-            },
-            {
-              "id": "d4",
-              "text": "I came down at ten past seven and found her at the bottom of the stairs."
-            },
-            {
-              "id": "d5",
-              "text": "The chain was still on the front door. The ambulance crew had to wait while I took it off."
-            },
-            {
-              "id": "d6",
-              "text": "She never told me about this Sparrow. Not one word."
+              "id": "last",
+              "label": "Her log, as it ends",
+              "svg": "@art:sp_last_message"
             }
           ]
         },
         "feedback": {
-          "wrongItem": "That doesn't prove it's false.",
-          "wrongLine": "Is that the line that's wrong?"
+          "2230": "That's what Daniel says. What does her screen say?",
+          "2251": "That message is on her screen. Is it the newest one?",
+          "2252": "Her voice reply is on the screen. What came after it?",
+          "2321": "At 23:21 her voice reply would be on the screen too.",
+          "2347": "Later than that, his message would show.",
+          "2348": "Later than that, his message would show."
         },
-        "lineHash": "d1cfc60b6e07523947de4c2a5d214419c391c292ef75084436ae0f3c8eba1758"
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 2,
+        "cooldownLine": "Look at her screen again before you answer."
       },
-      "answerHash": "0bbed4510ad27439faa22a48cf528f58eb1c34188a69ffbd48ee3ce9b7838f2c",
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "13932f2167a26a7e5abb977cc0e0a4fd7aa3b24a1884432fd45ddf2574eb660d",
       "clues": [
-        "awake_2348"
+        "awake_2320"
       ],
       "hints": [
-        "Lay his account beside the police note and Agnes's screenshot.",
-        "When did Ruth die, by her watch?",
-        "Look under Sparrow's last message, in small grey type.",
-        "Someone opened it at 23:48, behind a chained door. Which line can't be true?",
-        "\"I was asleep before eleven...\" and Agnes's screenshot of the last message."
+        "Daniel says he took it at half ten. Her screen is in the shot.",
+        "The newest message in a chat is at the bottom.",
+        "Her thumb hides the time. Find the same words in her log: the last screen shows them too.",
+        "\"do you ... leaving\" came in at 23:19. Her 23:21 reply isn't on the screen yet."
       ],
-      "wrongFeedback": "That doesn't prove it's false.",
+      "wrongFeedback": "Look at her screen again.",
       "altHashes": [
-        "f77fcbbffda2021142fc101281c5c178b1f81ddd9965d563067518f9638887cd"
+        "3037720e2fc0dc9275ab78abc230b3d6d697c92a64ded6992cde1cca71abb9f1"
       ]
     },
     {
-      "id": "page1",
-      "kind": "casefile",
-      "title": "Case file, page 1",
-      "prompt": "Your case file. Page 1: what the police missed.",
-      "thumb": "sp_ev_page1",
+      "id": "mug",
+      "kind": "inspect",
+      "title": "The stairs",
+      "prompt": "Sergeant Okafor's photo of the foot of the stairs, Friday 07:43.",
+      "thumb": "sp_scene_stairs",
+      "requires": {
+        "evidence": [
+          "last_photo"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_scene_stairs",
+        "note": "She said she was going to make some tea."
+      },
       "config": {
-        "title": "Page 1 · What the police missed",
-        "typing": false,
-        "groups": [
+        "picture": "@art:sp_scene_stairs",
+        "question": "What did Ruth carry down the stairs?",
+        "count": 1,
+        "zoom": 5,
+        "miss": "Nothing there.",
+        "regions": [
           {
-            "id": "g1",
-            "sentences": [
-              "The front door was chained from inside, so anyone else came and went by the {way_in:place}. Only {keyholder:person} still has a key.",
-              "Ruth was six years sober, so someone put the {planted:object} on the stairs."
-            ]
+            "id": "shard",
+            "label": "violet china",
+            "cx": 760,
+            "cy": 1300,
+            "r": 48
+          },
+          {
+            "id": "wine_glass",
+            "label": "wine glass",
+            "x": 470,
+            "y": 1165,
+            "w": 150,
+            "h": 135,
+            "response": "That's what the police saw. Look closer."
+          },
+          {
+            "id": "bowl_shard",
+            "label": "curved glass",
+            "cx": 690,
+            "cy": 1075,
+            "r": 50,
+            "response": "Glass, like the rest of the wine glass."
+          },
+          {
+            "id": "drops",
+            "label": "wine drops",
+            "x": 290,
+            "y": 1095,
+            "w": 160,
+            "h": 78,
+            "response": "Wine. Someone wanted it seen."
+          },
+          {
+            "id": "marker1",
+            "label": "marker 1",
+            "x": 375,
+            "y": 1175,
+            "w": 75,
+            "h": 95,
+            "response": "A police marker."
+          },
+          {
+            "id": "marker2",
+            "label": "marker 2",
+            "x": 245,
+            "y": 1000,
+            "w": 75,
+            "h": 85,
+            "response": "A police marker."
+          },
+          {
+            "id": "tread4",
+            "label": "fourth step",
+            "x": 200,
+            "y": 915,
+            "w": 210,
+            "h": 60,
+            "response": "The step that sings. Worn at the edge."
+          },
+          {
+            "id": "rod",
+            "label": "stair rod",
+            "x": 820,
+            "y": 1125,
+            "w": 260,
+            "h": 20,
+            "response": "A brass stair rod."
+          },
+          {
+            "id": "knot",
+            "label": "floorboard",
+            "cx": 300,
+            "cy": 1540,
+            "r": 36,
+            "response": "A knot in the floorboard."
+          },
+          {
+            "id": "top",
+            "label": "landing",
+            "x": 420,
+            "y": 150,
+            "w": 360,
+            "h": 200,
+            "response": "Too dark up there to see anything."
           }
         ],
-        "wrongLine": "Not quite. Read the police note again, and what Daniel and Agnes told you.",
-        "groupHashes": {
-          "g1": "ff240f2af20f8f35c5e26995bd7394ecb07c5943317ec42f1508ec416c1ea624"
-        }
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 3,
+        "cooldownLine": "Step back and look again."
       },
-      "answerHash": "830012f74f2566b3fef5531c4029df487eb42315bf8ab6ba4d50855c3dd46ea6",
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "255ef37366997605acac62a73ecce39eff5ddbfd0ae3b370942213b18a0a6ef0",
       "clues": [
-        "staged"
+        "tea_not_wine"
       ],
       "hints": [
-        "If the front door was chained from inside, how could anyone else get in or out?",
-        "The police note says which doors were locked, and whether anything was forced.",
-        "Who did Daniel say still has a key?",
-        "Ruth hadn't had a drink in six years. What was found on the stairs?",
-        "back door · Marek · wine glass"
-      ]
+        "Her last words on the line: she was going to make some tea.",
+        "What was on her desk at twenty past eleven, in Daniel's picture?",
+        "Not everything on those stairs is glass.",
+        "Under the lip of the second step: violet, with a white painted line."
+      ],
+      "wrongFeedback": "Look closer."
+    }
+  ],
+  "leads": [
+    {
+      "id": "work_phone",
+      "text": "Okafor photographed Ruth's work phone. Look at the glass.",
+      "evidence": "item3"
+    },
+    {
+      "id": "her_house",
+      "text": "Did Sparrow know her house? Search her log with Daniel's words.",
+      "evidence": "archive"
+    },
+    {
+      "id": "last_picture",
+      "text": "Daniel's last picture of Ruth. Her screen is in the shot.",
+      "evidence": "last_photo"
+    },
+    {
+      "id": "the_stairs",
+      "text": "Okafor's photo of the stairs. She was going to make tea.",
+      "evidence": "mug"
     }
   ]
 }

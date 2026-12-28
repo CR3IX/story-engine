@@ -9,10 +9,11 @@ import type { CaseSession } from '../../engine/session';
 import type { BlockContext } from '../../blocks/types';
 import type { CaseDef, EvidenceDef } from '../../engine/types';
 import { AppScreen } from '../../phone/AppScreen';
-import { triesLeft } from '../../engine/guard';
 import { finalEvidence, status, visibleClues } from '../../engine/runtime';
-import { coreSounds } from '../../audio/audio';
 import { Art } from '../../blocks/ui/Art';
+import { DoorStamp, Hints, useDoor, useLock, useSubmit, viewProps } from './shared';
+import { VisualDetail } from './VisualDetail';
+import { presentationApp } from '../../engine/visual';
 
 export const evidenceBadge = (p: BadgeProps) => {
   const fin = finalEvidence(p.ctx.def);
@@ -23,7 +24,8 @@ export const evidenceBadge = (p: BadgeProps) => {
 export function EvidenceApp(props: AppProps) {
   const { phone, ctx, save, session } = props;
   const id = typeof props.params.id === 'string' ? props.params.id : undefined;
-  if (id) return <EvidenceDetail session={session} id={id} ctx={ctx} onBack={() => phone.back()} backLabel={phone.below?.app === 'evidence' ? 'Evidence' : ''} />;
+  // The Evidence app is the board: a visual puzzle opened here is laid out on its own board.
+  if (id) return <EvidenceDetail session={session} id={id} ctx={ctx} onBack={() => phone.back()} backLabel={phone.below?.app === 'evidence' ? 'Evidence' : phone.below ? (phone.setup.names[phone.below.app] ?? props.session.def.registry.app(phone.below.app)?.name ?? '') : ''} board />;
   const def = ctx.def;
   const fin = finalEvidence(def);
   const board = phone.setup.apps.includes('board');
@@ -39,7 +41,7 @@ export function EvidenceApp(props: AppProps) {
           const st = status(e, save);
           return (
             <li key={e.id}>
-              <button className={`evtile ${st}`} onClick={() => (hostApp(def, e, phone.setup.apps) === 'evidence' ? phone.open('evidence', { id: e.id }) : ctx.openEvidence(e.id))} disabled={st === 'locked'}>
+              <button className={`evtile ${st}`} onClick={() => (hostApp(def, e, phone.setup.apps) === 'evidence' || def.registry.evidenceKind(e.kind)?.layout === 'visual' ? phone.open('evidence', { id: e.id }) : ctx.openEvidence(e.id))} disabled={st === 'locked'}>
                 <span className="evthumb">{e.thumb ? <Art src={def.assets.art[e.thumb]} /> : <span className="evglyph">?</span>}</span>
                 <span className={`evstate ${st}`}>{st === 'solved' ? 'Clue found ✓' : st === 'locked' ? 'Locked' : save.seen[e.id] ? 'Examining' : 'New'}</span>
                 <strong>{e.title}</strong>
@@ -57,7 +59,7 @@ export function EvidenceApp(props: AppProps) {
  * otherwise the Evidence app. (A case file opens in Notes, a search in the Archive, a lock over Photos...)
  */
 export function hostApp(def: CaseDef, ev: EvidenceDef, apps: string[]): string {
-  const want = ev.app ?? def.registry.evidenceKind(ev.kind)?.app;
+  const want = ev.app ?? presentationApp(ev) ?? def.registry.evidenceKind(ev.kind)?.app;
   return want && apps.includes(want) ? want : 'evidence';
 }
 
@@ -69,66 +71,15 @@ interface DetailProps {
   backLabel?: string;
   /** After a solve, Done goes here (default onBack); e.g. a lock over an app opens the app. */
   onDone?: () => void;
+  /** Visual kinds: lay the puzzle out on its own board (the Evidence app does; elsewhere the phone presentation). */
+  board?: boolean;
 }
 
 /** Examining one piece of evidence, full screen inside an app. */
 export function EvidenceDetail(props: DetailProps) {
   const kind = props.session.def.registry.evidenceKind(props.session.evidence(props.id).kind);
+  if (kind?.layout === 'visual') return <VisualDetail {...props} />;
   return kind?.layout === 'full' ? <FullDetail {...props} /> : <SheetDetail {...props} />;
-}
-
-/** While locked out, re-render each second so the view's countdown and the session agree. */
-function useLock(session: CaseSession, id: string) {
-  const [, tick] = useState(0);
-  const ms = session.lockedFor(id);
-  useEffect(() => {
-    if (ms <= 0) return;
-    const t = setTimeout(() => tick((x) => x + 1), Math.min(ms + 30, 1000));
-    return () => clearTimeout(t);
-  });
-  return ms;
-}
-
-/** Props every kind's view gets from the detail screens. */
-function viewProps(session: CaseSession, id: string, ctx: BlockContext, submit: (a: unknown, w?: string) => boolean, onBack: () => void, lockedFor: number) {
-  const save = session.save;
-  const ev = session.evidence(id);
-  return {
-    evidence: ev,
-    solved: !!save.solved[id],
-    answer: save.answers[id],
-    draft: save.drafts[id],
-    setDraft: (d: unknown) => session.setDraft(id, d),
-    submit,
-    clues: visibleClues(session.def, save),
-    ctx,
-    check: (a: unknown) => session.check(id, a),
-    miss: () => session.miss(id),
-    lockedFor,
-    attempts: save.mistakes[id] ?? 0,
-    triesLeft: Number.isFinite(triesLeft(save.guard?.[id], session.lockout(id))) ? triesLeft(save.guard?.[id], session.lockout(id)) : undefined,
-    onBack,
-  };
-}
-
-function useSubmit(session: CaseSession, id: string) {
-  const ev = session.evidence(id);
-  const [msg, setMsg] = useState<string | null>(null);
-  const submit = (answer: unknown, wrong?: string) => {
-    const r = session.submit(id, answer);
-    if (r.correct) {
-      setMsg(null);
-      if (ev.final) coreSounds.closed();
-      else coreSounds.right();
-      setTimeout(() => !ev.final && coreSounds.clue(), 350);
-    } else {
-      coreSounds.wrong();
-      const m = (wrong ?? ev.wrongFeedback ?? 'Not quite. Look again.').trim();
-      setMsg(r.lockedFor ? null : m || null);
-    }
-    return r.correct;
-  };
-  return { msg, setMsg, submit };
 }
 
 /** The clues a solve gave, and where to go next (shared by both layouts). */
@@ -161,25 +112,6 @@ function SolvedCard({ session, id, ctx, onDone }: { session: CaseSession; id: st
   );
 }
 
-function Hints({ session, id }: { session: CaseSession; id: string }) {
-  const ev = session.evidence(id);
-  const hintsShown = session.save.hints[id] ?? 0;
-  return (
-    <section className="hints">
-      {ev.hints.slice(0, hintsShown).map((h, i) => (
-        <p key={i} className="hint">
-          <span className="muted">Hint {i + 1}.</span> {h}
-        </p>
-      ))}
-      {hintsShown < ev.hints.length && (
-        <button className="ghost" onClick={() => session.hint(id)}>
-          {hintsShown ? 'Another hint' : 'Need a hint?'} ({hintsShown + 1} of {ev.hints.length})
-        </button>
-      )}
-    </section>
-  );
-}
-
 /** Full layout: the kind's view fills the app screen (a lock screen, an archive, a transcript, a case file). */
 function FullDetail({ session, id, ctx, onBack, backLabel = '', onDone }: DetailProps) {
   const ev = session.evidence(id);
@@ -190,6 +122,8 @@ function FullDetail({ session, id, ctx, onBack, backLabel = '', onDone }: Detail
   const [hints, setHints] = useState(false);
   const [result, setResult] = useState(true);
   const lockedFor = useLock(session, id);
+  // Evidence that writes a door goes through it after a solve, instead of a clue sheet.
+  const door = useDoor(session, id, ctx, onBack, onDone, !!ev.door);
   useEffect(() => session.markSeen(id), [session, id]);
   useEffect(() => {
     if (!msg) return;
@@ -229,7 +163,8 @@ function FullDetail({ session, id, ctx, onBack, backLabel = '', onDone }: Detail
           </div>
         </div>
       )}
-      {solved && result && (
+      {door.fresh && <DoorStamp session={session} id={id} onGo={door.go} />}
+      {solved && result && !ev.door && (
         <div className="v3sheet solvedsheet" role="dialog" aria-label="Solved">
           <button className="v3sheet-scrim" aria-label="Close" onClick={() => setResult(false)} />
           <div className="v3sheet-card">
@@ -254,6 +189,7 @@ function SheetDetail({ session, id, ctx, onBack, backLabel = '', onDone }: Detai
   const solved = !!save.solved[id];
   const { msg, submit } = useSubmit(session, id);
   const lockedFor = useLock(session, id);
+  const door = useDoor(session, id, ctx, onBack, onDone, !!ev.door);
 
   useEffect(() => session.markSeen(id), [session, id]);
 
@@ -275,6 +211,7 @@ function SheetDetail({ session, id, ctx, onBack, backLabel = '', onDone }: Detai
         )}
         {solved ? <SolvedCard session={session} id={id} ctx={ctx} onDone={() => (onDone ?? onBack)()} /> : <Hints session={session} id={id} />}
       </div>
+      {door.fresh && <DoorStamp session={session} id={id} onGo={door.go} />}
     </AppScreen>
   );
 }
@@ -295,7 +232,7 @@ export function BoardApp({ phone, ctx, save, session }: AppProps) {
       </AppScreen>
     );
   const st = status(fin, save);
-  if (st === 'open' || st === 'solved') return <EvidenceDetail session={session} id={fin.id} ctx={ctx} onBack={() => phone.back()} backLabel={phone.below ? '' : undefined} />;
+  if (st === 'open' || st === 'solved') return <EvidenceDetail session={session} id={fin.id} ctx={ctx} onBack={() => phone.back()} backLabel={phone.below ? '' : undefined} board />;
   const have = visibleClues(def, save).length;
   return (
     <AppScreen className="boardapp" large={fin.title} title="Case board">

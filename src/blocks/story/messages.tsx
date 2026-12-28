@@ -7,6 +7,8 @@ import type { BlockContext, StoryBlockProps } from '../types';
 import { Art } from '../ui/Art';
 import { TermText } from '../ui/Terms';
 import { status } from '../../engine/runtime';
+import { examineOnPhoto } from '../../engine/visual';
+import { ExamineMark, LeadChips } from '../ui/Examine';
 
 export function Avatar({ name, ctx, size = 32 }: { name?: string; ctx: BlockContext; size?: number }) {
   const ch = ctx.character(name);
@@ -83,14 +85,25 @@ export function Bubble({ entry, ctx, children, className = '', index }: { entry:
     </Forensics>
   );
   const receipt = entry.tags.read ? <span className="readreceipt">Read {entry.tags.read}</span> : null;
+  // A message that gives a lead (#lead:<id>) carries it as a chip: where to look, one tap away.
+  const lead = entry.tags.lead ? <LeadChips ids={entry.tags.lead} ctx={ctx} /> : null;
   if (me)
     return (
       <div className={`msg me ${className} ${del}`}>
-        <div className="bubble">{body}</div>
+        <div className="bubble">
+          {body}
+          {lead}
+        </div>
         {receipt}
       </div>
     );
-  if (!speaker) return <div className={`msg plain ${className}`}>{body}</div>;
+  if (!speaker)
+    return (
+      <div className={`msg plain ${className}`}>
+        {body}
+        {lead}
+      </div>
+    );
   const ch = ctx.character(speaker);
   return (
     <div className={`msg them ${className} ${del}`}>
@@ -100,6 +113,7 @@ export function Bubble({ entry, ctx, children, className = '', index }: { entry:
           {ch.name}
         </span>
         {body}
+        {lead}
       </div>
       {receipt}
     </div>
@@ -116,18 +130,24 @@ export function TextBlock({ entry, ctx, index }: StoryBlockProps) {
       </Bubble>
     );
   return (
-    <p className={`narration ${'note' in entry.tags ? 'note' : ''}`}>
-      <TermText text={entry.text} />
-    </p>
+    <>
+      <p className={`narration ${'note' in entry.tags ? 'note' : ''}`}>
+        <TermText text={entry.text} />
+      </p>
+      {entry.tags.lead && <LeadChips ids={entry.tags.lead} ctx={ctx} />}
+    </>
   );
 }
 
 export function PhotoBlock({ entry, value, ctx, index }: StoryBlockProps) {
   const src = ctx.art(value);
-  const open = () => ctx.view({ title: entry.text || 'Photo', art: value });
+  // A photo that holds open evidence (presentation.photo) carries the examine marker and opens it.
+  const ex = examineOnPhoto(ctx.def, ctx.save, value);
+  const open = () => (ex ? ctx.openEvidence(ex.id) : ctx.view({ title: entry.text || 'Photo', art: value }));
   const pic = (
-    <button className="photo" onClick={open} aria-label={`Open photo${entry.text ? `: ${entry.text}` : ''}`}>
+    <button className={`photo ${ex ? 'examine' : ''}`} onClick={open} aria-label={`Open photo${entry.text ? `: ${entry.text}` : ''}${ex ? ', something to examine' : ''}`}>
       <Art src={src} />
+      {ex && <ExamineMark />}
     </button>
   );
   if (!entry.tags.speaker && !('me' in entry.tags))
@@ -150,7 +170,8 @@ export function PhotoBlock({ entry, value, ctx, index }: StoryBlockProps) {
 }
 
 export function DocBlock({ entry, value, ctx, index }: StoryBlockProps) {
-  const open = () => ctx.view({ title: entry.text || 'Document', art: value });
+  const ex = examineOnPhoto(ctx.def, ctx.save, value);
+  const open = () => (ex ? ctx.openEvidence(ex.id) : ctx.view({ title: entry.text || 'Document', art: value }));
   const card = (
     <button className="doccard" onClick={open}>
       <span className="docthumb">
@@ -159,7 +180,7 @@ export function DocBlock({ entry, value, ctx, index }: StoryBlockProps) {
       <span className="docmeta">
         <span className="kicker">Document</span>
         <strong>{entry.text || 'Document'}</strong>
-        <span className="muted">Tap to read</span>
+        <span className="muted">{ex ? 'Something to examine' : 'Tap to read'}</span>
       </span>
     </button>
   );
