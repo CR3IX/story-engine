@@ -1,0 +1,335 @@
+{
+  "title": "The vigil",
+  "blurb": "Monday night at Lamplight. Pim's phone video of Daniel's speech.",
+  "thumb": "sp_cs_vigil_daniel",
+  "aspect": 0.5625,
+  "fadeOut": 1200,
+  "music": {
+    "id": "noir_low",
+    "volume": 0.45,
+    "fadeIn": 1800,
+    "fadeOut": 1500
+  },
+  "ambience": [
+    {
+      "id": "room_tone",
+      "volume": 0.5,
+      "fadeIn": 800,
+      "fadeOut": 600
+    }
+  ],
+  "effects": [
+    {
+      "id": "grain",
+      "opacity": 0.12
+    },
+    {
+      "id": "vignette",
+      "strength": 0.65
+    }
+  ],
+  "shots": [
+    {
+      "id": "room",
+      "in": {
+        "type": "black",
+        "ms": 900
+      },
+      "lead": 3200,
+      "tail": 900,
+      "camera": {
+        "from": {
+          "zoom": 1.04,
+          "x": -1,
+          "y": 0
+        },
+        "to": {
+          "zoom": 1.12,
+          "x": 0.5,
+          "y": -2
+        },
+        "ease": "dolly",
+        "handheld": 0.22
+      },
+      "layers": [
+        {
+          "name": "Lamplight's night room",
+          "art": "sp_cs_vigil_room",
+          "depth": 0.35
+        },
+        {
+          "name": "Daniel",
+          "art": "sp_cs_vigil_daniel",
+          "depth": 0.5,
+          "motion": {
+            "id": "breathe",
+            "amount": 0.005,
+            "period": 4300
+          }
+        },
+        {
+          "name": "candles by the lens",
+          "art": "sp_cs_vigil_candles",
+          "depth": 1.5,
+          "blend": "screen",
+          "motion": {
+            "id": "stutter",
+            "kind": "candle",
+            "amount": 0.3,
+            "period": 2900,
+            "seed": 7
+          }
+        },
+        {
+          "name": "Pim's phone camera",
+          "art": "sp_cs_vigil_ui",
+          "depth": 0,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "dust",
+          "opacity": 0.25,
+          "count": 20,
+          "color": "#ffd9a8"
+        },
+        {
+          "id": "grade",
+          "lift": "#0a0706",
+          "tint": "#2a1a10",
+          "tintOpacity": 0.22,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.22,
+          "contrast": 0.4
+        }
+      ],
+      "titles": [
+        {
+          "text": "Lamplight office",
+          "sub": "Monday night \u00b7 Ruth's vigil",
+          "at": 300,
+          "dur": 2600,
+          "style": "place",
+          "align": "top"
+        },
+        {
+          "text": "Daniel Achterberg",
+          "sub": "Ruth's husband",
+          "at": 3000,
+          "dur": 3800,
+          "style": "place",
+          "align": "top"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "Daniel",
+          "voice": "cs_daniel_01",
+          "text": "Ruth heard everyone. Strangers, at midnight, for three years."
+        }
+      ]
+    },
+    {
+      "id": "closer",
+      "in": {
+        "type": "crossfade",
+        "ms": 450
+      },
+      "lead": 500,
+      "tail": 900,
+      "camera": {
+        "from": {
+          "zoom": 1.4,
+          "x": 0,
+          "y": -10
+        },
+        "to": {
+          "zoom": 1.48,
+          "x": 0.5,
+          "y": -12
+        },
+        "ease": "creep",
+        "handheld": 0.25
+      },
+      "layers": [
+        {
+          "name": "Lamplight's night room",
+          "art": "sp_cs_vigil_room",
+          "depth": 0.35
+        },
+        {
+          "name": "Daniel",
+          "art": "sp_cs_vigil_daniel",
+          "depth": 0.5,
+          "motion": {
+            "id": "breathe",
+            "amount": 0.005,
+            "period": 4300
+          }
+        },
+        {
+          "name": "candles by the lens",
+          "art": "sp_cs_vigil_candles",
+          "depth": 1.5,
+          "blend": "screen",
+          "motion": {
+            "id": "stutter",
+            "kind": "candle",
+            "amount": 0.3,
+            "period": 3100,
+            "seed": 7
+          }
+        },
+        {
+          "name": "Pim's phone camera",
+          "art": "sp_cs_vigil_ui",
+          "depth": 0,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "dust",
+          "opacity": 0.25,
+          "count": 20,
+          "color": "#ffd9a8"
+        },
+        {
+          "id": "grade",
+          "lift": "#0a0706",
+          "tint": "#2a1a10",
+          "tintOpacity": 0.22,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.22,
+          "contrast": 0.4
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "Daniel",
+          "voice": "cs_daniel_02",
+          "text": "Every March she baked for the whole line. Her day, she called it."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "in": {
+        "type": "crossfade",
+        "ms": 450
+      },
+      "lead": 700,
+      "tail": 1800,
+      "camera": {
+        "from": {
+          "zoom": 1.75,
+          "x": 0,
+          "y": -19
+        },
+        "to": {
+          "zoom": 1.85,
+          "x": 0,
+          "y": -20
+        },
+        "ease": "creep",
+        "handheld": 0.2
+      },
+      "layers": [
+        {
+          "name": "Lamplight's night room",
+          "art": "sp_cs_vigil_room",
+          "depth": 0.35
+        },
+        {
+          "name": "Daniel",
+          "art": "sp_cs_vigil_daniel",
+          "depth": 0.5,
+          "motion": {
+            "id": "breathe",
+            "amount": 0.005,
+            "period": 4300
+          }
+        },
+        {
+          "name": "candles by the lens",
+          "art": "sp_cs_vigil_candles",
+          "depth": 1.5,
+          "blend": "screen",
+          "motion": {
+            "id": "stutter",
+            "kind": "candle",
+            "amount": 0.3,
+            "period": 3300,
+            "seed": 7
+          }
+        },
+        {
+          "name": "Pim's phone camera",
+          "art": "sp_cs_vigil_ui",
+          "depth": 0,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "dust",
+          "opacity": 0.25,
+          "count": 20,
+          "color": "#ffd9a8"
+        },
+        {
+          "id": "grade",
+          "lift": "#0a0706",
+          "tint": "#2a1a10",
+          "tintOpacity": 0.22,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.22,
+          "contrast": 0.4
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "Daniel",
+          "voice": "cs_daniel_03",
+          "text": "She heard everyone. She even heard me."
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "duration": 2200,
+      "in": {
+        "type": "cut"
+      },
+      "layers": [
+        {
+          "fill": "#000"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "key_click",
+          "at": 0,
+          "volume": 0.7,
+          "rate": 0.45
+        }
+      ]
+    }
+  ]
+}

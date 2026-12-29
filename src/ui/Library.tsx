@@ -3,6 +3,8 @@ import { libraryWith, type LibraryEntry } from '../../cases/index';
 import { chapterInfo } from '../engine/runtime';
 import { Art } from '../blocks/ui/Art';
 import type { CaseSave } from '../engine/types';
+import { enterFullscreen, exitFullscreen, homeTipShown, markHomeTipShown, useFullscreen } from './fullscreen';
+import { HomeScreenSheet } from './HomeScreenSheet';
 
 interface Props {
   saves: Record<string, CaseSave>;
@@ -21,6 +23,19 @@ const showAll = () => {
 
 export function Library({ saves, loading, onOpen }: Props) {
   const list = libraryWith(showAll());
+  const fs = useFullscreen();
+  const [tip, setTip] = useState<string | null | true>(null);
+  // Play: the tap that opens a case also enters full screen where the browser allows it; on iPhone Safari (no
+  // full screen for pages) the first Play offers "Add to Home Screen", which opens the game full screen.
+  const play = (id: string) => {
+    if (fs.route === 'api') void enterFullscreen();
+    else if (fs.route === 'home' && !homeTipShown()) {
+      markHomeTipShown();
+      setTip(id);
+      return;
+    }
+    onOpen(id);
+  };
   return (
     <main className="library">
       <header className="hero">
@@ -80,7 +95,7 @@ export function Library({ saves, loading, onOpen }: Props) {
                 <p className="facts">
                   {meta.minutes[0]} to {meta.minutes[1]} min · difficulty {meta.difficulty} of 5
                 </p>
-                <button className="primary" onClick={() => onOpen(meta.id)} disabled={loading === meta.id}>
+                <button className="primary" onClick={() => play(meta.id)} disabled={loading === meta.id}>
                   {loading === meta.id ? 'Opening…' : state === 'New' ? 'Take the case' : state === 'Closed' ? 'Read it again' : waiting > ch.released ? 'Open the phone' : 'Continue'}
                 </button>
               </div>
@@ -94,7 +109,33 @@ export function Library({ saves, loading, onOpen }: Props) {
           </div>
         </article>
       </section>
-      <footer className="foot">Saves stay on this device. Works offline once loaded.</footer>
+      <footer className="foot">
+        <span>Saves stay on this device. Works offline once loaded.</span>
+        {fs.route === 'api' && !fs.full && <span> Cases open full screen; pull down the phone's top bar for controls and to exit.</span>}
+        {fs.route === 'home' && (
+          <button className="linkbtn" onClick={() => setTip(true)}>
+            Play full screen: add Nightdesk to your Home Screen
+          </button>
+        )}
+        {fs.full && (
+          <button className="linkbtn" onClick={() => void exitFullscreen()}>
+            Exit full screen
+          </button>
+        )}
+      </footer>
+      {tip && (
+        <HomeScreenSheet
+          onClose={() => setTip(null)}
+          onPlay={
+            typeof tip === 'string'
+              ? () => {
+                  setTip(null);
+                  onOpen(tip);
+                }
+              : undefined
+          }
+        />
+      )}
     </main>
   );
 }

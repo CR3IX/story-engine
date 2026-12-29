@@ -234,7 +234,7 @@ export function lockerItems(def: CaseDef, save: CaseSave, types?: LockerItem['ty
   }
   if (want('photo'))
     for (const a of def.phone?.albums ?? [])
-      if (!albumLock(def, a) || save.solved[albumLock(def, a)!])
+      if (meets(a.requires, save) && (!albumLock(def, a) || save.solved[albumLock(def, a)!]))
         for (const art of a.photos)
           if (!pics.has(art)) {
             pics.add(art);
@@ -267,3 +267,9 @@ export function possibleLockerIds(def: CaseDef, storyTags: { key: string; value:
   for (const a of Object.values(def.archives ?? {})) for (const r of a.records) ids.add(`rec:${r.id}`);
   return ids;
 }
+
+/**
+ * Whether a takeover's outcome leaves it unheard: declined (a missed call) or hung up before the end ("cut").
+ * Both hold the story and offer "Call back"; only a full listen ("answered") lets the story go on.
+ */
+export const unheard = (outcome: string | undefined) => outcome === 'declined' || outcome === 'cut';

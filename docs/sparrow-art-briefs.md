@@ -1,4 +1,4 @@
-# SPARROW: art briefs (chapter 1)
+# SPARROW: art briefs (chapters 1 to 4)
 
 For illustrators. One section per art key; the key is the file name in `cases/sparrow/assets/art/` (svg, png,
 jpg or webp). Every key below exists now as a labelled **placeholder** SVG (dashed violet frame, the word
@@ -13,9 +13,11 @@ no faces in the opening film. No country markers anywhere: no flags, no licence 
 national police insignia (police documents say "River Division"), English signage only, neutral architecture
 (steep terraced houses that could be in many port cities).
 
-**Never show** (spoilers): Daniel holding a second phone, or Daniel at all in his own photo (no reflection of him in
-the box-room window); anything in the blue tin; the body; the work phone on the hall floor in any still image (the
-opening film may show it; stills may not until chapter 3); the rest of Ruth's broken mug anywhere.
+**Never show** (spoilers): Daniel holding a second phone in any picture, or Daniel at all in his own photos (no
+reflection of him in the box-room window or the music-room window); a phone, or any light, inside the piano stool;
+anything in the blue tin before chapter 4's films (`sp_cs_tape_tin`, `sp_cs_rt_tin`); the body (at most a sleeve
+cuff and the edge of a hand, chapter 3's crew camera only); the work phone on the hall floor in any still image
+before chapter 3 (`sp_ev_bodycam` is the first); the rest of Ruth's broken mug anywhere.
 
 **Ruth's mug** (the same object in four pictures, so draw it identically): her **violet Lamplight mug**, a plain
 straight-sided mug glazed Lamplight violet `#7a5cff` outside and white inside, with a small **white painted lamp**
@@ -43,6 +45,21 @@ of the rim above the handle. It is the evidence in chapter 1 (`mug`): a piece of
 | sp_web_lamplight, sp_web_ruth, sp_web_wrensteps | in-game web pages | 1200 x 800 | 2 |
 | sp_cs_* (23 layers) | opening film "Thirteen Steps" | 900 x 1600 | 1 |
 | sp_tape_* (6 layers) | training film | 900 x 1600 | 1 |
+| sp_gull, sp_noor, sp_marek | avatars, call screens (chapter 2) | 512 x 512 | 1 |
+| sp_doorcam | Lamplight's door camera, 17 Nov (chapter 2; compare tray of `gull`) | 1200 x 900 | 1 (evidence) |
+| sp_ev_letters | the Courier letters page (evidence `gull`) | 1200 x 1700 | 1 (evidence) |
+| sp_ev_doorbell | Noor's doorbell still (evidence `doorbell`) | 1200 x 900 | 1 (evidence) |
+| sp_ev_lights_03, sp_ev_lights_10 | the hall bulb's history, two nights (evidence `lights`) | 1200 x 1600 | 1 (evidence) |
+| sp_ev_bodycam | the ambulance crew's camera, 07:18 (evidence `as_found`) | 1200 x 1600 | 1 (evidence) |
+| sp_ev_chip | Ruth's six-year coin, both sides (evidence `backup`) | 1200 x 900 | 1 (evidence) |
+| sp_bk_marek, sp_bk_search | screenshots in her backup (`sp_bk_search` is evidence `knew`) | 900 x 1600 | 1 (evidence) |
+| sp_bk_room | photo in her backup | 1200 x 900 | 3 |
+| sp_ev_music | Daniel's music room (evidence `stool`) | 1200 x 1500 | 1 (evidence) |
+| sp_ev_shelf | the hall shelf by the front door (evidence `tin`) | 1200 x 1500 | 1 (evidence) |
+| sp_ev_wave | the recorder's Thursday file as a waveform (evidence `recorder`) | 1200 x 1700 | 1 (evidence) |
+| sp_cs_vigil_* (4 layers) | film "The vigil" (chapter 3) | 900 x 1600 | 2 |
+| sp_cs_tape_* (2 layers) | film "Thursday, 23:33" (chapter 4) | 900 x 1600 | 1 |
+| sp_cs_rt_* (3 layers) | film "For whoever listens" (finale) | 900 x 1600 | 1 |
 
 Cutscene layers: 900 x 1600 (9:16), PNG with transparency (or SVG) unless marked **opaque**. The camera moves
 up to about 12% and zooms to 1.22, so paint 10% bleed past every edge on opaque layers and keep key detail inside
@@ -124,8 +141,8 @@ Lamplight volunteer ID card on a lanyard, lying on a desk: the lamp logo, "Lampl
 
 ### sp_workphone_bag
 A clear evidence bag on a desk holding a phone in a violet case. Printed label: "Lamplight property · returned
-Fri 11 Dec · Sgt F. Okafor". Stuck to the bag, a yellow sticky note in Agnes's handwriting: "**PIN (from Daniel):
-0203**". (Fair clue for chapter 3: Daniel knew her codes; 0203 is 2 March.)
+Fri 11 Dec · Sgt F. Okafor". No sticky note, no handwriting, no numbers but the label (Dec 29: the
+old "PIN (from Daniel): 0203" note is withdrawn: 0203 is now the answer to chapter 3's backup lock).
 
 ---
 
@@ -239,13 +256,14 @@ the door chain is **on**, hooked across, clearly visible (x 680-830, y 700-760).
 
 Night, rain, Thursday 23:41-23:50. No faces, no body. The film must mean more on a second viewing.
 
-**Cinematic mock (Dec 28, 2026, waiting for the owner's go):** shots street, door, hall and phone are rebuilt as
-painted WebP layers from `tools/art/scenes/sparrow-opening.js` (`node tools/art/paint.mjs tools/art/scenes/sparrow-opening.js
-cases/sparrow/assets/art`): `sp_cs_st_*` (sky, hilltop, steps and terraces, lamp glow, puddle, lamp post by the lens),
-`sp_cs_dr_*` (door and wall, glass light, the shape passing in the hall, railings sharp and soft for the rack focus),
-`sp_cs_hl_*` (stairs, the pendant's light with the spindles' shadow bars, the broken glass, spindles by the lens),
-`sp_cs_ph_*` (floorboards, violet spill, sleeve, phone, lit screen). The older `sp_cs_street_* / door_* / hall_* /
-phone_*` SVGs below are no longer used by the film and stay until the direction is approved.
+**Final (Dec 29, 2026, the owner approved the cinematic style):** every shot is painted WebP from
+`tools/art/scenes/sparrow-opening.js` (`node tools/art/paint.mjs tools/art/scenes/sparrow-opening.js cases/sparrow/assets/art`):
+`sp_cs_st_*` (street), `sp_cs_dr_*` (door), `sp_cs_bx_*` (Ruth's box room: room, lamp light, doorframe),
+`sp_cs_hl_*` (hall), `sp_cs_ph_*` (phone), `sp_cs_opened_*` (screen, stamp, hand shadow), `sp_cs_landing*`
+(dark pass, the pendant's light, the figure crossing the slit, newel), `sp_cs_office_*` (window, desk, call screen).
+The older SVGs (`sp_cs_street_* / door* / hall_* / phone_*`) are retired and deleted. The shot notes below are the
+original briefs; where they differ, the scene script and `cutscenes/opening.json` win. Shot order now: street, door,
+room (new: the empty box room, who Ruth is, what Lamplight is), hall, phone, opened, landing, title, office.
 
 ### Shot street (7.4 s, slow creep up the street)
 - **sp_cs_street_sky** (depth 0.08, opaque): heavy low night cloud lit orange-grey by the city; no moon.
@@ -306,6 +324,11 @@ phone_*` SVGs below are no longer used by the film and stay until the direction 
 
 ## Training film (cutscenes/training_tape.json)
 
+**Dec 29, 2026:** `sp_tape_office`, `sp_tape_ruth`, `sp_tape_ruth_close` and `sp_tape_hands` are now WebP baked from
+their SVG sources (kept in `tools/art/src/sparrow/`) with a 3 px camcorder softness and a little bloom: the live SVGs
+were too heavy to redraw every frame on a phone. Replace a source, then bake it again at 1152 x 2048. The viewfinder's
+date sits under REC at the top, clear of the subtitles.
+
 Last spring, filmed on an old camcorder at the Lamplight office in early evening. Warm, slightly overexposed,
 soft. This is the one place we see Ruth move: she must feel real and kind.
 
@@ -328,3 +351,228 @@ Shared kit used now: `tension`, `noir_low`; rain, wind, clock_tick, city_night, 
 key_click, impact, heartbeat, footsteps, door_creak, whoosh. Wanted later: a case theme `sparrow_theme` (solo
 piano, one repeated rising figure of four notes for the four steps up to the singing step, sparse low strings)
 in `cases/sparrow/assets/music/`, and a real stair-creak one-shot `stair_sing` in `assets/sfx/`.
+
+---
+
+# Chapters 2 to 4 (Dec 29, 2026)
+
+Same rules as chapter 1's visual evidence: coordinates are in each picture's own units (its viewBox, top-left 0,0);
+every key exists now as a labelled placeholder SVG with the puzzle-critical geometry at these coordinates (trace
+over it, then delete the small helper captions the placeholders print, such as "brass gull badge"); the proof
+`tools/puzzle-checks/sparrow.ts` reads those numbers, so if a detail must move, tell the writer. Photos look like real
+phone or camera photos; screens are clean, minimal, our own iPhone-like UI (no Apple icons or assets). No country
+markers anywhere.
+
+**People, kept consistent with chapter 1.** Ruth: 44, shoulder-length dark-blonde hair, freckles, grey jumper or
+cardigan, slim smartwatch on her left wrist. Daniel: 47, neat short beard going grey, navy cardigan over a collared
+shirt; never shown with a second phone. Agnes: 63, close-cropped grey hair, deep brown skin, reading glasses on a
+beaded cord. Okafor: 54, shaved head, greying stubble, dark suit. Ruth's work phone: always the violet `#7a5cff`
+case. Ruth's mug: as in chapter 1. The house: 14 Wren Steps, 13 treads, the fourth worn pale at its left edge.
+
+## Chapter 2 · The Regulars
+
+### sp_gull (avatar)
+Teodor Vass, 74, retired harbour pilot. Weathered pale skin, white stubble, the tweed flat cap with the small brass
+gull badge he wears in every picture, a grey scarf with two cream stripes. Courtly, a little vain, very lonely.
+Photographed in his doorway by daylight. 512 x 512.
+
+### sp_noor (avatar)
+Noor Haddad, 34, the neighbour at 16. Dark curly hair tied up, olive skin, an oversized hoodie, anxious half-smile.
+Kitchen light. 512 x 512.
+
+### sp_marek (avatar)
+Marek Lind, 46, ferry engineer. Broad, ruddy, cropped fair hair, a work jacket with a reflective strip, a hard
+face that has cried recently. Ferry deck at night. 512 x 512.
+
+### sp_doorcam (evidence `gull`: what Lamplight's door camera saw)
+1200 x 900. A cheap door camera above Lamplight's office door, looking almost straight down at a man waiting on
+the step at night; wide-angle, slightly fish-eyed, grey and green. **No face**: only the top of him.
+- **Cap** (ellipse around 600,380, about 260 x 190): a tweed flat cap from above, and on its front a small round
+  **brass badge shaped like a gull in flight** (cx 600, cy 330, r 20). Clear at 2x.
+- **Scarf** across the shoulders (x 400-800, y 440-520): grey wool with **exactly two cream stripes** (y 462-472
+  and 490-500).
+- **Walking stick** from his hand (830,560) down to (960,860), with a **brass gull-head handle** (head cx 830,
+  cy 548, r 26, beak pointing right).
+- Stamp top left: "LAMPLIGHT · DOOR CAM" / "TUE 17 NOV · 21:58:12".
+- Must **not** show a face, any other badge, or a second stick.
+
+### sp_ev_letters (evidence `gull`: the River Courier letters page)
+1200 x 1700. A clean newspaper web page, white with a navy masthead "The River Courier" and "Letters" (y 0-120).
+Four letters stacked, each a white card x 30-1170, 370 high, starting at y 140, 530, 920, 1310. Each card: the
+writer's **portrait photo** in a circle (cx 170, cy card top + 170, r 120: head, shoulders, hands on a stick if they
+use one), the headline (Georgia-like serif, bold, x 330, card top + 70), three lines of letter, the signature.
+Exact words (the words are the trap; the portraits are the answer):
+1. **"Bring back the night ferry"** / "My father piloted the night boat for thirty years." / "'Dead slow, and mind
+   the wake,' he'd say." / "Give us back the eleven o'clock crossing." / "M. Kerr, Ferry Steps". Portrait: a man in a
+   flat cap with a **brass anchor** badge, a **plain grey** scarf, **no stick**.
+2. **"Lamplight saved my winter"** / "When my wife died, I couldn't sleep." / "The volunteers at Lamplight talked me
+   through it." / "Thank you, whoever you are." / "J. Lund, Harbour Row". Portrait: a man in a flat cap with **no
+   badge**, a **two-stripe** scarf, a **plain wooden crook** stick.
+3. **"Mind the steps"** / "The steps on Wren hill are ice every night." / "Someone will fall. Grit them, please." /
+   "An old pilot's advice: take them slowly." / "T. Vass, Ferry Steps". Portrait: Teodor as in sp_gull: flat cap with
+   the **brass gull badge**, the **two-stripe** scarf, the **brass gull-head stick**.
+4. **"Gulls on the bins"** / "The gulls on North Bank have learned to open bins." / "Could the council please fix
+   the lids?" / "They are cleverer than us." / "R. Ruiz, North Bank". Portrait: a younger man, bare head, no scarf,
+   no stick.
+Only Vass has all three of the camera's things; each other writer has at most one. Badges, scarves and handles
+must read at 3x zoom in the portraits. Must **not**: give any writer a second gull, or print "Gull" as a signature.
+
+### sp_ev_doorbell (evidence `doorbell`: Marek leaving, and the church clock)
+1200 x 900. Noor's doorbell camera at night, wide and a little fish-eyed: the stone steps of Wren Steps falling away
+bottom left, a streetlamp (cx 120, cy 300), **Marek** from behind walking down the steps (dark jacket, around
+420,500), and across the street, high on the right, the **church tower** (x 820-980, y 80-580) with a lit **clock
+face** (cx 900, cy 220, r 70, twelve tick marks, no numerals needed) whose hands read **10:24**: hour hand at
+312 degrees (just past the 10), minute hand at 144 degrees (24 minutes). Make the hands unmistakable at 3x zoom.
+- Camera stamp, white monospace on a dark band top left: "FRONT DOOR · 16 WREN STEPS" / "**THU 10 DEC 21:24:37**".
+- Must **not** show any other clock, a lit phone, a car number plate, or a face.
+
+### sp_ev_lights_03 and sp_ev_lights_10 (evidence `lights`: two nights of the hall bulb)
+1200 x 1600 each, the same screen of a clean smart-bulb app ("Hall bulb", subtitle "History · Thu 3 Dec, night" and
+"History · Thu 10 Dec, night"), white, rounded card (x 60-1140, y 440-900). A **night timeline from 21:00 to 01:00**:
+x = 100 + 250 per hour (21:00 at 100, 22:00 350, 23:00 600, 00:00 850, 01:00 1100), labels at y 710. Two rows of
+amber "on" bars on grey tracks: **Hall** (y 600-660) and **Porch** (y 800-860). **Identical in every pixel except**:
+- 3 Dec: hall on **21:00-22:35** (x 100-495.8) and **00:04-00:09** (x 866.7-887.5, her trip down after her shift).
+- 10 Dec: hall on **21:00-22:35** and **23:31-23:50** (x 729.2-808.3); **no** bar at 00:04.
+- Both: porch on 21:00-23:00 (x 100-600); "Warm white · 80%" at y 1010; a bulb picture around (600,1200).
+- The status-bar time (21:40) and everything else the same on both. Only the subtitle's date differs (expected).
+
+## Chapter 3 · Her Other Phone
+
+### sp_ev_bodycam (evidence `as_found`: the crew's camera at 07:18)
+1200 x 1600. A paramedic's body-camera frame from the **top of the stairs looking down**: wide, slightly
+fish-eyed, cold flat morning light, compression grain. Stamp top left on a dark band: "CREW CAM 2 · FRI 11 DEC ·
+07:18:44".
+- The flight falls away from the camera: 13 treads, the near ones wide at the bottom of frame, the hall floor at the
+  foot (x 300-900, y 250-480). Front door top right (x 800-1000, y 60-480), its chain off and hanging.
+- At the foot: the cuff of a grey cardigan and the edge of a hand (x 480-600, y 380-430). **Nothing more of her.**
+- Beside the cuff, **Ruth's work phone in its violet case** (x 625-687, y 390-428), face up, its screen faintly lit.
+  It is the only violet thing in the frame.
+- Pieces of the wine glass on the lowest treads (x 430-560, y 490-520).
+- Near the camera, the **landing table** (x 80-460, y 1150-1450): the lamp, off (x 130-230, y 960-1140); the pharmacy
+  box and blister of tablets (x 120-220, y 1170-1220); the bronze **six-year coin** (cx 415, cy 1192, r 22); and a
+  phone **face down in a plain black case** (x 250-360, y 1235-1293): Daniel's own, put down while he made the call.
+- Must **not** show a face, the body beyond cuff and fingers, any other violet object, or a lit screen on the black
+  phone.
+
+### sp_ev_chip (evidence `backup`: her coin, both sides)
+1200 x 900. Okafor's evidence photo on a grey mat, flat light: the same bronze coin photographed twice, side by side.
+- Front (cx 330, cy 450, r 220): a large **"VI"** in the centre, "**SIX YEARS**" above it.
+- Back (cx 870, cy 450, r 220): "**HARBOUR GROUP**" and "**STILL HERE**" round the top, a large engraved "**2 · III**"
+  in the centre (day 2, month III), and a small "**Nº 0412**" below (a serial number: the rusher's four digits).
+- A white evidence label below, centred (x 420-780, y 760-850): "Item 7 · landing table".
+- Must **not** show a year, the word March, or any other number.
+
+### sp_bk_search (evidence `knew`: Ruth's screenshot, also on her backup page)
+900 x 1600. A screenshot of a clean messages app's **search**, dark mode. Status bar top left "**22:41**", battery
+right. Search field (x 40-860, y 220-290) holding "**definately**". "Messages · 3 results". Three result cards, each
+"Daniel", the message and its date on the right:
+1. "Choir's late again. I'll definately be home by ten." · **1 Sep**
+2. "definately not the blue one x" · **21 Jul**
+3. "You'll definately love it." · **14 Feb**
+A backup viewer's strip along the bottom (y 1480-1600): "**Screenshot · Thursday at 22.41**". No other date or time.
+
+### sp_bk_marek (story: her deleted texts with Marek)
+900 x 1600. A screenshot of a messages thread "Marek", dark mode, status bar "21:12". Small grey "Mon 7 Dec · 21:10".
+Bubbles, Ruth blue on the right, Marek grey on the left: Ruth "Can you keep a bag for me? From Saturday." / Marek
+"of course. whatever you need" / Ruth "Don't come to the house." / Marek "ill come thursday. bring your letters
+back" / Ruth "Not past ten. Please." Below, in violet: "Deleted 7 Dec · restored from backup".
+
+### sp_bk_room (story)
+1200 x 900. A phone photo of a small, clean spare room in someone else's flat: a made single bed, a window with
+winter light, a packed holdall on the floor. Taken Sun 6 Dec. No people.
+
+### sp_ev_music (evidence `stool`: Daniel's music room)
+1200 x 1500. Daniel's own phone photo, Monday night, one warm lamp, sentimental framing: his music room.
+- **Upright digital piano** (x 250-950, y 520-1040, keys at y 740-780) with sheet music (x 300-460, y 580-720) and a
+  **tablet in a black case** on the music stand (x 480-720, y 560-725), its music app lit; the tablet's short black
+  cable runs to the piano's own side port (600,725 to 930,760), **not** to the wall.
+- On the piano top: a framed wedding photo of Ruth (x 320-440, y 400-510) and a wooden clockwork metronome (x 810-880,
+  y 420-520).
+- **Floor lamp** at the left (x 40-220, y 300-1250), on.
+- **Piano stool** (x 450-800, y 1050-1250), the kind with a hinged lid for music: **lid shut**.
+- Ruth's armchair at the right (x 960-1180, y 850-1300) with her grey cardigan over its arm. Window, night (x 940-1180,
+  y 80-580): **no reflection of Daniel or of any phone**.
+- At the skirting, bottom left, a **double socket with a three-way adapter** (x 100-260, y 1270-1340): **three
+  plugs**. Plug 1: the lamp's cable up to its base (150,1290 to 130,1240). Plug 2: the piano's thick black power
+  cable (185,1290 to 260,1030). Plug 3, **white**: a thin cable that runs down to the skirting and along it (220,1322 /
+  220,1362 / 760,1362) and **up into the gap under the stool's lid at the back hinge (760,1250)**. That cable is the
+  whole puzzle: clear, ordinary, unlit.
+- Must **not** show a phone, a glow or a gap with anything visible inside the stool.
+
+## Chapter 4 · Ruth's Pointers
+
+### sp_ev_shelf (evidence `tin`: the shelf by the front door)
+1200 x 1500. Okafor's photo, Tuesday, flat daylight, facing the hall wall: the **front door** at the left edge (x
+0-160, chain on its hook), a plain wooden **shelf** (y 880-910, x 170-1130), and the **newel post** of the stairs at
+the right edge (x 1140-1200). On the shelf, left to right, nearest the door first:
+1. **old_tin** (x 180-320, top y 740): an **old, dented, blue** tin, its lid **rusted** shut. Nearest the door.
+2. **key_bowl** (x 340-470, top 800): a ceramic bowl of house keys.
+3. **coin_jar** (x 490-590, top 720): a glass jar of coins.
+4. **basket** (x 610-760, top 760): a wicker basket of gloves.
+5. **shoebox** (x 780-900, top 770): a cardboard shoebox.
+6. **plant** (x 910-990, top 700): a small plant in a pot.
+7. **new_tin** (x 1000-1120, top 740): a **bright new blue biscuit tin**, shiny, lid sitting loose. By the stairs.
+Only these two are blue; only the first is old, shut and by the door. Must **not** show the recorder or a red light.
+
+### sp_ev_wave (evidence `recorder`: Thursday's file)
+1200 x 1700. A clean audio app on Okafor's laptop: "REC_1210.wav" / "Thu 10 Dec · 23:28 to 23:52 · hall". The file
+in **six rows of four minutes** (row r starts 23:28 + 4r; label at x 20), waveform from x 140 to 1140 (1000 px per
+240 s, 4.17 px a second), row centre y = 330 + 220r, a soft blue noise floor of rain on every row. Events (exact
+times; amplitude is a share of the row's 90 px half-height):
+- **23:31:00** a single short click (row 0, x 890): the hall switch. 45%.
+- **23:32:02-23:33:50** speech (row 1, x 148-598): blobs of **two alternating voices** (two colours or two textures:
+  one higher and quicker, one lower), 30-50%.
+- **23:34:00-23:34:08** the **fall** (row 1, x 640-673): a tumble of about nine **uneven** loud knocks, 55-85%.
+- 23:36: **nothing** but rain (row 2 starts here: x 140).
+- 23:37:30-23:39:00 faint small sounds (row 2, x 515-890), 15%: a drawer, a bottle.
+- **23:41:10** one **sharp spike alone**, the tallest on the file, 100% (row 3, x 432): the glass.
+- 23:47:30-23:47:38 two short blocks of buzzing (row 4, x 1015-1048), 30%: a phone vibrating on the floor.
+- **23:50:08** a click (row 5, x 673): the switch, off.
+- **23:50:20-23:50:40** the **climb** (row 5, x 723-807): **thirteen even, soft** steps, 25%, the **fourth louder**
+  (50%): the step that sings.
+The fall and the climb must both read as runs of knocks at 5x zoom; only the climb is even and countable.
+
+### sp_ev_page1 (case file thumbnail)
+Reused from chapter 1 (an open case-file notebook page, two lines with blank underlines, a pencil).
+
+## Films (painted, Dec 29, 2026)
+
+All painted from `tools/art/scenes/sparrow-films.js` (`node tools/art/paint.mjs tools/art/scenes/sparrow-films.js
+cases/sparrow/assets/art`): vigil `sp_cs_vigil_room / daniel / candles / ui`; "Thursday, 23:33" `sp_cs_tape_tin`,
+`sp_cs_tape_light` (the recorder's red light), `sp_cs_tape_wave`, reusing the opening's landing and hall; finale
+`sp_cs_rt_tin` (night), `sp_cs_rt_hand` (her hand, its own layer so it withdraws), `sp_cs_rt_line`, `sp_cs_rt_glow`,
+reusing the hall (graded to first light) and the office. `sp_cs_rt_hall` is retired. The briefs below are the originals.
+
+Layers 900 x 1600, transparent unless marked opaque.
+
+### "The vigil" (cutscenes/vigil.json, chapter 3; ~22 s, 4 shots)
+A mourner's phone video at Lamplight's office, Monday night. Daniel's eulogy: "Ruth heard everyone. Strangers, at
+midnight, for three years." / "Every March she baked for the whole line. Her day, she called it." / "She heard
+everyone. She even heard me." The film's job: Daniel moving and likeable; the March line is the fair clue for the
+backup lock; the last line chills on rewatch.
+- **sp_cs_vigil_room** (opaque, 0.3): the night room of `sp_web_lamplight`, full: candles on every desk, mourners'
+  dark heads and shoulders filling the lower third, a photo of Ruth (the `sp_web_ruth` face) on an easel, out of focus.
+- **sp_cs_vigil_daniel** (0.6): Daniel standing at the front by the easel, back-lit by candles, face half in shadow,
+  hands empty and clasped.
+- **sp_cs_vigil_candles** (1.3, screen blend): out-of-focus candle flames close to the lens along the bottom.
+- **sp_cs_vigil_ui** (0, on top): a phone camera's recording UI, clean and our own: a red dot and "00:41" top left,
+  thin frame corners.
+
+### "Thursday, 23:33" (cutscenes/the_tape.json, chapter 4; ~20 s, 4 shots)
+The recording from the tin, over the hall. Ruth: "I know it's you, Daniel." / "It's all on the server. Every word."
+Daniel: "Give me the phone." Ruth: "No. Let go of my arm." Then the fall (sound only), black, a clock, "23:34".
+- **sp_cs_tape_wave** (opaque): a single glowing blue waveform line across black, a little louder in the middle,
+  "23:33" in small type under it.
+- The hall shot reuses chapter 1's painted `sp_cs_hl_stairs` and `sp_cs_hl_light` (no new art; no figures in it).
+- **sp_cs_tape_tin** (opaque): inside the open old blue tin by daylight: buttons, a key, and a small black voice
+  recorder with a tiny red light.
+
+### "For whoever listens" (cutscenes/ruths_tape.json, finale; ~40 s, 5 shots)
+The first file on the recorder, 26 Nov 22:50, Ruth whispering in the dark hall to whoever finds it. Warm, not sad.
+- **sp_cs_rt_tin** (opaque): the tin open on the hall shelf at night, the recorder being set inside by a woman's
+  hand in a grey cuff (Ruth's: freckles, the watch strap at the wrist edge). The only time we see her hand.
+- **sp_cs_rt_hall** (opaque): the stairs of 14 Wren Steps at dawn, empty, grey-blue light from the fanlight, the
+  fourth tread pale. Peaceful.
+- The office shot reuses chapter 1's `sp_cs_office_window`, `sp_cs_office_desk`, `sp_cs_office_screen`.
+- **sp_cs_rt_line** (opaque): a phone in a violet case on a Lamplight desk, its screen the Lamplight app's home:
+  the lamp glyph and "Someone's still up."

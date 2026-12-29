@@ -18,6 +18,9 @@
     "cover": "cover",
     "order": 0
   },
+  "pacing": {
+    "check": false
+  },
   "me": "You",
   "characters": {
     "Margit": {

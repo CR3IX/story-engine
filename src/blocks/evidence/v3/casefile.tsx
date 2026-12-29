@@ -25,7 +25,10 @@ export const CasefileView: FC<EvidenceViewProps<CasefileConfig>> = ({ evidence, 
   const locked = new Set(solved ? c.groups.map((g) => g.id) : (d.locked ?? []));
   const [active, setActive] = useState<Blank | null>(null);
   const [typed, setTyped] = useState('');
-  const [wrong, setWrong] = useState<string | null>(null);
+  // A group is wrong while every blank in it is filled and it doesn't match (so the warning stays when the player
+  // fills another group, or comes back later), until one of its blanks changes.
+  const full = (group: string) => blanks.filter((x) => x.group === group).every((x) => canonWord(values[x.id]));
+  const isWrong = (group: string) => !solved && !locked.has(group) && full(group) && groupHash(evidence.id, group, groupValues(c, group, values)) !== c.groupHashes?.[group];
   const secs = useCountdown(lockedFor);
   const typing = c.typing !== false;
 
@@ -34,7 +37,6 @@ export const CasefileView: FC<EvidenceViewProps<CasefileConfig>> = ({ evidence, 
     sfx.tap?.();
     const v = { ...values, [b.id]: value };
     let lk = [...locked];
-    setWrong(null);
     const inGroup = blanks.filter((x) => x.group === b.group);
     if (inGroup.every((x) => canonWord(v[x.id])) && secs <= 0) {
       const ok = groupHash(evidence.id, b.group, groupValues(c, b.group, v)) === c.groupHashes?.[b.group];
@@ -42,7 +44,6 @@ export const CasefileView: FC<EvidenceViewProps<CasefileConfig>> = ({ evidence, 
         lk = [...lk, b.group];
         sfx.right?.();
       } else {
-        setWrong(b.group);
         miss?.();
       }
     }
@@ -82,7 +83,7 @@ export const CasefileView: FC<EvidenceViewProps<CasefileConfig>> = ({ evidence, 
         {c.groups.map((g) => {
           const ok = locked.has(g.id);
           return (
-            <section key={g.id} className={`cfgroup ${ok ? 'ok' : ''} ${wrong === g.id ? 'bad' : ''}`}>
+            <section key={g.id} className={`cfgroup ${ok ? 'ok' : ''} ${isWrong(g.id) ? 'bad' : ''}`}>
               {g.title && (
                 <h3>
                   {g.title}
@@ -108,7 +109,7 @@ export const CasefileView: FC<EvidenceViewProps<CasefileConfig>> = ({ evidence, 
                   )}
                 </p>
               ))}
-              {wrong === g.id && <p className="cfwrong" role="status">{c.wrongLine ?? 'Not all of these are right.'}</p>}
+              {isWrong(g.id) && <p className="cfwrong" role="status">{c.wrongLine ?? 'Not all of these are right.'}</p>}
             </section>
           );
         })}

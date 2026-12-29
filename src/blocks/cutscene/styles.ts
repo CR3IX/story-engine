@@ -313,6 +313,23 @@ const CSS = `
   -webkit-backdrop-filter: blur(3px);
   cursor: default;
 }
+.cs-pause-tip {
+  font-size: 13px;
+  color: #a89a86;
+}
+.cs-pause .cs-pause-skip {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7%);
+  min-width: 0;
+  font-size: 14px;
+  padding: 10px 18px;
+  opacity: 0.8;
+}
+.cs-pause .cs-pause-skip.armed {
+  opacity: 1;
+  border-color: #f3eee6;
+  background: rgba(243, 238, 230, 0.14);
+}
 .cs-pause strong {
   letter-spacing: 0.4em;
   text-transform: uppercase;

@@ -82,3 +82,10 @@ export { ExamineMark, ExamineCard, LeadChips } from './blocks/ui/Examine';
 export { VISUAL_LOGIC, rulesOf, formatWants, type VisualFields, type InspectConfig, type VisualUnlockConfig, type CompareKindConfig, type SequenceConfig, type MatchConfig } from './blocks/evidence/visual/logic';
 export { placeOf, leadPlace, openLeads, visibleLeads, doorOf, type Place } from './engine/visual';
 export type { Presentation, DoorDef, LeadDef } from './engine/types';
+
+// Blocks v6 (docs/blocks-v6.md): social data, ambient lines, tone, recap, so a plug-in app can read them like the core.
+export type { SocialConfig, SocialAccount, SocialPost, SocialStory, SocialComment } from './engine/social';
+export { visiblePosts, visibleStories, postEvidence, postPhotos, profilePosts } from './engine/social';
+export { isAmbient, ambientThreads } from './engine/ambient';
+export { moodOfEntry, attitude, type Mood, type ToneConfig } from './engine/tone';
+export { recapLine, type RecapConfig } from './engine/recap';

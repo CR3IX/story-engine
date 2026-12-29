@@ -87,7 +87,9 @@ export function placeOf(def: CaseDef, ev: EvidenceDef, apps: string[]): Place {
   if (k === 'app' && has(p!.app!)) return { app: p!.app!, params: {} };
   if (k === 'album' && has('photos')) return { app: 'photos', params: { album: p!.album } };
   if (k === 'page' && has('browser')) return { app: 'browser', params: { url: p!.page } };
-  if (ev.app && has(ev.app)) return { app: ev.app, params: { evidence: ev.id } };
+  // The app that holds it (its own "app", else its kind's app, as hostApp decides): a search lives in its archive app.
+  const host = ev.app ?? def.registry.evidenceKind(ev.kind)?.app;
+  if (host && has(host)) return { app: host, params: { evidence: ev.id } };
   return { app: 'evidence', params: { id: ev.id } };
 }
 
@@ -107,7 +109,7 @@ export function reachPresentations(def: CaseDef, save: CaseSave): void {
   const albumOpen = (id: string) => {
     const a = def.phone?.albums?.find((x) => x.id === id);
     const lock = a ? albumLock(def, a) : undefined;
-    return !!a && (!lock || !!save.solved[lock]);
+    return !!a && meets(a.requires, save) && (!lock || !!save.solved[lock]);
   };
   for (const ev of def.evidence) {
     if (save.found[ev.id] !== undefined || !ev.presentation || !meets(ev.requires, save)) continue;
@@ -115,7 +117,7 @@ export function reachPresentations(def: CaseDef, save: CaseSave): void {
     const k = placeKind(p);
     let reach = false;
     if (k === 'app' || k === 'page') reach = true;
-    else if (k === 'album') reach = !!def.phone?.albums?.some((a) => a.id === p.album);
+    else if (k === 'album') reach = !!def.phone?.albums?.some((a) => a.id === p.album && meets(a.requires, save));
     else if (k === 'photo') reach = (def.phone?.albums ?? []).some((a) => a.photos.includes(p.photo!) && albumOpen(a.id));
     if (reach) save.found[ev.id] = -1;
   }

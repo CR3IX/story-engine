@@ -1,5 +1,70 @@
 # Lessons from using this skill (keep adding, newest first)
 
+## Applying blocks v6 to Sparrow (hook, clarity, ambient, social, tone, recap; Dec 29, 2026)
+
+- **The formats were in the code before the doc**: `src/engine/social.ts`, `ambient.ts`, `tone.ts`, `recap.ts` and
+  `checksV6.ts` open with a comment that is the spec. Read them when `docs/engine-blocks.md` lags.
+- **Hook = a pair the player taps, then a reply that names it.** Two pictures in the first lines (the last screen with
+  "Opened 23:48", the police note with "23:36") and a single choice "Wait. Look at the times." land the "wait, that's
+  wrong" inside the 120-word budget. Don't put the hook's numbers on the chapter card: it pre-chews the moment; ask a
+  plainer question there and put the sharp one on a `#recap` line.
+- **The 120-word budget counts every choice branch**, and a choice counts twice (its bracket and its `#me` line). For
+  the intro, prefer one-option replies; cut words, not turns.
+- **Tone**: `* [Reply. #tone:Daniel-1]` (tag inside the brackets) so the next line can react; branch with
+  `{ - tone_Daniel < 0: ... - else: ... }`; add at most one line per branch so pacing holds on every path; never put a
+  lead or clue inside a branch (the checker plays both ends of the range).
+- **Ambient lines go after a knot's lead line** (they arrive quietly while the player works) and just before an odd
+  message you want to stand out. Give the group's members `thread: "<id>"` so their lines route without `#thread`.
+- **Social posts reuse existing art or are text only** (writers don't make art). A post whose photo is an evidence's
+  `presentation.photo` presents that evidence; share it with `#share:<post>` and point the lead at it with
+  `open: { app: "social", params: { post } }`.
+- **Regex traps in the proof**: "she sent" matches `(he) sent` in the case file's "never says who sent" check.
+
+## Finishing Sparrow (chapters 2-4) under the pacing rule (Dec 29, 2026)
+
+- **Pacing v5 is engine-checked** (`src/engine/pacing.ts`, run by `npm run validate`): at most two incoming items,
+  then a turn. Counts as incoming: messages and narration; as a tap action that resets the count: voice notes,
+  photos, documents, links; as a turn: a choice, a solve, a call, a cutscene, a chapter card; neutral: `#me` lines
+  and cues. Write knots as "one or two lines, then `* [reply]`", and end on the photo or link that carries the next
+  item. Calls: alternate the caller with `#me` lines so no caller says three things in a row. Check early with
+  `pacingIssues(def, source)` from a script: it gives the knot and line.
+- **A solve abandons any open choice** (the session jumps to `after_<id>` with ink's `ChoosePathString`). So the line
+  that presents the next evidence (its photo, link or lead) must come after the knot's last choice, or a fast player
+  skips everything after that choice, clues included. The proof checks it for every item.
+- **The finale knot must reach "Case closed" with no choice**: the case test's playthrough stops at `finishedAt`. Use
+  turns that need no choice (a cutscene, a voice note) to keep its pacing.
+- **Rewriting a chapter for pacing without re-rendering voices**: keep every voiced line's words exactly and add the
+  turns around them (choices, `#me` call lines, which need no clip). The proof compares each voiced line with
+  `assets/voice/manifest.json`; `npm run voices -- <id> --dry-run` must say the old clips are "unchanged".
+- **Albums can't be hidden** (no `requires` on `phone.albums`), so a lock planned "over the Backup app" for chapter 3
+  would sit in Photos from chapter 1. A browser page with `indexed: false`, reached only by a `#link`, and a
+  `presentation.page` lock is the clean place for a later chapter's locked store.
+- **Riddle-board on a page**: `presentation: { page, lock: false }` puts the examine card on the page; the board's
+  `compare` tray can hold crops of the page picture plus another picture (`svg: "@art:<key>"`), which is how a
+  two-picture mapping (door camera to portraits) fits one board.
+- **Make the trap a word match and the answer a thing match.** The letters page works because three letters echo
+  the clues' words ("dead slow", Lamplight, gulls) while only one portrait has the camera's three objects. Prove each
+  decoy shares at most one object, and plant the answer twice (Vass's letter echoes Gull's own log).
+- **Absences make good compare twists** ("her midnight trip is missing"): count 2 forces the player past the obvious
+  added bar.
+- **A clock in the picture fixes an overlay that lies**: keep the overlay's minutes right and its hour wrong, so the
+  answer is unique (the church gives the hour, the stamp the minutes); reject the 12-hour reading ("At night?").
+- **Remove old plants that now give an answer away**: chapter 1's sticky note "PIN (from Daniel): 0203" would have
+  handed chapter 3's lock to the player; it was never drawn, so the brief was changed. Search briefs for every new
+  answer before shipping.
+- **Ambiguous dates need a second plant**: "2 · III" could be 3 February; Daniel's eulogy ("Every March... her day")
+  settles the month, and the proof reads it from the cutscene JSON.
+- **The meta's unstated answers**: put at least one deduction in the case file that no line states (Sparrow's 23:47
+  message was Daniel's; he typed from the bedroom), and prove the story never says it.
+- **Generate placeholders and regions from one data file** (coordinates once): the SVG, the case.json regions and the
+  brief all agree, and the proof re-reads the SVG. Mark drawn things with ids and `data-*` attributes (bars, cables,
+  waveform events) so the proof can parse them.
+- **Voices for an anonymous number**: give `Unknown` a `voices` entry (Daniel's voice) so a voice note from the hidden
+  number can be rendered without making it a second character.
+- Chapter dates: there is no `#date` tag, so the lock screen keeps `phone.date` for the whole case; say the day on each
+  chapter card instead.
+
+
 ## Rebuilding Sparrow chapter 1 as visual evidence (Dec 28, 2026)
 
 The owner's v4 rules (visual, two presentations, never clueless, leads, doors, one burning question) arrived after

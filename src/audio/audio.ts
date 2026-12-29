@@ -22,6 +22,7 @@ const load = (): Settings => {
     return { muted: false, music: 0.55, voice: 1 };
   }
 };
+const isIOS = () => typeof navigator !== 'undefined' && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints ?? 0) > 1));
 const num = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 
 /** A tiny silent WAV used to bless the voice element during the unlocking tap. */
@@ -92,8 +93,74 @@ class AudioEngine {
       /* no <audio> */
     }
     this.unlocked = true;
+    this.watchInterruptions();
     if (this.wantedTrack) void this.startTrack(this.wantedTrack);
     this.emit();
+  }
+
+  /** Set when the audio context stopped running (iOS suspends or "interrupts" it in the background). */
+  private interrupted = false;
+  private watching = false;
+
+  /**
+   * iPhone: locking the phone, switching apps, a real call or Siri suspend ("interrupt") Web Audio and pause any
+   * <audio> element. Nothing resumes by itself, so: a voice clip is paused when the page is hidden (its owner shows
+   * a play button to continue, see playVoice), and when the page is visible again, or on the next tap, the context
+   * is resumed and the background music restarts.
+   */
+  private watchInterruptions() {
+    if (this.watching || typeof document === 'undefined') return;
+    this.watching = true;
+    const ctx = this.ctx;
+    if (ctx) {
+      ctx.onstatechange = () => {
+        if (ctx.state !== 'running') this.interrupted = true;
+      };
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        // Paused on purpose (iOS would pause it anyway): the player taps play to continue, nothing is missed.
+        this.voiceEl?.pause();
+        if (this.ctx && this.ctx.state === 'running' && this.track) this.interrupted = this.interrupted || isIOS();
+      } else this.revive();
+    });
+    addEventListener('pageshow', () => this.revive());
+    // A tap is what iOS needs to resume an interrupted context: every tap tries, cheaply.
+    for (const ev of ['pointerdown', 'touchend', 'keydown'] as const) addEventListener(ev, () => this.revive(), { capture: true, passive: true });
+  }
+
+  /** Brings sound back after an interruption: resumes the context and restarts the music that was playing. */
+  revive() {
+    const ctx = this.ctx;
+    if (!ctx || !this.unlocked || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) return;
+    if (ctx.state !== 'running') {
+      this.interrupted = true;
+      ctx.resume().then(
+        () => this.restartMusic(),
+        () => {},
+      );
+    } else if (this.interrupted) this.restartMusic();
+  }
+
+  /** Whether sound is waiting for a tap to come back (for tests and a "tap to resume sound" hint). */
+  get suspended() {
+    return !!this.ctx && (this.ctx.state !== 'running' || this.interrupted);
+  }
+
+  private restartMusic() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    this.interrupted = false;
+    const key = this.wantedTrack;
+    const old = this.track;
+    if (old) {
+      try {
+        old.src.stop();
+      } catch {
+        /* already stopped */
+      }
+      this.track = undefined;
+    }
+    if (key) void this.startTrack(key);
   }
 
   get context() {
@@ -204,10 +271,17 @@ class AudioEngine {
   /**
    * Plays a voice clip. Resolves when it ends, is stopped, or fails (missing file → resolves at once with false).
    * Ducks the music while playing. Only one voice at a time.
+   * If the clip is paused by anything but `stop` (the page went to the background, iOS paused the element for a
+   * real call or Siri), `onPause(true)` is called and `done` waits: the owner shows a play button, and `resume()`
+   * (called from that tap) carries on from where it stopped. It never freezes and never resumes by itself.
    */
-  playVoice(url: string | undefined, onTime?: (t: number, d: number) => void): { done: Promise<boolean>; stop: () => void } {
+  playVoice(
+    url: string | undefined,
+    onTime?: (t: number, d: number) => void,
+    onPause?: (paused: boolean) => void,
+  ): { done: Promise<boolean>; stop: () => void; resume: () => void } {
     this.stopVoice();
-    if (!url) return { done: Promise.resolve(false), stop: () => {} };
+    if (!url) return { done: Promise.resolve(false), stop: () => {}, resume: () => {} };
     const el = this.voicePlayer ?? new Audio();
     el.src = url;
     el.muted = this.settings.muted;
@@ -216,29 +290,56 @@ class AudioEngine {
     let settle!: (ok: boolean) => void;
     const done = new Promise<boolean>((r) => (settle = r));
     let ducked = false;
+    let settled = false;
+    let started = false;
     const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
       if (ducked) this.duck(false);
       ducked = false;
-      el.ontimeupdate = el.onended = el.onerror = null;
+      el.ontimeupdate = el.onended = el.onerror = el.onpause = null;
       if (this.voiceEl === el) this.voiceEl = undefined;
       settle(ok);
     };
+    const nearEnd = () => el.ended || (el.duration > 0 && el.currentTime >= el.duration - 0.08);
     el.ontimeupdate = () => onTime?.(el.currentTime, el.duration || 0);
     el.onended = () => finish(true);
     el.onerror = () => finish(false);
-    el.play().then(
-      () => {
-        this.duck(true);
-        ducked = true;
-      },
-      () => finish(false),
-    );
+    el.onpause = () => {
+      // A pause we didn't ask for (the end of the clip also fires one, just before "ended").
+      if (settled || !started || nearEnd()) return;
+      if (ducked) this.duck(false);
+      ducked = false;
+      onPause?.(true);
+    };
+    const start = () =>
+      el.play().then(
+        () => {
+          started = true;
+          if (settled) return el.pause();
+          if (!ducked) this.duck(true);
+          ducked = true;
+          onPause?.(false);
+        },
+        (err: unknown) => {
+          // Never started: a missing or unplayable clip. Refused after an interruption: stay paused, show play.
+          if (!started) finish(false);
+          else if ((err as { name?: string })?.name !== 'AbortError') onPause?.(true);
+        },
+      );
+    void start();
     const stop = () => {
-      el.pause();
+      if (settled) return;
       finish(true);
+      el.pause();
+    };
+    const resume = () => {
+      if (settled || !el.paused) return;
+      this.voiceEl = el;
+      void start();
     };
     (el as any)._stop = stop;
-    return { done, stop };
+    return { done, stop, resume };
   }
 
   stopVoice() {

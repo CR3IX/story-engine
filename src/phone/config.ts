@@ -10,7 +10,7 @@ import type { PhoneSetup } from './types';
 import { placeLocks } from '../engine/visual';
 
 /** Standard apps in their default home-screen order. */
-export const STANDARD_APPS = ['messages', 'phone', 'browser', 'archive', 'notes', 'evidence', 'board', 'photos', 'cutscenes', 'settings'] as const;
+export const STANDARD_APPS = ['messages', 'phone', 'browser', 'archive', 'notes', 'evidence', 'board', 'photos', 'social', 'cutscenes', 'settings'] as const;
 /** Default dock, when case.json gives none. */
 export const DEFAULT_DOCK = ['messages', 'phone', 'browser', 'notes'];
 
@@ -31,6 +31,7 @@ export function defaultApps(def: CaseDef, reg: Registry = def.registry): string[
     if (!reg.app(id)) return false;
     if (id === 'browser') return !!def.phone?.browser?.pages?.length || tags.has('link');
     if (id === 'cutscenes') return tags.has('cutscene') || !!def.openingCutscene || Object.keys(def.cutscenes ?? {}).length > 0;
+    if (id === 'social') return !!def.social && ((def.social.posts?.length ?? 0) > 0 || (def.social.stories?.length ?? 0) > 0);
     if (id === 'archive') return def.evidence.some((e) => (e.app ?? reg.evidenceKind(e.kind)?.app) === 'archive');
     return true;
   });

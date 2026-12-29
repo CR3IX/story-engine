@@ -4,6 +4,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import type { BlockContext, StoryBlockProps } from '../types';
+import { cardQuestion } from '../../engine/chapters';
 import { Art } from '../ui/Art';
 import { TermText } from '../ui/Terms';
 import { status } from '../../engine/runtime';
@@ -222,12 +223,21 @@ export function EvidenceBlock({ entry, value, ctx }: StoryBlockProps) {
   );
 }
 
-export function TitleBlock({ entry, live }: StoryBlockProps) {
+export function TitleBlock({ entry, live, ctx, index }: StoryBlockProps) {
+  // The chapter's burning question (case.json "questions"), and its in-game day (#date on the card's line).
+  const question = ctx?.save?.feed ? cardQuestion(ctx.def, ctx.save.feed, index) : undefined;
   return (
     <div className={`chapter ${live ? 'live' : ''}`}>
       {entry.tags.title && <span className="kicker">{entry.tags.title}</span>}
       <h2>{entry.text}</h2>
+      {entry.tags.date && <p className="chapterdate">{entry.tags.date}</p>}
       {entry.tags.recap && <p className="recap">{entry.tags.recap}</p>}
+      {question && (
+        <p className="burning">
+          <span className="kicker">The question</span>
+          {question}
+        </p>
+      )}
     </div>
   );
 }

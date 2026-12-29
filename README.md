@@ -60,7 +60,7 @@ src/phone/        the phone shell (the case is played on an in-game phone): lock
                   with the in-game clock, banners, app transitions, back/home gestures; routing of story lines to
                   threads and apps (routing.ts, pure), delivery (useDelivery.ts), case.json "phone" (config.ts)
 src/apps/         the standard phone apps, registered by id: messages, phone, browser, archive, notes, evidence, board,
-                  photos, cutscenes, settings (plus the #thread, #time and #link story tags)
+                  photos, social, cutscenes, settings (plus the #thread, #time, #link, #post, #story and #share story tags)
 src/ui/           library, name prompt, App (opens a case on the phone)
 src/plugin-api.ts the public extension point (the only engine import a case may use)
 cases/index.ts    folder discovery with import.meta.glob (bundles and precaches every asset)
@@ -81,10 +81,45 @@ and `#me` lines and narration join the conversation around them; calls belong to
 Evidence, story clues to Notes, chapter cards and cutscenes to no thread. Entries are *delivered* one at a time
 with a typing / recording indicator and reading-time pacing: live into the open thread, or as a notification
 (banner, badge, lock-screen card) into any other, after which that conversation waits for the player to open it.
-Nothing arrives while the page is hidden or a call, chapter card or cutscene is on screen. Tap a thread to skip
-ahead. A voice note holds the next line until it finishes. A call takes over the screen wherever the player is;
+Nothing arrives while the page is hidden or a call, chapter card, cutscene or photo is on screen. Tap a thread to
+skip the reading wait (never the player's turn). Pacing is human (next section): at most two incoming items, then
+the player's turn; nothing plays by itself; each item waits for the last one to be read. A call takes over the screen wherever the player is;
 decline it and the Phone app offers "Call back", so nothing is lost. Evidence and story clues stay hidden until the
 feed has delivered the moment they were handed over.
+
+**Human pace** (spec with the owner's words: `docs/pacing-v5.md`; rules: `src/engine/pacing.ts`). The owner: "a human
+texts with me... there should be zero autoplay... Maximum of two from the other side... I should be able to slowly
+read through it as a human being." Every case gets it, tunable in case.json:
+
+```json
+"pacing": { "maxIncoming": 2, "wpm": 230, "minMs": 1800 }   // also beatMs, afterVoiceMs, pictureMs, replyPauseMs, typingCps, check
+```
+
+- *Turn-taking.* After `maxIncoming` incoming items (messages, narration, photos, voice notes, documents, links,
+  evidence cards) the phone delivers nothing more until the player acts: a reply, or a tap on the voice note,
+  photo, document, link or evidence. A voice note always holds the story until it is played. The thread says what
+  it waits for ("Play the voice note to go on", "Open the photo to go on"; a bare Continue only for a story that
+  breaks the rule). The detective's `#me` lines and cues don't count; calls, cutscenes, chapter cards and solves are
+  turns. The case checker fails a story that breaks the rule on any choice path, naming the knot and the story.ink
+  line. `#burst` on a line opts it out (cutscene-like rushes only); `"pacing": { "check": false }` turns a case's
+  pacing errors into one warning (the hidden samples: Blue Hour, Velvet Room, Quiet Vault, kinds demo).
+- *Zero autoplay.* Voice notes play on tap; calls ring until answered; a story cutscene waits on its "Tap to play"
+  poster (it preloads behind it); chapter cards wait for a tap. Only background music and `#sfx` cues play by
+  themselves.
+- *Reading time.* The next item, and its typing indicator, wait for the last one to be read (230 words a minute
+  plus a beat, at least 1.8 s; longer after a photo; 2.2 s after a voice note finishes), counted from when it
+  arrived or its thread was opened. After the player's reply the other side pauses, then types for a time
+  proportional to the line. Text speed (Slow / Normal / Fast) scales it all. Notifications stack quietly: one chime,
+  then silence while more come in.
+
+**Full screen.** The Play tap that opens a case (and the lock screen's swipe) enters full screen where the browser
+has the Fullscreen API (Android Chrome, desktop, iPad). iPhone Safari doesn't let pages go full screen: the first
+Play there offers an "Add to Home Screen" sheet (three steps); the PWA opens from the Home Screen full screen
+(manifest `display: fullscreen` with `standalone` fallback, `apple-mobile-web-app-capable`, `viewport-fit=cover`,
+safe-area insets). Pull down the in-game status bar (or tap it) for the **control panel**: mute, music and voice
+volume, text speed, Full screen / Exit full screen (or the Home Screen steps on iPhone), Back to the case library.
+It works the same in a tab, in full screen and from the Home Screen. Code: `src/ui/fullscreen.ts`,
+`src/ui/HomeScreenSheet.tsx`, `src/phone/ControlPanel.tsx`.
 
 **Evidence options.** Scene-based kinds share a draw layer (free highlighter, straight lines, or sightlines
 anchored at a point), Zoom, a compare tray (two details side by side) and scene variants; `pick` can use tappable
@@ -116,7 +151,8 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 | `#thread:<id>` | (phone) | puts the line in that Messages thread (a `phone.threads` id or a character); default: the speaker's |
 | `#link:<url>` | link | a link preview in a message; tap opens that page of the case's in-game web in Browser |
 | `#time:HH:MM` | (phone) | sets the in-game clock (status bar, lock screen, message times) from this line on |
-| `#voice:<clip>` | voice | a voice note with waveform, timer and transcript (the line's text) |
+| `#voice:<clip>` | voice | a voice note with waveform, timer and transcript (the line's text); plays on tap, and holds the story until played |
+| `#burst` | (pacing) | the line neither counts toward nor waits for the player's turn (cutscene-like rushes only) |
 | `#call:<Name>` | call | the phone rings full-screen; following `#incall` lines play in order with captions and audio; `#endcall` optional |
 | `#photo:<art>` | photo | an image message (with `#speaker`) or a polaroid; tap to zoom |
 | `#doc:<art>` | doc | a document card; tap to read |
@@ -127,6 +163,12 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 | `#clue:<id>` | (engine) | gives a clue from the story (e.g. inside a call) |
 | `#term:<id>` | (engine) | gives a collectable term (word list in Notes) when the line arrives |
 | `#lead:<id>` | (engine) | gives a lead (case.json `leads`): Notes > Open leads, a badge on the app it points to, cleared on solve |
+| `#post:<id>` / `#story:<id>` | (social) | reveals a hidden social post / story when the line arrives (rides on any line) |
+| `#share:<id>` | share | a shared social post in a message; tap opens it in the Social app (and reveals it) |
+| `#ambient` | (phone) | the line is ambient: quiet, no turn, never the conversation (whole threads: `phone.threads.<id>.ambient`) |
+| `#tone:<Name>+1` / `-1` | (tone) | on a choice (inside the brackets) or a line: moves that character's attitude; ink `tone_<Name>` |
+| `#mood:cold` / `warm` | (tone) | the line's tone cue (stamped by the engine from the attitude; a writer may set it) |
+| `#recap:<line>` | (recap) | on any line: the one line the recap card shows after a break (also on chapter cards) |
 | `#item:<id>` | (locker) | puts the message in the evidence locker as `msg:<id>` (to present or attach) |
 | `#deleted` / `#deleted:<gate>` | (forensics) | "This message was deleted"; with a gate (`clue:x`, `flag:x`, `evidence:x`, `term:x`) a Recover button once it holds |
 | `#edited:<earlier>` | (forensics) | an Edited label with the earlier versions (several: ` \| ` between them) |
@@ -140,6 +182,35 @@ silence), `assets/sfx/<id>.mp3` (becomes `#sfx:<id>`). Vite bundles everything, 
 Tags on a line of their own attach to the next line (ink's rule), so cues placed above a line run as it arrives.
 Knots: `intro`, `after_<evidenceId>`, `finale`. Choices (`* [text]`) appear as reply buttons. ink may declare
 `EXTERNAL give(clue)`, `flag(name)`, `solved(evidenceId)`, `has(clue)`; `VAR name` receives the player's name.
+
+## Blocks v6: a lived-in phone, tone, recaps, a clean ending
+
+Spec with the owner's words: `docs/blocks-v6.md`; exact JSON and rules: the v6 section of `docs/engine-blocks.md`;
+demo: `cases/kinds-demo` (`#case-kinds-demo`). The owner: "the world has to react to me, not the world shouldn't
+throw its reaction on me"; "small choices change tone, not the ending"; once the case is solved, no cliffhanger.
+
+```json
+"social": { "accounts": { "<handle>": { "name": "...", "character": "Ruth", "art": "k", "bio": "...", "followers": 212, "following": 188, "verified": true } },
+            "posts":   [{ "id": "p1", "account": "<handle>", "photo": "k", "caption": "...", "time": "Thu 23:30", "location": "...",
+                          "likes": 11, "likedBy": ["<handle>"], "tags": ["<handle>"], "comments": [{ "account": "<handle>", "text": "...", "time": "2h" }],
+                          "evidence": "<id>", "hidden": true, "after": "<gate>", "ambient": true }],
+            "stories": [{ "id": "s1", "account": "<handle>", "photo": "k", "text": "...", "time": "...", "hidden": true, "until": "<gate>", "minutes": 45 }] },
+"phone":  { "threads": { "bookclub": { "name": "Book club", "members": ["Bea", "Tom"], "ambient": true } } },
+"recap":  { "after": 20, "newSession": false, "kicker": "Where you left off" },
+"tone":   { "range": [-2, 2], "cold": { "at": -1, "delay": 1.5, "style": true }, "warm": { "at": 1, "delay": 0.9, "style": true } }
+```
+
+- **Social** (app `social`): feed with story rings, profiles (posts grid, Tagged), posts with photos, caption, time,
+  location, likes, comments and tagged people, stories that expire (`until` gate or `minutes`) and advance only on a
+  tap. A post is an evidence presentation (`evidence`, or a photo that is an evidence's `presentation.photo`).
+  `#post:<id>`, `#story:<id>` and `#share:<id>` reveal hidden ones.
+- **Ambient threads**: lines arrive gently (no banner, no sound, one unread at most), never count toward turn limits,
+  never interrupt, never take the conversation. The checker warns (`lived-in:`) when a case has no ambient content.
+- **Recap card**: back after a break, one line (the latest `#recap:` seen, or the last solve's clue `fact`), tap to go on.
+- **Tone**: `#tone:Daniel+1` choices move an attitude (ink `tone_Daniel`); cold characters reply slower, warm ones a
+  little quicker, with a faint bubble edge. The checker fails tone that changes evidence, clues, leads or the ending.
+- **Checker advice**: `hook:` the first "wait, that's wrong" later than about two minutes; `ending:` the story after
+  the final solve sets up a new mystery.
 
 ## Releasing a case chapter by chapter
 
@@ -257,7 +328,7 @@ character's lines to a group with `"thread": "<id>"` on the character. Standard 
 replies are the story's choices), **Phone** (call log, call back, contacts), **Browser** (the case's pages and a
 search over them; no real internet), **Notes** (clue sheet, to-do, the case so far), **Evidence** (examine),
 **Case board** (the final evidence), **Photos** (every picture received, plus albums), **Cutscenes** (replay seen
-cutscenes), **Settings** (music, voices, mute, text speed, restart). The checker reports unknown apps, threads,
+cutscenes), **Settings** (music, voices, mute, text speed, restart; the control panel has the same controls). The checker reports unknown apps, threads,
 pages and art.
 
 ## Plug-in API
@@ -278,7 +349,9 @@ export default definePlugins(({ registerStoryBlock, registerEvidenceKind, regist
 
 Registrations land in that case's own registry (no leaks between cases; core blocks can't be replaced). Options
 for story blocks: `kind: 'cue'`, `collect` (fold following tagged lines in, like calls), `Takeover`
-(full-screen component), `hold` (feed waits for `done()`), `pace`, `wait`, `indicator`, `modifiers`. Plug-ins may
+(full-screen component), `hold` (feed waits for `done()`), `pace` (typing time), `wait`, `indicator`, `modifiers`,
+`turn` (how the line counts for turn-taking: `incoming`, `action`, `turn`, `none`), `read` (reading time it needs),
+`nudge` (what the phone says while it waits for the player to tap it). Plug-ins may
 reuse `Art`, `AnswerSlots`, `Viewer` and `sfx` from the API so they look and sound like the rest of the game.
 A plug-in app's View gets `AppProps` (`phone`, `ctx`, `session`, `save`, `params`) and can use `AppScreen` /
 `AppHeader` to look like the standard apps; `badge(props)` puts a number on its icon. The Quiet Vault adds a

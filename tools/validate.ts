@@ -1,5 +1,5 @@
 /** Checks every case folder (npm run validate; also runs before every build). */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { caseFolders, loadCase, loadSolutions } from './cases';
 import { checkCase } from './checkCase';
@@ -12,7 +12,8 @@ for (const folder of caseFolders()) {
   let warns: string[] = [];
   try {
     const def = await loadCase(folder);
-    const r = await checkCase(def, { solutions: loadSolutions(folder), sharedMusic });
+    const ink = join(import.meta.dirname, '..', 'cases', folder, 'story.ink');
+    const r = await checkCase(def, { solutions: loadSolutions(folder), sharedMusic, inkSource: existsSync(ink) ? readFileSync(ink, 'utf8') : undefined });
     errs = r.errors;
     warns = r.warnings;
     if (def.meta.id !== folder) errs.push(`case id "${def.meta.id}" doesn't match its folder "${folder}"`);

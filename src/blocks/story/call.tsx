@@ -9,18 +9,21 @@ import { Avatar } from './messages';
 import { usePlayer } from './voice';
 import { TermText } from '../ui/Terms';
 import { audio, coreSounds } from '../../audio/audio';
+import { unheard } from '../../engine/runtime';
+
+export { unheard };
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export function CallLogBlock({ entry, value, index, ctx }: StoryBlockProps) {
   const ch = ctx.character(value);
   const outcome = ctx.save.takeovers[index];
-  const missed = outcome === 'declined';
+  const missed = unheard(outcome);
   return (
     <div className={`calllog ${missed ? 'missed' : ''}`}>
       <Avatar name={value} ctx={ctx} size={40} />
       <div className="callmeta">
-        <strong>{missed ? `Missed call · ${ch.name}` : outcome ? `Call with ${ch.name}` : `${ch.name} is calling…`}</strong>
+        <strong>{outcome === 'cut' ? `Call ended early · ${ch.name}` : missed ? `Missed call · ${ch.name}` : outcome ? `Call with ${ch.name}` : `${ch.name} is calling…`}</strong>
         <span className="muted">{entry.text || ch.role || (entry.lines?.length ? `${entry.lines.length} lines` : '')}</span>
       </div>
       {outcome && (
@@ -58,17 +61,20 @@ export function CallScreen({ entry, ctx, replay, close }: TakeoverProps) {
     return () => clearTimeout(t);
   }, [phase]);
 
-  // Call timer and music ducking while connected.
+  // Music ducking while connected; the call starts at its first line.
   useEffect(() => {
     if (phase !== 'talking') return;
     audio.duck(true);
-    const t = setInterval(() => setSecs((s) => s + 1), 1000);
     setAt(0);
-    return () => {
-      clearInterval(t);
-      audio.duck(false);
-    };
+    return () => audio.duck(false);
   }, [phase]);
+  // The call timer runs while the call talks, not while it waits for "Continue" after an interruption.
+  const held = player.state === 'paused';
+  useEffect(() => {
+    if (phase !== 'talking' || held) return;
+    const t = setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [phase, held]);
 
   // Play each line in order.
   useEffect(() => {
@@ -97,11 +103,14 @@ export function CallScreen({ entry, ctx, replay, close }: TakeoverProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
+  // Hanging up before the last line is not hearing the call: it is kept as "ended early", which holds the story
+  // like a missed call until the player calls back (the whole call plays again), so nothing is skipped.
   const hangUp = () => {
     cancelled.current = true;
     player.stop();
     if (phase !== 'ended') coreSounds.hangup();
-    close('answered');
+    const heard = phase === 'ended' || (phase === 'talking' && at >= lines.length - 1 && player.state === 'done') || lines.length === 0;
+    close(heard ? 'answered' : 'cut');
   };
 
   return (
@@ -124,6 +133,13 @@ export function CallScreen({ entry, ctx, replay, close }: TakeoverProps) {
             </p>
           );
         })}
+        {phase === 'talking' && current && held && (
+          // iPhone paused the call's audio (locked, another app, a real call): carry on with a tap, never stall.
+          <button className="callcontinue" onClick={() => void player.play()} aria-label="Continue the call">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            <span>Call paused · Tap to continue</span>
+          </button>
+        )}
         {phase === 'talking' && current && player.state === 'playing' && (
           <div className="callwave" aria-hidden="true">
             {Array.from({ length: 5 }, (_, i) => (

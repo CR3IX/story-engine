@@ -5,7 +5,7 @@
  * Words wrap onto new lines only between words; a word too long for the row shrinks its boxes,
  * so every format fits a narrow phone screen.
  */
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 type Part = { k: 'slot'; n: number } | { k: 'fixed'; c: string };
 
@@ -54,11 +54,46 @@ interface Props {
   onSubmit(): void;
   solved?: boolean;
   label?: string;
+  /**
+   * Changes after each wrong answer (e.g. the mistakes count): the next key typed into full boxes starts a new
+   * answer instead of being dropped.
+   */
+  resetKey?: unknown;
 }
 
-export function AnswerSlots({ format, keys, value, onChange, onSubmit, solved, label = 'Answer' }: Props) {
+/**
+ * What typing does to the boxes: the caret always sits at the end, so Backspace clears from the last box and keys
+ * fill the next one. Full boxes drop a new key, unless `fresh` (a wrong answer was just checked): then the key
+ * starts over.
+ */
+export function nextSlotValue(prev: string, raw: string, clean: (s: string) => string, count: number, fresh: boolean): string {
+  if (fresh && prev.length >= count && raw.length > prev.length && raw.startsWith(prev)) return clean(raw.slice(prev.length));
+  return clean(raw);
+}
+
+export function AnswerSlots({ format, keys, value, onChange, onSubmit, solved, label = 'Answer', resetKey }: Props) {
   const { fmt, digits, clean } = useAnswerSlots(format, keys);
   const input = useRef<HTMLInputElement>(null);
+  const fresh = useRef(false);
+  const firstKey = useRef(resetKey);
+  useEffect(() => {
+    if (firstKey.current === resetKey) return;
+    firstKey.current = resetKey;
+    fresh.current = true;
+  }, [resetKey]);
+  // The input is invisible: keep its caret at the end, wherever the player tapped.
+  const toEnd = () => {
+    const el = input.current;
+    if (!el) return;
+    const n = el.value.length;
+    if (el.selectionStart !== n || el.selectionEnd !== n) {
+      try {
+        el.setSelectionRange(n, n);
+      } catch {
+        /* not focusable yet */
+      }
+    }
+  };
   const longest = Math.max(1, ...fmt.words.map((w) => w.length));
   const size = longest > 9 ? 'many' : '';
   return (
@@ -93,8 +128,19 @@ export function AnswerSlots({ format, keys, value, onChange, onSubmit, solved, l
           autoComplete="off"
           spellCheck={false}
           aria-label="Type your answer"
-          onChange={(e) => onChange(clean(e.target.value))}
-          onKeyDown={(e) => e.key === 'Enter' && onSubmit()}
+          onChange={(e) => {
+            const v = nextSlotValue(value, e.target.value, clean, fmt.count, fresh.current);
+            fresh.current = false;
+            onChange(v);
+          }}
+          onKeyDown={(e) => {
+            toEnd();
+            if (e.key === 'Enter') onSubmit();
+          }}
+          onSelect={toEnd}
+          onFocus={toEnd}
+          onClick={toEnd}
+          onPointerUp={toEnd}
         />
       )}
     </div>

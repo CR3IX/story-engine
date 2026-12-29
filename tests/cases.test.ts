@@ -11,6 +11,15 @@ import { caseFolders, loadCase } from '../tools/cases';
 import { sharedMusicExists } from './helpers';
 import { chapterInfo } from '../src/engine/runtime';
 
+const isPacing = (m: string) => m.startsWith('pacing:');
+/** Blocks v6 advice (src/engine/checksV6.ts): hidden samples kept for reference ("pacing": { "check": false }) are exempt. */
+const isAdvice = (m: string) => /^(lived-in|hook|ending|recap):/.test(m);
+/**
+ * Cases whose story is being rewritten to the human-pace rule right now (Dec 29, 2026): their pacing errors are
+ * reported, not failed. Take a case out of this list as soon as `npm run validate` shows it clean.
+ */
+const PACING_REWRITE_PENDING = new Set<string>([]);
+
 const solutionsOf = (id: string) => JSON.parse(readFileSync(join(import.meta.dirname, '..', 'cases', id, 'solutions.json'), 'utf8'));
 
 describe('case discovery', () => {
@@ -32,8 +41,20 @@ for (const entry of allCases) {
     it('validates: knots, tags, assets, voice clips, reachability, hashes', async () => {
       const def = await entry.load();
       const r = await checkCase(def, { solutions: solutionsOf(id), sharedMusic: sharedMusicExists });
-      expect(r.errors).toEqual([]);
-      expect(r.warnings).toEqual([]);
+      expect(r.errors.filter((e) => !isPacing(e))).toEqual([]);
+      // A case exempt from pacing errors ("pacing": { "check": false }, hidden samples) gets one summary warning.
+      expect(r.warnings.filter((w) => !(def.pacing?.check === false && (isPacing(w) || isAdvice(w))))).toEqual([]);
+    });
+
+    it('keeps a human pace: at most 2 incoming items before the player\'s turn (docs/pacing-v5.md)', async () => {
+      const def = await entry.load();
+      const r = await checkCase(def, { solutions: solutionsOf(id), sharedMusic: sharedMusicExists });
+      const pace = r.errors.filter(isPacing);
+      if (PACING_REWRITE_PENDING.has(id)) {
+        if (pace.length) console.warn(`${id}: ${pace.length} pacing error(s) while its story is rewritten to the rule`);
+        return;
+      }
+      expect(pace).toEqual([]);
     });
 
     it('plays end to end on both choice paths (or to its release stop), collecting every clue', async () => {

@@ -11,6 +11,7 @@ import { Viewer } from '../ui/Viewer';
 import { AnswerSlots, useAnswerSlots } from '../ui/AnswerSlots';
 import { addStroke, drawTool, lineStroke, type DrawConfig, type Pt, type Stroke } from '../ui/draw';
 import { CompareTray } from '../ui/Compare';
+import { LockedBanner, useCountdown } from './v3/ui';
 
 export const viewBox = (svg: string): [number, number] => {
   const m = /viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)/.exec(svg);
@@ -131,7 +132,7 @@ interface RiddleDraft {
 export const riddleKeys = (c: { format?: string; keys?: 'digits' | 'letters' }) =>
   c.keys ?? (/^[\s_:./-]*$/.test(c.format ?? '') && /:/.test(c.format ?? '') ? 'digits' : 'letters');
 
-export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answer, draft, setDraft, submit, mode }) => {
+export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answer, draft, setDraft, submit, mode, lockedFor, attempts }) => {
   const c = evidence.config;
   const d: RiddleDraft = draft && typeof draft === 'object' ? (draft as RiddleDraft) : {};
   const format = c.format ?? '_ _ _ _ _';
@@ -143,8 +144,11 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answ
   const [view, setView] = useState(0);
   const tool = drawTool(c.draw);
   const set = (p: Partial<RiddleDraft>) => setDraft({ ...d, ...p });
+  // A lockout (config tries / cooldown) says so and counts down, like a phone's passcode screen: never a dead button.
+  const secs = useCountdown(lockedFor);
+  const locked = secs > 0 && !solved;
   const tryIt = () => {
-    if (text.length < fmt.count) return;
+    if (text.length < fmt.count || locked) return;
     const fb = c.feedback?.[text];
     submit(text, fb);
   };
@@ -219,10 +223,11 @@ export const RiddleView: FC<ViewProps<RiddleConfig>> = ({ evidence, solved, answ
       )}
       {/* On a visual board the shell shows the rule cards. */}
       {!mode && <RuleCards />}
-      <AnswerSlots format={format} keys={keys} value={text} onChange={(v) => set({ text: v })} onSubmit={tryIt} solved={solved} />
+      <AnswerSlots format={format} keys={keys} value={text} onChange={(v) => set({ text: v })} onSubmit={tryIt} solved={solved} resetKey={attempts} />
+      {locked && <LockedBanner seconds={secs} line={(c as { cooldownLine?: string }).cooldownLine} />}
       {!solved && (
-        <button className="primary" disabled={text.length < fmt.count} onClick={tryIt}>
-          Check answer
+        <button className="primary" disabled={text.length < fmt.count || locked} onClick={tryIt}>
+          {locked ? `Look again in ${secs}s` : 'Check answer'}
         </button>
       )}
       {zoom && (

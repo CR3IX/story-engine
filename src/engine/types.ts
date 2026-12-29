@@ -246,6 +246,23 @@ export interface CaseData {
   archives?: Record<string, ArchiveDef>;
   /** Leads (pointers to where to look next), given by #lead:<id> or a solve's door. */
   leads?: LeadDef[];
+  /**
+   * The burning question of each chapter, by chapter number: `{ "1": "Who opened Sparrow's last message?" }`.
+   * Shown on that chapter's card and in Notes. A chapter card is chapter n by its `#chapter:n` tag, else by its
+   * place among the `#title` cards. (A per-chapter in-game date is the `#date:<text>` story tag.)
+   */
+  questions?: Record<string, string>;
+  /**
+   * Human pace (docs/pacing-v5.md), all optional: `{ "maxIncoming": 2, "wpm": 230, "minMs": 1800 }` and more
+   * (src/engine/pacing.ts Pacing). `"check": false` makes the checker's pacing errors warnings (hidden samples).
+   */
+  pacing?: Partial<import('./pacing').Pacing>;
+  /** Blocks v6 (docs/blocks-v6.md): the `social` app's accounts, posts and stories (src/engine/social.ts). */
+  social?: import('./social').SocialConfig;
+  /** Blocks v6: the recap card shown on return after a break (src/engine/recap.ts); false turns it off. */
+  recap?: import('./recap').RecapConfig | false;
+  /** Blocks v6: per-character attitude set by #tone choices (src/engine/tone.ts). Never gates evidence or the ending. */
+  tone?: import('./tone').ToneConfig;
 }
 
 /** The engine's view of a cutscene: the block (src/blocks/cutscene) owns the full format. */
@@ -262,6 +279,11 @@ export interface ThreadDef {
   art?: string;
   /** Character keys in a group thread (for avatars and names). */
   members?: string[];
+  /**
+   * Blocks v6: a lived-in thread with no clues (a group chat about a cake, a dentist reminder). Its lines arrive
+   * gently (no banner, no sound, at most one unread on its badge), never count toward turn-taking and never interrupt.
+   */
+  ambient?: boolean;
 }
 
 /** A page of the in-game web (Browser app). No real internet: every page is case data. */
@@ -287,6 +309,17 @@ export type WebBlock =
   | { type: 'link'; url: string; text: string }
   | { type: 'results'; query?: string; items: { url: string; title: string; snippet?: string }[] };
 
+/** A Photos album (case.json phone.albums). */
+export interface AlbumDef {
+  id: string;
+  title: string;
+  photos: string[];
+  /** Evidence id: the album shows locked and opens that evidence until it is solved. */
+  lock?: string;
+  /** The album is hidden (not listed, its photos not reachable) until these hold, like evidence `requires`. */
+  requires?: Requirement;
+}
+
 /** case.json "phone": everything optional; defaults give every standard app and one thread per character. */
 export interface PhoneConfig {
   /** App ids on the home screen, in order (core apps or plug-in apps). Default: every standard app. */
@@ -306,8 +339,11 @@ export interface PhoneConfig {
   threads?: Record<string, ThreadDef>;
   /** Thread for narration that has no speaker anywhere near it. Default: the first thread used. */
   defaultThread?: string;
-  /** Photos app albums (art keys). Received photos are added on their own. */
-  albums?: { id: string; title: string; photos: string[]; lock?: string }[];
+  /**
+   * Photos app albums (art keys). Received photos are added on their own. `lock`: evidence that must be solved before
+   * the album opens (it shows locked). `requires`: the album is hidden until these hold (a later chapter's album).
+   */
+  albums?: AlbumDef[];
   /**
    * Locks over apps: app id → evidence id (usually kind `unlock`). Until it is solved, opening the app shows
    * that evidence instead (a lock screen over the app).
@@ -406,10 +442,17 @@ export interface CaseSave {
   opened?: string[];
   /** Feed indexes of deleted messages the player has recovered. */
   recovered?: number[];
+  /**
+   * Story knots a solve owes while the player still had a reply open (after_<id>, finale): they run, in order, once
+   * that conversation ends, so a solve never drops the open choice.
+   */
+  queued?: string[];
   /** Anti-brute-force state per evidence id: wrong tries in a row and the lockout end (ms epoch). */
   guard?: Record<string, GuardState>;
   /** Leads given: lead id → feed index of the line that gave it (-1: given by a solve, shown at once). */
   leads?: Record<string, number>;
+  /** Blocks v6: attitude per character (#tone choices), e.g. { "Daniel": 1 }. Mirrored into ink as tone_<name>. */
+  tone?: Record<string, number>;
 }
 
 export interface GuardState {

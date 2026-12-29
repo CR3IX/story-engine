@@ -7,6 +7,7 @@
 import type { ComponentType } from 'react';
 import type { Beat, CaseDef, Entry } from './types';
 import type { Lockout } from './guard';
+import type { Pacing, TurnRole } from './pacing';
 
 /** How an evidence kind turns an answer into the canonical string its hash is made from. */
 export interface EvidenceLogic<C = any> {
@@ -60,9 +61,22 @@ export interface StoryBlockOptions {
   collect?: string;
   /** Full-screen component shown when the entry is delivered (e.g. the ringing phone). The feed waits for it. */
   Takeover?: ComponentType<any>;
-  /** The view calls done() when the feed may move on (e.g. a voice note that autoplays). */
+  /**
+   * The feed waits for the view's done() (e.g. a voice note, which calls it when the player has played it).
+   * Nothing plays by itself (docs/pacing-v5.md): a held block waits for the player's tap.
+   */
   hold?: boolean;
-  /** Milliseconds before this entry arrives, given the text. Default: reading-time pacing. */
+  /**
+   * How the entry counts for turn-taking (src/engine/pacing.ts): "incoming" (default for a view), "action"
+   * (incoming, and the player can tap it to take their turn: a photo, a document, evidence; default for held
+   * blocks), "turn" (the player taps through it: default for takeovers and interstitials) or "none".
+   */
+  turn?: TurnRole;
+  /** Reading time the player needs after this entry before the next arrives (ms). Default: from its words. */
+  read?(entry: Entry & { k: 'beat' }, pacing: Pacing): number;
+  /** What the phone tells the player while the story waits for them to tap this entry, e.g. "Play the voice note". */
+  nudge?: string;
+  /** Typing time (ms) of this entry once the previous one has been read. Default: proportional to its length. */
   pace?(entry: Entry & { k: 'beat' }): number;
   /** For cues: runs when the line is delivered live (music changes, sounds). */
   cue?(value: string, beat: Beat, ctx: CueContext): void;

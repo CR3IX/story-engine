@@ -14,7 +14,8 @@ const stories = import.meta.glob<string>('./*/story.ink', { import: 'default' })
 const plugins = import.meta.glob<{ default?: PluginSetup }>('./*/plugins.{ts,tsx}');
 const svgs = import.meta.glob<string>('./*/assets/**/*.svg', { query: '?raw', import: 'default' });
 const cutsceneFiles = import.meta.glob<unknown>('./*/cutscenes/*.json', { eager: true, import: 'default' });
-const files = import.meta.glob<string>('./*/assets/**/*.{svg,png,jpg,jpeg,webp,mp3,ogg,m4a,wav}', { eager: true, query: '?url', import: 'default' });
+// Art SVGs are inlined (svgs above), so they are not also shipped as files (the loader gives plug-ins a data URL).
+const files = import.meta.glob<string>(['./*/assets/**/*.{svg,png,jpg,jpeg,webp,mp3,ogg,m4a,wav}', '!./*/assets/art/**/*.svg'], { eager: true, query: '?url', import: 'default' });
 
 const folderOf = (path: string) => path.split('/')[1];
 const inFolder = <T>(map: Record<string, T>, folder: string) => {

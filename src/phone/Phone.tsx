@@ -10,7 +10,7 @@ import type { CaseSession } from '../engine/session';
 import type { CaseDef, CaseSave, Entry } from '../engine/types';
 import type { AppDef, CueContext } from '../engine/registry';
 import type { BlockContext } from '../blocks/types';
-import { atReleaseStop, chapterInfo, finalEvidence, gateHolds, progress, rating, status, visibleClues } from '../engine/runtime';
+import { atReleaseStop, chapterInfo, finalEvidence, gateHolds, progress, rating, status, unheard, visibleClues } from '../engine/runtime';
 import { useSave } from '../ui/useSession';
 import { usePageVisible } from '../ui/hooks';
 import { audio, coreSounds } from '../audio/audio';
@@ -25,8 +25,15 @@ import { useDelivery, shows } from './useDelivery';
 import { preview, speakerName, ThreadAvatar } from './preview';
 import type { AppProps, Banner, BadgeProps, PhoneApi, Screen } from './types';
 import type { DeliveryMode } from './routing';
+import { ControlPanel, usePullDown } from './ControlPanel';
+import { replaceTop } from './stack';
+import { dateAt } from '../engine/chapters';
+import { enterFullscreen, fullscreenRoute, isFullscreen } from '../ui/fullscreen';
+import { ambientThreads } from '../engine/ambient';
+import { RecapCard, useRecap } from './Recap';
 
 const BASE = import.meta.env?.BASE_URL ?? '/';
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const SPEED_KEY = 'nightdesk:textspeed';
 const loadSpeed = () => {
   try {
@@ -47,6 +54,8 @@ interface PhoneShell {
   closed?: boolean;
   /** The release stop ("Chapter 2 coming soon") card was dismissed for this chapter. */
   stopSeen?: number;
+  /** The delivered count when the player last made a tap action (turn-taking, src/engine/pacing.ts). */
+  actedAt?: number;
 }
 
 interface Props {
@@ -79,6 +88,7 @@ export function Phone({ session, onExit, onReset }: Props) {
   const [viewer, setViewer] = useState<{ title: string; art?: string; text?: string } | null>(null);
   const [banners, setBanners] = useState<Banner[]>([]);
   const [speed, setSpeedState] = useState(loadSpeed);
+  const [panel, setPanel] = useState(false);
   const [, tick] = useState(0);
   const keyRef = useRef(1);
   const lockLayers = useRef(new Set<number>());
@@ -126,6 +136,7 @@ export function Phone({ session, onExit, onReset }: Props) {
 
   /* ---------------- read markers ---------------- */
   const seen = useCallback((key: string) => shell.seen?.[key] ?? 0, [shell.seen]);
+  const ambient = useMemo(() => ambientThreads(def), [def]);
   const unread = useCallback(
     (thread: string) => {
       let n = 0;
@@ -134,9 +145,10 @@ export function Phone({ session, onExit, onReset }: Props) {
         const e = save.feed[i];
         if (e.k === 'beat' && !('me' in e.tags) && threadOf(routes[i]) === thread && shows(session, e)) n++;
       }
-      return n;
+      // An ambient thread (docs/blocks-v6.md) counts at most one on any badge: no badge storms.
+      return ambient.has(thread) ? Math.min(n, 1) : n;
     },
-    [shell.seen, save.delivered, save.feed, routes, session],
+    [shell.seen, save.delivered, save.feed, routes, session, ambient],
   );
   const markSeen = useCallback(
     (key: string) => {
@@ -146,6 +158,13 @@ export function Phone({ session, onExit, onReset }: Props) {
     },
     [session, writeShell],
   );
+
+  /* ---------------- turn-taking: the player's tap actions ---------------- */
+  const act = useCallback(() => {
+    const cur = (session.save.shell?.phone ?? {}) as PhoneShell;
+    if ((cur.actedAt ?? 0) >= session.save.delivered) return;
+    writeShell({ actedAt: session.save.delivered });
+  }, [session, writeShell]);
 
   /* ---------------- sound and cues ---------------- */
   const playMusic = useCallback(
@@ -215,16 +234,20 @@ export function Phone({ session, onExit, onReset }: Props) {
     else popTo(0);
   }, [stack.length, popTo]);
   const replace = useCallback((app: string, params: Record<string, unknown> = {}) => {
-    const next = [...stackRef.current.slice(0, -1), { app, params, key: keyRef.current++, enter: 'none' as const }];
+    const cur = stackRef.current;
+    const { stack: next, popped } = replaceTop(cur, { app, params }, (sc) => ({ ...sc, key: keyRef.current++, enter: 'none' as const }));
+    if (popped) setLeaving({ layer: cur[cur.length - 1], mode: 'fade' });
     stackRef.current = next;
     setStack(next);
+    // The stack shrank: step the browser's history back with it (its popstate then finds nothing left to pop).
+    if (popped && (history.state as { phoneDepth?: number } | null)?.phoneDepth === cur.length) history.back();
   }, []);
 
   /* ---------------- delivery ---------------- */
   const viewing = !locked && top?.app === 'messages' && typeof top.params.thread === 'string' && !viewer ? (top.params.thread as string) : undefined;
   const prog = progress(def, save);
   const allIn = save.delivered >= save.feed.length;
-  const showClosed = prog.finished && allIn && !shell.closed && interstitial === null && !takeover;
+  const showClosed = prog.finished && allIn && !save.choices.length && !shell.closed && interstitial === null && !takeover;
   const stopAt = atReleaseStop(def, save) ? save.awaiting!.chapter : 0;
   const showStop = !!stopAt && allIn && shell.stopSeen !== stopAt && interstitial === null && !takeover;
 
@@ -232,6 +255,7 @@ export function Phone({ session, onExit, onReset }: Props) {
     setBanners((list) => [...list.filter((x) => x.open.app !== b.open.app || JSON.stringify(x.open.params) !== JSON.stringify(b.open.params)), { ...b, id: keyRef.current++ }].slice(-3));
   }, []);
 
+  const lastPing = useRef(-1e9);
   const lockedRef = useRef(locked);
   lockedRef.current = locked;
   const topRef = useRef(top);
@@ -252,7 +276,9 @@ export function Phone({ session, onExit, onReset }: Props) {
       if (t && e.k !== 'sys') {
         const info = threadInfo(def, t);
         const who = info.members?.length ? speakerName(def, e) : undefined;
-        playSound('message');
+        // Notifications stack quietly: one chime, then silence while more come in.
+        if (now() - lastPing.current > 6000) playSound('message');
+        lastPing.current = now();
         if (!onLock) banner({ app: 'messages', title: info.name, body: `${who ? `${who}: ` : ''}${preview(def, e)}`, art: t, open: { app: 'messages', params: { thread: t } } });
       } else if (e.k === 'sys' && e.event === 'unlock') {
         const ev = def.evidence.find((x) => x.id === e.id);
@@ -278,7 +304,10 @@ export function Phone({ session, onExit, onReset }: Props) {
     [session, reg, routes, def, setup.apps, banner, playSound, writeShell],
   );
 
-  const blocked = !!takeover || interstitial !== null || showClosed || showStop || unlocking;
+  // Blocks v6: back after a break, one short recap card shows before anything moves (src/phone/Recap.tsx).
+  const recap = useRecap(session, pageVisible);
+  // A photo or document open full screen counts too: one new thing at a time.
+  const blocked = !!takeover || interstitial !== null || showClosed || showStop || unlocking || !!viewer || panel || !!recap.line;
   /** The thread waiting for the player's reply, when the story has said everything and offers choices. */
   const replyThread = allIn && save.choices.length ? conversationAt(def, save.feed, routes, save.delivered) : undefined;
   const replyNoted = useRef(-1);
@@ -288,7 +317,7 @@ export function Phone({ session, onExit, onReset }: Props) {
     const t = setTimeout(() => banner({ app: 'messages', title: threadInfo(def, replyThread).name, body: 'Waiting for your reply', art: replyThread, open: { app: 'messages', params: { thread: replyThread } } }), 700);
     return () => clearTimeout(t);
   }, [replyThread, viewing, locked, blocked, save.feed.length, banner, def]);
-  const drip = useDelivery(session, { visible: pageVisible, blocked, viewing, routes, unread, cues, speed, onDelivered });
+  const drip = useDelivery(session, { visible: pageVisible, blocked, viewing, routes, unread, cues, speed, actedAt: shell.actedAt ?? 0, onDelivered });
 
   // Resume: the last music cue keeps playing; an unfinished call rings again.
   useEffect(() => {
@@ -315,16 +344,27 @@ export function Phone({ session, onExit, onReset }: Props) {
       me: def.me ?? 'You',
       voiceUrl: (clip) => (clip ? def.assets.voice[clip] : undefined),
       openEvidence: (id) => {
+        act();
         const ev = def.evidence.find((x) => x.id === id);
         // Evidence opens in its app context (a case file in Notes, a search in the Archive...).
         const host = ev ? hostApp(def, ev, setup.apps) : 'evidence';
         if (host !== 'evidence') return push(host, { evidence: id });
         push(ev?.final && setup.apps.includes('board') ? 'board' : 'evidence', ev?.final && setup.apps.includes('board') ? {} : { id });
       },
-      openTakeover: (index) => setTakeover({ index, replay: true }),
-      view: (v) => setViewer(v),
+      openTakeover: (index) => {
+        act();
+        setTakeover({ index, replay: true });
+      },
+      // Opening a photo, a document or a link is a tap action: the player's turn (turn-taking).
+      view: (v) => {
+        act();
+        setViewer(v);
+      },
       playSound,
-      openApp: (app, params) => push(app, params ?? {}),
+      openApp: (app, params) => {
+        act();
+        push(app, params ?? {});
+      },
       gate: (g) => gateHolds(g, save),
       recover: (i) => session.recover(i),
       isRecovered: (i) => !!save.recovered?.includes(i),
@@ -353,11 +393,16 @@ export function Phone({ session, onExit, onReset }: Props) {
             const t = threadOf(r[i]);
             if (t) return replace('messages', { thread: t });
           }
+          // Nothing new yet because a reply is still open (the solve's reaction waits for it): back to that reply.
+          if (s2.delivered >= s2.feed.length && s2.choices.length) {
+            const t = conversationAt(def, s2.feed, r, s2.delivered);
+            if (t) return replace('messages', { thread: t });
+          }
         }
         back();
       },
     }),
-    [def, save, playSound, push, setup.apps, session, reg, replace, back, banner],
+    [def, save, playSound, push, setup.apps, session, reg, replace, back, banner, act],
   );
   const collectTerm = useCallback((id: string) => session.collectTerm(id), [session]);
 
@@ -401,8 +446,11 @@ export function Phone({ session, onExit, onReset }: Props) {
     incoming: drip.incoming,
     liveFrom: liveFrom.current,
     isLive: drip.isLive,
-    release: drip.release,
+    release: act,
     skip: drip.skip,
+    waiting: drip.waiting,
+    act,
+    controls: setPanel,
     openTakeover: (index, replay = true) => setTakeover({ index, replay }),
     playTakeover: (block, value) => setTakeover({ block, value }),
     banner,
@@ -443,6 +491,8 @@ export function Phone({ session, onExit, onReset }: Props) {
     (then?: Screen) => {
       if (!lockedRef.current) return;
       audio.unlock();
+      // The unlocking swipe is a tap too: it enters full screen where the browser allows (a case opened by a link).
+      if (fullscreenRoute() === 'api' && !isFullscreen()) void enterFullscreen();
       playSound('unlock');
       setUnlocking(true);
       setTimeout(() => {
@@ -460,7 +510,7 @@ export function Phone({ session, onExit, onReset }: Props) {
     const chap = [...delivered].reverse().find((e) => e.k === 'beat' && reg.storyBlock(e.block)?.interstitial) as (Entry & { k: 'beat' }) | undefined;
     const have = visibleClues(def, save).length;
     const fin = finalEvidence(def);
-    const unreadT = threadList().find((t) => unread(t) > 0);
+    const unreadT = threadList().find((t) => unread(t) > 0 && !ambient.has(t)) ?? threadList().find((t) => unread(t) > 0);
     const openEv = def.evidence.find((e) => e.id !== fin?.id && status(e, save) === 'open');
     let next: { label: string; open: Screen } | null = null;
     if (save.finishedAt || stopAt) next = null;
@@ -507,7 +557,7 @@ export function Phone({ session, onExit, onReset }: Props) {
     }
     // Evidence opened in this app's context ({ evidence: id }), unless the app shows it itself.
     if (typeof l.params.evidence === 'string')
-      return <EvidenceDetail session={session} id={l.params.evidence} ctx={ctx} onBack={back} backLabel={setup.names[l.app] ?? app.name} board={l.params.board === true} />;
+      return <PlacedEvidence key={l.key} session={session} id={l.params.evidence} ctx={ctx} onBack={back} backLabel={setup.names[l.app] ?? app.name} board={l.params.board === true} />;
     const View = app.View;
     const props: AppProps = { id: l.app, params: l.params, phone, ctx, session, save };
     return <View {...props} />;
@@ -560,7 +610,7 @@ export function Phone({ session, onExit, onReset }: Props) {
               </LayerView>
             )}
           </div>
-          <StatusBar time={phone.clock()} carrier={setup.carrier} light={lightTop} hidden={(!!tentry && !reg.storyBlock(tentry.block)?.app) || interstitial !== null} />
+          <StatusBar time={phone.clock()} carrier={setup.carrier} light={lightTop} hidden={(!!tentry && !reg.storyBlock(tentry.block)?.app) || interstitial !== null} onPull={() => setPanel(true)} />
           <Banners list={banners} ctx={ctx} def={def} onTap={(b) => { setBanners((l) => l.filter((x) => x.id !== b.id)); push(b.open.app, b.open.params); }} onGone={(id) => setBanners((l) => l.filter((x) => x.id !== id))} app={(id) => reg.app(id)} />
           {!locked && <HomeIndicator onHome={home} light={lightTop} />}
           {locked && (
@@ -568,7 +618,7 @@ export function Phone({ session, onExit, onReset }: Props) {
               leaving={unlocking}
               wallpaper={setup.lockWallpaper}
               time={phone.clock()}
-              date={setup.date}
+              date={dateAt(save.feed, save.delivered, setup.date)}
               items={lockItems(phone, def, save, setup.apps)}
               ctx={ctx}
               onUnlock={unlock}
@@ -619,7 +669,7 @@ export function Phone({ session, onExit, onReset }: Props) {
                   session.setTakeover(takeover.index, prev === 'answered' ? 'answered' : o);
                   // Hung up with a reply owed to the caller: their thread opens, as if you picked the phone back up.
                   const s2 = session.save;
-                  const owed = o !== 'declined' && s2.delivered >= s2.feed.length && s2.choices.length > 0;
+                  const owed = !unheard(o) && s2.delivered >= s2.feed.length && s2.choices.length > 0;
                   const t = owed ? conversationAt(def, s2.feed, routes, s2.delivered) : undefined;
                   if (t && !lockedRef.current) {
                     replyNoted.current = s2.feed.length;
@@ -630,6 +680,18 @@ export function Phone({ session, onExit, onReset }: Props) {
               }}
             />
           )}
+          {panel && (
+            <ControlPanel
+              speed={speed}
+              setSpeed={setTextSpeed}
+              onClose={() => setPanel(false)}
+              onLibrary={() => {
+                setPanel(false);
+                onExit();
+              }}
+            />
+          )}
+          {recap.line && <RecapCard kicker={recap.kicker} line={recap.line} title={def.meta.title} onDone={recap.dismiss} />}
           {viewer && (
             <Viewer title={viewer.title} onClose={() => setViewer(null)} caption={viewer.text}>
               <Art src={viewer.art ? def.assets.art[viewer.art] ?? viewer.art : undefined} />
@@ -641,6 +703,23 @@ export function Phone({ session, onExit, onReset }: Props) {
       </div>
     </div>
   );
+}
+
+/**
+ * Evidence opened at its place ({ evidence: id }: a lead, a marker, an Examine card): it starts at its start. A view
+ * the draft still has open (`open`, e.g. a search's record that an earlier door showed) is closed, so a lead that
+ * says "search her log" lands on the search box, not on an old record.
+ */
+function PlacedEvidence(props: Parameters<typeof EvidenceDetail>[0]) {
+  const { session, id } = props;
+  useLayoutEffect(() => {
+    const d = session.save.drafts[id];
+    if (d && typeof d === 'object' && !Array.isArray(d) && 'open' in d && (d as { open?: unknown }).open !== undefined) {
+      const { open: _open, ...rest } = d as Record<string, unknown>;
+      session.setDraft(id, rest);
+    }
+  }, [session, id]);
+  return <EvidenceDetail {...props} />;
 }
 
 /** Apps with a light background get a dark status bar and home indicator. */
@@ -670,10 +749,12 @@ function Wallpaper({ art }: { art?: string }) {
   return <div className="wallpaper">{art ? <Art src={art} className="wallart" /> : <span className="wallart default" />}</div>;
 }
 
-export function StatusBar({ time, carrier, light, hidden }: { time: string; carrier?: string; light?: boolean; hidden?: boolean }) {
+export function StatusBar({ time, carrier, light, hidden, onPull }: { time: string; carrier?: string; light?: boolean; hidden?: boolean; onPull?: () => void }) {
+  const pull = usePullDown(onPull ?? (() => {}));
   if (hidden) return null;
   return (
-    <div className={`statusbar ${light ? 'dark' : ''}`} aria-label={`In-game time ${time}`}>
+    <div className={`statusbar ${light ? 'dark' : ''} ${onPull ? 'pullable' : ''}`} title={onPull ? `In-game time ${time}. Pull down for controls` : `In-game time ${time}`} {...(onPull ? pull : { 'aria-label': `In-game time ${time}` })}>
+      {onPull && <i className="sb-pull" aria-hidden="true" />}
       <span className="sb-time">{time}</span>
       <span className="sb-right" aria-hidden="true">
         {carrier && <span className="sb-carrier">{carrier}</span>}
@@ -919,7 +1000,7 @@ function lockItems(phone: PhoneApi, def: CaseDef, save: CaseSave, apps: string[]
     const who = info.members?.length ? speakerName(def, e) : undefined;
     items.push({ key: `t-${t}`, app: 'messages', title: info.name, body: `${who ? `${who}: ` : ''}${preview(def, e)}`, art: t, count: n, open: { app: 'messages', params: { thread: t } }, when: phone.timeOf(last) });
   }
-  const missed = Object.entries(save.takeovers as Record<number, string>).filter(([, o]) => o === 'declined');
+  const missed = Object.entries(save.takeovers as Record<number, string>).filter(([, o]) => unheard(o));
   if (missed.length && apps.includes('phone')) {
     const [i] = missed[missed.length - 1];
     const e = save.feed[Number(i)];
@@ -999,13 +1080,8 @@ function LockScreen({ wallpaper, time, date, items, ctx, onUnlock, leaving, app 
   );
 }
 
+/** A chapter card: it stays until the player taps (nothing moves on by itself). */
 function Interstitial({ children, onDone }: { children: ReactNode; onDone: () => void }) {
-  const done = useRef(onDone);
-  done.current = onDone;
-  useEffect(() => {
-    const t = setTimeout(() => done.current(), 4200);
-    return () => clearTimeout(t);
-  }, []);
   return (
     <button className="interstitial" onClick={onDone} aria-label="Continue">
       <div className="interinner">{children}</div>

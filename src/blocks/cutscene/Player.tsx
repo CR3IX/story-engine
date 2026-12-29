@@ -22,6 +22,12 @@ export interface CutscenePlayerProps {
   onEnd(outcome: CutsceneOutcome): void;
   /** Replaying from the Cutscenes app or the feed (no difference in playback, shown in the label). */
   replay?: boolean;
+  /**
+   * Wait on a "Tap to play" poster even when sound is already unlocked (zero autoplay, docs/pacing-v5.md): the
+   * film and its sound start on the player's tap. It preloads behind the poster. The story's cutscenes use it;
+   * a replay (already a tap) doesn't need it.
+   */
+  gate?: boolean;
 }
 
 const BASE: string = (import.meta as any).env?.BASE_URL ?? '/';
@@ -121,7 +127,7 @@ function viewAt(tl: Timeline, t: number): View {
 
 type Phase = 'loading' | 'gate' | 'playing' | 'paused' | 'ending';
 
-export function CutscenePlayer({ def, id, onEnd, replay }: CutscenePlayerProps) {
+export function CutscenePlayer({ def, id, onEnd, replay, gate }: CutscenePlayerProps) {
   const cs = def.cutscenes?.[id] as CutsceneDef | undefined;
   const clock = useMemo(() => new CutsceneClock(), []);
   const sound = useMemo(() => new CutsceneAudio(soundUrlFor(def)), [def]);
@@ -185,9 +191,14 @@ export function CutscenePlayer({ def, id, onEnd, replay }: CutscenePlayerProps) 
     setTl(compileTimeline(cs, (clip) => lengths.get(clip), (kind, sid) => lengths.get(`${kind}:${sid}`)));
   }, [cs, def, sound]);
 
+  const loadOnce = useRef<Promise<void> | null>(null);
+  const load = useCallback(() => (loadOnce.current ??= loadAll()), [loadAll]);
   useEffect(() => {
     if (!cs) return;
-    if (audio.unlocked) void loadAll();
+    if (gate) {
+      setPhase('gate');
+      if (audio.unlocked) void load(); // preload behind the poster; it starts on the tap
+    } else if (audio.unlocked) void load();
     else setPhase('gate');
     return () => {
       clock.dispose();
@@ -327,7 +338,7 @@ export function CutscenePlayer({ def, id, onEnd, replay }: CutscenePlayerProps) 
         if (phase === 'gate') {
           audio.unlock();
           setPhase('loading');
-          void loadAll();
+          void load();
         } else if (phase === 'playing') pause();
         else if (phase === 'paused') resume();
       }}
@@ -379,17 +390,7 @@ export function CutscenePlayer({ def, id, onEnd, replay }: CutscenePlayerProps) 
           )}
         </div>
       )}
-      {phase === 'paused' && (
-        <div className="cs-pause" onClick={(e) => e.stopPropagation()}>
-          <strong>Paused</strong>
-          <button className="cs-btn primary" onClick={resume}>
-            ▶ Resume
-          </button>
-          <button className="cs-btn" onClick={() => finish('skipped')}>
-            Skip cutscene
-          </button>
-        </div>
-      )}
+      {phase === 'paused' && <PauseCard onResume={resume} onSkip={() => finish('skipped')} />}
       {phase === 'playing' && (
         <SkipButton
           faded={!chrome}
@@ -710,6 +711,46 @@ function Title({ t }: { t: Timeline['titles'][number] }) {
       {t.card.kicker && <span className="cs-tkicker">{t.card.kicker}</span>}
       <strong>{t.card.text}</strong>
       {t.card.sub && <span className="cs-tsub">{t.card.sub}</span>}
+    </div>
+  );
+}
+
+/**
+ * The pause card. A tap anywhere but Skip resumes (so a second tap where the first one was just carries on), and
+ * Skip sits at the bottom, away from the centre, and asks for a second tap: a film is never lost to a double tap.
+ */
+export function PauseCard({ onResume, onSkip }: { onResume(): void; onSkip(): void }) {
+  const [armed, setArmed] = useState(false);
+  const shownAt = useRef(performance.now());
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  return (
+    <div
+      className="cs-pause"
+      onClick={(e) => {
+        e.stopPropagation();
+        onResume();
+      }}
+    >
+      <strong>Paused</strong>
+      <button className="cs-btn primary" onClick={(e) => (e.stopPropagation(), onResume())}>
+        ▶ Resume
+      </button>
+      <span className="cs-pause-tip">Tap anywhere to carry on</span>
+      <button
+        className={`cs-btn cs-pause-skip ${armed ? 'armed' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (performance.now() - shownAt.current < 450) return; // the tail of the tap that paused it
+          if (armed) onSkip();
+          else setArmed(true);
+        }}
+      >
+        {armed ? 'Tap again to skip' : 'Skip cutscene'}
+      </button>
     </div>
   );
 }

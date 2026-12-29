@@ -1299,3 +1299,904 @@ const LAYERS = {
     },
   },
 };
+
+/* ================================================================== the finished film (Dec 29, 2026) */
+// Shots box room (new: who Ruth is and what Lamplight is), opened, landing and office, in the approved style.
+
+/* ------------------------------------------------------------------ box room (shot 2) */
+
+// Ruth's box room, seen from the doorway (Daniel's side of the wall, on a second viewing): a small desk under a
+// rainy sash window, the brass desk lamp still on, her chair pushed back and empty, the Lamplight card by the
+// window. The work phone and her mug are gone: she took them downstairs at 23:31.
+const BX = (() => {
+  const cam = camera({ w: W, h: H, f: 1300, cx: W * 0.5, hy: H * 0.47, eye: 1.42 });
+  const lamp = { X: -0.42, Y: 1.12, Z: 2.55 };
+  const lit = (X, Y, Z, k = 1) => clamp((1.25 / (1 + ((X - lamp.X) ** 2 + (Y - lamp.Y) ** 2 * 1.4 + (Z - lamp.Z) ** 2) * 2.4)) * k);
+  return { cam, lamp, lit, XL: -1.05, XR: 1.05, ZB: 3.0, CEIL: 2.5 };
+})();
+
+function bxShade(base, k, light = '#ffb262') {
+  return mix(mix(base, '#000000', 0.35), mix(base, light, 0.55), clamp(k));
+}
+
+function boxRoom(ctx) {
+  const { P } = BX.cam;
+  const { XL, XR, ZB, CEIL } = BX;
+  ctx.fillStyle = '#050507';
+  ctx.fillRect(0, 0, W, H);
+  // back wall, side walls, floor, ceiling: flat paint, then the lamp's light laid over (no cells, no seams)
+  fillPoly(ctx, [P(XL, CEIL, ZB), P(XR, CEIL, ZB), P(XR, 0, ZB), P(XL, 0, ZB)], '#1c1715');
+  fillPoly(ctx, [P(XL, CEIL, 0.6), P(XL, CEIL, ZB), P(XL, 0, ZB), P(XL, 0, 0.6)], '#161211');
+  fillPoly(ctx, [P(XR, CEIL, 0.6), P(XR, CEIL, ZB), P(XR, 0, ZB), P(XR, 0, 0.6)], '#141110');
+  fillPoly(ctx, [P(XL, 0, ZB), P(XR, 0, ZB), P(XR, 0, 0.6), P(XL, 0, 0.6)], '#1d140f');
+  fillPoly(ctx, [P(XL, CEIL, 0.6), P(XR, CEIL, 0.6), P(XR, CEIL, ZB), P(XL, CEIL, ZB)], '#100d0c');
+  // faded striped wallpaper on the back wall
+  ctx.save();
+  path(ctx, [P(XL, CEIL, ZB), P(XR, CEIL, ZB), P(XR, 0, ZB), P(XL, 0, ZB)]);
+  ctx.clip();
+  for (let X = XL; X < XR; X += 0.09) {
+    const a = P(X, CEIL, ZB), b = P(X + 0.03, 0, ZB);
+    ctx.fillStyle = 'rgba(60,45,38,0.35)';
+    ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+  }
+  ctx.restore();
+  // the lamp's light: warm pool on the wall behind it, falling off across the room; the corners stay black
+  {
+    const L = BX.lamp;
+    const wl = P(L.X, L.Y + 0.15, ZB);
+    atop(ctx, (x) => {
+      glow(x, wl[0], wl[1], 760, '#ffae5e', 0.5, 'source-over', 0.9);
+      const fl = P(L.X + 0.2, 0, 2.0);
+      glow(x, fl[0], fl[1], 700, '#ff9c4e', 0.28, 'lighter', 0.45);
+    }, 'lighter', 1);
+    ctx.fillStyle = rg(ctx, wl[0], wl[1] + 120, 1100, [[0, 'rgba(0,0,0,0)'], [0.5, 'rgba(0,0,0,0.35)'], [1, 'rgba(0,0,0,0.9)']]);
+    ctx.fillRect(0, 0, W, H);
+  }
+  // corner lines where the walls meet catch a little light
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 4;
+  for (const X of [XL, XR]) {
+    const a = P(X, CEIL, ZB), b = P(X, 0, ZB);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+  }
+  // floorboards' seams and a worn rug under the chair
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = 2;
+  for (let X = XL; X <= XR; X += 0.14) {
+    const a = P(X, 0, 0.6), b = P(X, 0, ZB);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+  }
+  fillPoly(ctx, [P(-0.75, 0.002, 2.4), P(0.65, 0.002, 2.4), P(0.75, 0.002, 1.0), P(-0.85, 0.002, 1.0)], rgba('#3a1a1e', 0.55));
+  // skirting
+  fillPoly(ctx, [P(XL, 0.1, ZB), P(XR, 0.1, ZB), P(XR, 0, ZB), P(XL, 0, ZB)], '#191210');
+  // the sash window: night outside, rain running on the glass, distant lights blurred
+  const wx0 = -0.38, wx1 = 0.62, wy0 = 1.05, wy1 = 2.2;
+  const A = P(wx0, wy1, ZB), Bp = P(wx1, wy1, ZB), C = P(wx1, wy0, ZB), D = P(wx0, wy0, ZB);
+  fillPoly(ctx, [[A[0] - 26, A[1] - 26], [Bp[0] + 26, Bp[1] - 26], [C[0] + 26, C[1] + 40], [D[0] - 26, D[1] + 40]], bxShade('#3a322c', 0.35));
+  {
+    const ww = C[0] - A[0], wh = C[1] - A[1];
+    const night = canvas(ww, wh);
+    const n = night.getContext('2d');
+    n.fillStyle = lg(n, 0, 0, 0, wh, [[0, '#070a12'], [0.6, '#0c1220'], [1, '#141625']]);
+    n.fillRect(0, 0, ww, wh);
+    const r = rng(77);
+    // the terrace opposite: dark roofs, two lit windows, a far lamp
+    n.fillStyle = '#05070c';
+    n.fillRect(0, wh * 0.55, ww, wh);
+    for (const [x, y, rad, col, a] of [[0.2, 0.68, 40, '#ffa850', 0.5], [0.72, 0.62, 30, '#ffb060', 0.4], [0.5, 0.9, 80, SODIUM, 0.35]]) glow(n, x * ww, y * wh, rad, col, a);
+    // rain on the glass: runs and beads
+    for (let k = 0; k < 70; k++) {
+      const x = r() * ww, y = r() * wh, len = 20 + r() * 110;
+      n.strokeStyle = `rgba(190,205,235,${0.08 + r() * 0.18})`;
+      n.lineWidth = 1 + r() * 2;
+      n.beginPath();
+      n.moveTo(x, y);
+      n.quadraticCurveTo(x + (r() - 0.5) * 8, y + len / 2, x + (r() - 0.5) * 6, y + len);
+      n.stroke();
+      glow(n, x, y + len, 5 + r() * 4, '#cfd8ff', 0.35);
+    }
+    ctx.save();
+    ctx.filter = 'blur(1.2px)';
+    ctx.drawImage(night, A[0], A[1]);
+    ctx.restore();
+    // glazing bars: a two-over-two sash
+    ctx.fillStyle = bxShade('#2e2722', 0.3);
+    ctx.fillRect(A[0], A[1] + wh * 0.5 - 9, ww, 18);
+    ctx.fillRect(A[0] + ww * 0.5 - 6, A[1], 12, wh);
+    // the lamp reflected in the glass
+    glow(ctx, A[0] + ww * 0.16, A[1] + wh * 0.82, 70, '#ffc27a', 0.35);
+  }
+  // curtains half drawn, heavy, the left one lit by the lamp
+  for (const [x0, x1, kk] of [[wx0 - 0.3, wx0 + 0.02, 0.9], [wx1 - 0.02, wx1 + 0.28, 0.35]]) {
+    for (let k = 0; k < 6; k++) {
+      const xa = lerp(x0, x1, k / 6), xb = lerp(x0, x1, (k + 1) / 6);
+      const fold = 0.5 + 0.5 * Math.sin(k * 1.7);
+      const pa = P(xa, CEIL - 0.1, ZB - 0.03), pb = P(xb + 0.002, 0.98, ZB - 0.03);
+      const c1 = bxShade(mix('#3b1d22', '#1a0c10', fold), BX.lit((xa + xb) / 2, 1.5, ZB) * kk);
+      const c2 = bxShade(mix('#3b1d22', '#1a0c10', 1 - fold), BX.lit((xa + xb) / 2, 1.5, ZB) * kk);
+      ctx.fillStyle = lg(ctx, pa[0], 0, pb[0], 0, [[0, c1], [1, c2]]);
+      ctx.fillRect(pa[0], pa[1], pb[0] - pa[0], pb[1] - pa[1]);
+    }
+  }
+  // the Lamplight card propped in the window corner: violet, the white lamp, the name
+  {
+    const c0 = P(0.3, 1.38, ZB - 0.06), c1 = P(0.56, 1.06, ZB - 0.06);
+    const cw = c1[0] - c0[0], ch = c1[1] - c0[1];
+    ctx.save();
+    ctx.translate(c0[0], c0[1]);
+    ctx.rotate(-0.04);
+    ctx.fillStyle = bxShade('#7a5cff', 0.35, '#ffd2a0');
+    roundRect(ctx, 0, 0, cw, ch, 6);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(245,240,255,0.92)';
+    fillPoly(ctx, [[cw * 0.4, ch * 0.2], [cw * 0.6, ch * 0.2], [cw * 0.66, ch * 0.42], [cw * 0.34, ch * 0.42]], ctx.fillStyle);
+    ctx.fillRect(cw * 0.48, ch * 0.42, cw * 0.04, ch * 0.2);
+    ctx.fillRect(cw * 0.4, ch * 0.6, cw * 0.2, ch * 0.04);
+    ctx.font = `700 ${Math.round(ch * 0.13)}px "Archivo", -apple-system, "Helvetica Neue", Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('LAMPLIGHT', cw / 2, ch * 0.83);
+    ctx.restore();
+  }
+  // the desk: top, front apron, legs; the notebook, a pen, an empty charging cable, the lamp
+  const dx0 = -0.72, dx1 = 0.72, dz0 = 2.25, dz1 = 2.95, dy = 0.76;
+  const kd = (X, Z) => BX.lit(X, dy, Z);
+  for (let i = 0; i < 16; i++)
+    for (let j = 0; j < 8; j++) {
+      const X0 = lerp(dx0, dx1, i / 16), X1 = lerp(dx0, dx1, (i + 1) / 16) + 0.002, Z0 = lerp(dz0, dz1, j / 8), Z1 = lerp(dz0, dz1, (j + 1) / 8) + 0.002;
+      fillPoly(ctx, [P(X0, dy, Z1), P(X1, dy, Z1), P(X1, dy, Z0), P(X0, dy, Z0)], bxShade('#4a2e1c', kd((X0 + X1) / 2, (Z0 + Z1) / 2) * 1.15, '#ffbe78'));
+    }
+  for (let i = 0; i < 16; i++) {
+    const X0 = lerp(dx0, dx1, i / 16), X1 = lerp(dx0, dx1, (i + 1) / 16) + 0.002;
+    fillPoly(ctx, [P(X0, dy, dz0), P(X1, dy, dz0), P(X1, dy - 0.1, dz0), P(X0, dy - 0.1, dz0)], bxShade('#2a190f', kd((X0 + X1) / 2, dz0) * 0.55));
+  }
+  ctx.strokeStyle = rgba('#ffd6a0', 0.35);
+  ctx.lineWidth = 3;
+  {
+    const a = P(dx0, dy, dz0), b = P(dx1, dy, dz0);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+  }
+  for (const X of [dx0 + 0.04, dx1 - 0.08]) fillPoly(ctx, [P(X, dy - 0.1, dz0 + 0.02), P(X + 0.05, dy - 0.1, dz0 + 0.02), P(X + 0.05, 0, dz0 + 0.02), P(X, 0, dz0 + 0.02)], '#140c08');
+  // grain of the desk top
+  {
+    const g = contrast(fbm(W, H, { scale: 90, octaves: 5, seed: 404, stretch: [3, 0.15] }), 1.6);
+    const top = canvas(W, H);
+    const tx = top.getContext('2d');
+    fillPoly(tx, [P(dx0, dy, dz1), P(dx1, dy, dz1), P(dx1, dy, dz0), P(dx0, dy, dz0)], '#fff');
+    tx.globalCompositeOperation = 'source-in';
+    tx.drawImage(g, 0, 0);
+    ctx.save();
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(top, 0, 0);
+    ctx.restore();
+  }
+  // the notebook open on the desk, a pen across it
+  {
+    const nb = [P(0.02, dy + 0.004, 2.62), P(0.38, dy + 0.004, 2.64), P(0.4, dy + 0.004, 2.4), P(0.0, dy + 0.004, 2.38)];
+    fillPoly(ctx, nb, bxShade('#d9cdb4', kd(0.2, 2.5) * 1.1, '#ffd29a'));
+    ctx.strokeStyle = 'rgba(60,50,40,0.35)';
+    ctx.lineWidth = 1.5;
+    for (let k = 1; k < 9; k++) {
+      const a = P(0.04, dy + 0.005, lerp(2.4, 2.62, k / 9)), b = P(0.37, dy + 0.005, lerp(2.42, 2.64, k / 9));
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+    const s1 = P(0.2, dy + 0.004, 2.64), s2 = P(0.21, dy + 0.004, 2.39);
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(s1[0], s1[1]);
+    ctx.lineTo(s2[0], s2[1]);
+    ctx.stroke();
+    const p1 = P(0.1, dy + 0.012, 2.47), p2 = P(0.34, dy + 0.012, 2.58);
+    ctx.strokeStyle = '#141018';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.stroke();
+  }
+  // a white charging cable with nothing on it, curling off the desk edge
+  {
+    ctx.strokeStyle = bxShade('#d8d4cc', kd(0.5, 2.3), '#ffd8a8');
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    const pts = [[0.62, dy + 0.004, 2.9], [0.55, dy + 0.004, 2.6], [0.47, dy + 0.004, 2.42], [0.55, dy + 0.004, 2.3], [0.5, dy + 0.004, 2.26]].map(([x, y, z]) => P(x, y, z));
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+  // the brass desk lamp: base, arm, cream shade (light comes from under the shade)
+  {
+    const L = BX.lamp;
+    const b0 = P(L.X, dy, L.Z + 0.05);
+    const s = BX.cam.f / L.Z;
+    ctx.fillStyle = '#3a2810';
+    ctx.beginPath();
+    ctx.ellipse(b0[0], b0[1], 0.09 * s, 0.025 * s, 0, 0, TAU);
+    ctx.fill();
+    const top = P(L.X + 0.03, L.Y + 0.14, L.Z + 0.05);
+    ctx.strokeStyle = lg(ctx, b0[0] - 10, 0, b0[0] + 10, 0, [[0, '#2a1c08'], [0.5, '#c79a4a'], [1, '#2a1c08']]);
+    ctx.lineWidth = 0.018 * s;
+    ctx.beginPath();
+    ctx.moveTo(b0[0], b0[1]);
+    ctx.lineTo(top[0], top[1]);
+    ctx.stroke();
+    const sh = P(L.X, L.Y + 0.1, L.Z);
+    ctx.fillStyle = lg(ctx, sh[0] - 0.14 * s, 0, sh[0] + 0.14 * s, 0, [[0, '#6a5a3a'], [0.4, '#e8d6a8'], [1, '#5a4a30']]);
+    fillPoly(ctx, [[sh[0] - 0.07 * s, sh[1] - 0.06 * s], [sh[0] + 0.07 * s, sh[1] - 0.06 * s], [sh[0] + 0.15 * s, sh[1] + 0.07 * s], [sh[0] - 0.15 * s, sh[1] + 0.07 * s]], ctx.fillStyle);
+  }
+  // her chair: pushed back from the desk and turned a little towards the door, empty
+  {
+    const cx = 0.08, cz = 1.75, seat = 0.46, back = 0.95, hw = 0.22, hd = 0.21, rot = 0.35;
+    const R = (x, z) => [cx + x * Math.cos(rot) - z * Math.sin(rot), cz + x * Math.sin(rot) + z * Math.cos(rot)];
+    const Q = (x, y, z) => {
+      const [X, Z] = R(x, z);
+      return P(X, y, Z);
+    };
+    const wood = (k) => bxShade('#24160d', k * 0.35, '#ffb878');
+    // back legs and back rest
+    for (const x of [-hw, hw]) fillPoly(ctx, [Q(x - 0.02, back, hd), Q(x + 0.02, back, hd), Q(x + 0.02, 0, hd), Q(x - 0.02, 0, hd)], wood(0.25));
+    for (const y of [back - 0.06, back - 0.2]) fillPoly(ctx, [Q(-hw, y + 0.05, hd), Q(hw, y + 0.05, hd), Q(hw, y, hd), Q(-hw, y, hd)], wood(0.35));
+    // seat
+    fillPoly(ctx, [Q(-hw, seat, hd), Q(hw, seat, hd), Q(hw, seat, -hd), Q(-hw, seat, -hd)], wood(0.55));
+    fillPoly(ctx, [Q(-hw, seat, -hd), Q(hw, seat, -hd), Q(hw, seat - 0.04, -hd), Q(-hw, seat - 0.04, -hd)], wood(0.2));
+    // front legs
+    for (const x of [-hw, hw]) fillPoly(ctx, [Q(x - 0.02, seat - 0.04, -hd), Q(x + 0.02, seat - 0.04, -hd), Q(x + 0.02, 0, -hd), Q(x - 0.02, 0, -hd)], wood(0.18));
+    // warm rim on the top rail and the seat's back edge, from the lamp behind it
+    ctx.strokeStyle = rgba('#ffc890', 0.55);
+    ctx.lineWidth = 3;
+    for (const [a, b] of [[Q(-hw, back + 0.05 - 0.06, hd), Q(hw, back + 0.05 - 0.06, hd)], [Q(-hw, seat, hd), Q(hw, seat, hd)]]) {
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1] - 1);
+      ctx.lineTo(b[0], b[1] - 1);
+      ctx.stroke();
+    }
+    // its shadow on the rug
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.filter = 'blur(18px)';
+    fillPoly(ctx, [Q(-hw, 0.003, hd + 0.3), Q(hw, 0.003, hd + 0.3), Q(hw + 0.1, 0.003, -hd - 0.1), Q(-hw, 0.003, -hd - 0.1)], '#000');
+    ctx.restore();
+  }
+  texture(ctx, contrast(fbm(W, H, { scale: 18, octaves: 3, seed: 91 }), 1.8), 'overlay', 0.08);
+  dither(ctx, 6, 19);
+}
+
+/** The lamp's light alone (screen): a hot shade, a pool on the desk and the wall, bloom. */
+function boxRoomLight(ctx) {
+  const { P, f } = BX.cam;
+  const L = BX.lamp;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  const s = f / L.Z;
+  const sh = P(L.X, L.Y + 0.1, L.Z);
+  glow(ctx, sh[0], sh[1] + 0.06 * s, 0.12 * s, '#fff2d8', 0.9);
+  glow(ctx, sh[0], sh[1] + 0.05 * s, 0.45 * s, '#ffb866', 0.45);
+  const pool = P(L.X + 0.1, 0.77, L.Z - 0.1);
+  glow(ctx, pool[0], pool[1], 0.7 * s, '#ffa850', 0.32, 'lighter', 0.32);
+  const wall = P(L.X, 1.3, BX.ZB);
+  glow(ctx, wall[0], wall[1], 0.9 * s, '#ff9a48', 0.16, 'lighter', 1.1);
+  bloom(ctx, 16, 0.5, 0.4);
+}
+
+/** Foreground: the doorframe at the left edge, close and out of focus, a sliver of landing dark beyond it. */
+function boxRoomFrame(ctx, w, h) {
+  ctx.fillStyle = lg(ctx, 0, 0, w * 0.16, 0, [[0, '#020202'], [0.7, '#0b0806'], [0.86, '#3a2614'], [1, 'rgba(10,6,4,0)']]);
+  ctx.fillRect(0, 0, w * 0.16, h);
+  ctx.fillStyle = lg(ctx, w * 0.84, 0, w, 0, [[0, 'rgba(0,0,0,0)'], [0.3, '#060505'], [1, '#020202']]);
+  ctx.fillRect(w * 0.84, 0, w * 0.16, h);
+  blurAll(ctx, 12);
+}
+
+Object.assign(LAYERS, {
+  sp_cs_bx_room: { w: W, h: H, paint: boxRoom },
+  sp_cs_bx_light: { w: W / 2, h: H / 2, paint(ctx) { ctx.scale(0.5, 0.5); boxRoomLight(ctx); } },
+  sp_cs_bx_frame: { w: W / 2, h: H / 2, paint: boxRoomFrame },
+});
+
+/* ------------------------------------------------------------------ opened (shot: the screen, macro) */
+
+// The Lamplight conversation on the work phone, so close the pixels show: Ruth's last voice reply (23:21), then
+// Sparrow's "are you still there ruth" (23:47) and, under it, "Opened 23:48". Shallow focus: only the last bubble
+// and the stamp are sharp. The stamp is its own layer so it can appear on the beat.
+const OP = { rot: -0.044, cx: W / 2, cy: H * 0.48 };
+const UI = '-apple-system, "SF Pro Text", "Helvetica Neue", "Liberation Sans", Arial, sans-serif';
+
+function opTransform(ctx) {
+  ctx.translate(OP.cx, OP.cy);
+  ctx.rotate(OP.rot);
+  ctx.translate(-OP.cx, -OP.cy);
+}
+
+function openedScreen(ctx) {
+  ctx.fillStyle = lg(ctx, 0, 0, 0, H, [[0, '#0d0b16'], [0.5, '#0a0912'], [1, '#050409']]);
+  ctx.fillRect(0, 0, W, H);
+  glow(ctx, W * 0.35, H * 0.5, 900, '#7a5cff', 0.12);
+  const sharp = canvas(W, H), soft = canvas(W, H), softer = canvas(W, H);
+  const draw = (c, fn) => {
+    const x = c.getContext('2d');
+    x.save();
+    opTransform(x);
+    fn(x);
+    x.restore();
+  };
+  // far (out of focus): the header and Ruth's voice reply
+  draw(softer, (x) => {
+    x.fillStyle = 'rgba(255,255,255,0.06)';
+    x.fillRect(-200, 0, W + 400, 250);
+    x.fillStyle = '#7a5cff';
+    x.beginPath();
+    x.arc(200, 150, 58, 0, TAU);
+    x.fill();
+    x.fillStyle = '#f4f0ff';
+    x.font = `600 60px ${UI}`;
+    x.fillText('Sparrow', 290, 150);
+    x.fillStyle = 'rgba(244,240,255,0.55)';
+    x.font = `400 38px ${UI}`;
+    x.fillText('caller · anonymous', 290, 205);
+  });
+  draw(soft, (x) => {
+    x.fillStyle = 'rgba(244,240,255,0.5)';
+    x.font = `400 40px ${UI}`;
+    x.fillText('do you ever think about leaving', 150, 420);
+    // Ruth's voice reply, violet, right-aligned
+    roundRect(x, 330, 520, 660, 170, 85);
+    x.fillStyle = lg(x, 330, 520, 990, 690, [[0, '#8a6dff'], [1, '#6a4cf0']]);
+    x.fill();
+    x.fillStyle = '#fff';
+    x.beginPath();
+    x.arc(430, 605, 50, 0, TAU);
+    x.fill();
+    x.fillStyle = '#6a4cf0';
+    fillPoly(x, [[415, 580], [452, 605], [415, 630]], '#6a4cf0');
+    const r = rng(23);
+    for (let k = 0; k < 22; k++) {
+      const hh = 12 + r() * 60;
+      x.fillStyle = k < 9 ? '#fff' : 'rgba(255,255,255,0.6)';
+      roundRect(x, 510 + k * 15, 605 - hh / 2, 8, hh, 4);
+      x.fill();
+    }
+    x.fillStyle = 'rgba(255,255,255,0.85)';
+    x.font = `500 38px ${UI}`;
+    x.fillText('0:09', 900, 620);
+    x.fillStyle = 'rgba(244,240,255,0.45)';
+    x.font = `400 34px ${UI}`;
+    x.textAlign = 'right';
+    x.fillText('Ruth · 23:21', 990, 745);
+    x.textAlign = 'left';
+    // the reply bar at the bottom
+    roundRect(x, 80, 1820, 990, 140, 70);
+    x.fillStyle = 'rgba(255,255,255,0.08)';
+    x.fill();
+    x.fillStyle = 'rgba(244,240,255,0.4)';
+    x.font = `400 44px ${UI}`;
+    x.fillText('Hold to reply', 160, 1905);
+  });
+  // in focus: Sparrow's last message
+  draw(sharp, (x) => {
+    x.fillStyle = 'rgba(244,240,255,0.6)';
+    x.font = `500 38px ${UI}`;
+    x.fillText('Sparrow', 165, 900);
+    roundRect(x, 130, 935, 800, 250, 70);
+    x.fillStyle = '#2b2933';
+    x.fill();
+    x.fillStyle = '#f3f1f7';
+    x.font = `400 76px ${UI}`;
+    x.fillText('are you still there', 200, 1040);
+    x.fillText('ruth', 200, 1135);
+    x.fillStyle = 'rgba(243,241,247,0.45)';
+    x.font = `400 36px ${UI}`;
+    x.fillText('23:47', 800, 1140);
+  });
+  ctx.save();
+  ctx.filter = 'blur(9px)';
+  ctx.drawImage(softer, 0, 0);
+  ctx.filter = 'blur(4px)';
+  ctx.drawImage(soft, 0, 0);
+  ctx.restore();
+  // focus falls off above and below the bubble
+  ctx.drawImage(sharp, 0, 0);
+  // the screen's subpixels (moire up close) and a faint scan of the backlight
+  {
+    const px = canvas(6, 6);
+    const p = px.getContext('2d');
+    p.fillStyle = 'rgba(255,40,70,0.06)';
+    p.fillRect(0, 0, 2, 6);
+    p.fillStyle = 'rgba(40,255,100,0.05)';
+    p.fillRect(2, 0, 2, 6);
+    p.fillStyle = 'rgba(40,90,255,0.07)';
+    p.fillRect(4, 0, 2, 6);
+    p.fillStyle = 'rgba(0,0,0,0.25)';
+    p.fillRect(0, 5, 6, 1);
+    ctx.save();
+    opTransform(ctx);
+    ctx.fillStyle = ctx.createPattern(px, 'repeat');
+    ctx.fillRect(-300, -300, W + 600, H + 600);
+    ctx.restore();
+  }
+  // glass: a warm smear of the hall pendant reflected top right, a dust speck, a fingerprint whorl
+  glow(ctx, W * 0.78, H * 0.2, 520, '#ffb070', 0.13, 'lighter', 0.7);
+  const r = rng(61);
+  ctx.strokeStyle = 'rgba(255,230,200,0.018)';
+  ctx.lineWidth = 3;
+  for (let k = 0; k < 14; k++) {
+    ctx.beginPath();
+    ctx.ellipse(W * 0.66, H * 0.72, 60 + k * 14, 40 + k * 10, 0.6, 0, TAU * 0.8);
+    ctx.stroke();
+  }
+  for (let k = 0; k < 6; k++) glow(ctx, r() * W, r() * H, 6 + r() * 8, '#ffffff', 0.15);
+  ctx.fillStyle = rg(ctx, W * 0.45, H * 0.53, 1300, [[0, 'rgba(0,0,0,0)'], [0.55, 'rgba(0,0,0,0.2)'], [1, 'rgba(0,0,0,0.8)']]);
+  ctx.fillRect(0, 0, W, H);
+  dither(ctx, 5, 31);
+}
+
+function openedStamp(ctx) {
+  opTransform(ctx);
+  ctx.fillStyle = '#a7a3b3';
+  ctx.font = `500 46px ${UI}`;
+  ctx.fillText('Opened 23:48', 165, 1260);
+}
+
+/** A hand's shadow reaching across the screen from the top right (someone picking the phone up). No skin. */
+function openedShadow(ctx, w, h) {
+  ctx.scale(w / W, h / H);
+  ctx.translate(-40, 380);
+  ctx.fillStyle = '#0b0712';
+  ctx.filter = 'blur(70px)';
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.ellipse(1230, 520, 480, 700, 0, 0, TAU);
+  ctx.fill();
+  ctx.filter = 'blur(26px)';
+  ctx.globalAlpha = 0.95;
+  ctx.beginPath();
+  ctx.moveTo(1100, -250);
+  ctx.lineTo(1550, -250);
+  ctx.lineTo(1550, 1250);
+  ctx.quadraticCurveTo(1280, 1080, 1130, 940);
+  ctx.quadraticCurveTo(1000, 540, 1100, -250);
+  ctx.fill();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0b0712';
+  for (const [x0, y0, x1, y1, cx, cy, wdt] of [
+    [1100, 380, 520, 660, 780, 470, 82],
+    [1140, 540, 560, 880, 820, 690, 86],
+    [1160, 720, 650, 1080, 900, 890, 80],
+    [1170, 900, 790, 1210, 960, 1060, 70],
+    [1020, 100, 700, 360, 860, 170, 92],
+  ]) {
+    ctx.lineWidth = wdt;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(cx, cy, x1, y1);
+    ctx.stroke();
+  }
+}
+
+Object.assign(LAYERS, {
+  sp_cs_opened_screen: { w: W, h: H, paint: openedScreen },
+  sp_cs_opened_stamp: { w: W, h: H, paint: openedStamp },
+  sp_cs_opened_shadow: { w: W / 2, h: H / 2, paint: openedShadow },
+});
+
+/* ------------------------------------------------------------------ landing (shot: the light goes off) */
+
+// From the hall floor, up the thirteen steps to the landing: the pendant over the stairwell, the bedroom door
+// ajar and dark on the left, the box-room door ajar on the right with Ruth's lamp still on behind it (a slit of warm
+// light). Two passes: `dark` (after 23:50, only the slit) and `light` (the pendant's light alone, for a screen
+// layer that switches off). A third layer is the shadow of whoever crosses in front of the slit.
+const LD = (() => {
+  const cam = camera({ w: W, h: H, f: 1150, cx: W * 0.52, hy: H * 0.86, eye: 1.2 });
+  const RISE = 0.205, RUN = 0.235, Z0 = 1.2;
+  const top = 13 * RISE;
+  const ZL = Z0 + 13 * RUN;
+  const ZB = 5.4;
+  const pend = { X: -0.02, Y: 4.25, Z: 3.1 };
+  const slit = { X: 0.3, Y: 3.7, Z: ZB - 0.1 };
+  const litP = (X, Y, Z) => clamp(1.6 / (1 + ((X - pend.X) ** 2 + (Y - pend.Y) ** 2 * 0.9 + (Z - pend.Z) ** 2) * 1.6));
+  const litS = (X, Y, Z) => clamp(0.45 / (1 + ((X - slit.X) ** 2 * 3 + (Y - slit.Y) ** 2 * 0.8 + (Z - slit.Z) ** 2 * 2) * 3));
+  return { cam, RISE, RUN, Z0, top, ZL, ZB, pend, slit, litP, litS, XL: -0.5, XR: 0.52, XW: -1.1, CEIL: 5.05 };
+})();
+
+function landingScene(ctx, mode) {
+  const { P, f } = LD.cam;
+  const { XL, XR, XW, ZB, CEIL, top } = LD;
+  const light = mode === 'light';
+  // base colour lit by the pendant (light pass) or by the box room's slit only (dark pass)
+  const sh = (base, X, Y, Z, k = 1) => {
+    if (light) return mix('#000000', mix(base, '#ffb468', 0.65), clamp(LD.litP(X, Y, Z) * k * 0.9));
+    const s = LD.litS(X, Y, Z) * k;
+    return mix(mix(base, '#000000', 0.7), mix(base, '#ff9c50', 0.6), clamp(s));
+  };
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  const strip = (pts, base, at, k) => fillPoly(ctx, pts, sh(base, ...at, k));
+  // ceiling, landing wall and side walls: flat paint, then light laid over them (no cells)
+  const flat = (pts, base) => fillPoly(ctx, pts, light ? '#000000' : mix(base, '#000000', 0.8));
+  const surf = canvas(W, H);
+  const sx = surf.getContext('2d');
+  const plane = (pts) => fillPoly(sx, pts, '#fff');
+  flat([P(XW, CEIL, 0.6), P(XR, CEIL, 0.6), P(XR, CEIL, ZB), P(XW, CEIL, ZB)], '#1a1614');
+  flat([P(XW, CEIL, ZB), P(XR, CEIL, ZB), P(XR, top, ZB), P(XW, top, ZB)], '#241c18');
+  flat([P(XR, CEIL, 0.6), P(XR, CEIL, ZB), P(XR, 0, ZB), P(XR, 0, 0.6)], '#1d1714');
+  flat([P(XW, CEIL, 0.6), P(XW, CEIL, ZB), P(XW, 0, ZB), P(XW, 0, 0.6)], '#16120f');
+  plane([P(XW, CEIL, 0.6), P(XR, CEIL, 0.6), P(XR, CEIL, ZB), P(XW, CEIL, ZB)]);
+  plane([P(XW, CEIL, ZB), P(XR, CEIL, ZB), P(XR, top, ZB), P(XW, top, ZB)]);
+  plane([P(XR, CEIL, 0.6), P(XR, CEIL, ZB), P(XR, 0, ZB), P(XR, 0, 0.6)]);
+  plane([P(XW, CEIL, 0.6), P(XW, CEIL, ZB), P(XW, 0, ZB), P(XW, 0, 0.6)]);
+  {
+    const lights = canvas(W, H);
+    const lx = lights.getContext('2d');
+    if (light) {
+      const [px, py] = P(LD.pend.X, LD.pend.Y, LD.pend.Z);
+      glow(lx, px, py, 900, '#ffa858', 0.42, 'lighter', 1.25);
+      glow(lx, px, py + 400, 700, '#ff9a50', 0.18, 'lighter', 1);
+      const w2 = P(0, top + 1.2, ZB);
+      glow(lx, w2[0], w2[1], 420, '#ffb468', 0.2, 'lighter', 1);
+    } else {
+      const sl = P(LD.slit.X - 0.25, LD.slit.Y - 0.3, ZB);
+      glow(lx, sl[0], sl[1], 330, '#ff9c50', 0.24, 'lighter', 1.3);
+      const cl = P(0.05, CEIL, ZB - 0.4);
+      glow(lx, cl[0], cl[1], 300, '#ff9c50', 0.08, 'lighter', 0.6);
+    }
+    lx.globalCompositeOperation = 'destination-in';
+    lx.drawImage(surf, 0, 0);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(lights, 0, 0);
+    ctx.restore();
+  }
+  // faint stripes of old wallpaper on the right wall, catching the light at a grazing angle
+  ctx.save();
+  path(ctx, [P(XR, CEIL, 0.6), P(XR, CEIL, ZB), P(XR, 0, ZB), P(XR, 0, 0.6)]);
+  ctx.clip();
+  ctx.globalAlpha = light ? 0.12 : 0.05;
+  for (let Z = 0.7; Z < ZB; Z += 0.16) {
+    const p0 = P(XR, CEIL, Z), p1 = P(XR, 0, Z);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = (f * 0.02) / Z;
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.lineTo(p1[0], p1[1]);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // the bedroom door (left), ajar: a black gap; the box-room door (right), ajar: a slit of lamplight
+  const door = (x0, x1, base, k = 1) => {
+    strip([P(x0 - 0.06, top + 2.08, ZB - 0.01), P(x1 + 0.06, top + 2.08, ZB - 0.01), P(x1 + 0.06, top, ZB - 0.01), P(x0 - 0.06, top, ZB - 0.01)], '#3a3029', [(x0 + x1) / 2, top + 1.2, ZB], k);
+    strip([P(x0, top + 2.02, ZB - 0.02), P(x1, top + 2.02, ZB - 0.02), P(x1, top, ZB - 0.02), P(x0, top, ZB - 0.02)], base, [(x0 + x1) / 2, top + 1.2, ZB], k);
+    // panels
+    for (const [a, b] of [[top + 1.15, top + 1.9], [top + 0.15, top + 1.0]]) {
+      const p = [P(x0 + 0.1, b, ZB - 0.025), P(x1 - 0.1, b, ZB - 0.025), P(x1 - 0.1, a, ZB - 0.025), P(x0 + 0.1, a, ZB - 0.025)];
+      ctx.strokeStyle = light ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.7)';
+      ctx.lineWidth = 3;
+      path(ctx, p);
+      ctx.stroke();
+    }
+  };
+  door(-0.98, -0.2, '#2c2420');
+  // bedroom: open into black
+  fillPoly(ctx, [P(-0.98, top + 2.02, ZB - 0.03), P(-0.82, top + 2.02, ZB - 0.03), P(-0.82, top, ZB - 0.03), P(-0.98, top, ZB - 0.03)], '#010101');
+  door(0.02, 0.5, '#2e2622', light ? 1 : 0.25);
+  // the box-room door stands in its own shadow: the lamp is behind it
+  if (!light) {
+    // the slit of warm light down the box-room door's edge and its spill on the frame
+    const a = P(0.02, top + 2.02, ZB - 0.03), b = P(0.07, top, ZB - 0.03);
+    ctx.fillStyle = lg(ctx, 0, a[1], 0, b[1], [[0, '#ffc07a'], [0.6, '#ffae5e'], [1, '#ff9a48']]);
+    ctx.fillRect(a[0], a[1], Math.max(6, b[0] - a[0]), b[1] - a[1]);
+    glow(ctx, a[0] + 4, (a[1] + b[1]) / 2, 200, '#ffa050', 0.25, 'lighter', 2.6);
+  }
+  // dado rail on the right wall climbing with the stairs, then level along the landing
+  {
+    const pts = [];
+    for (let i = 0; i <= 13; i++) pts.push(P(XR - 0.01, i * LD.RISE + 0.95, LD.Z0 + i * LD.RUN));
+    pts.push(P(XR - 0.01, top + 0.95, ZB));
+    ctx.strokeStyle = light ? rgba('#ffc890', 0.12) : '#0e0a08';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+  // the thirteen treads, top first (the fourth from the bottom pale and worn: the step that sings)
+  for (let i = 12; i >= 0; i--) {
+    const Z = LD.Z0 + i * LD.RUN;
+    const Y = i * LD.RISE, T = Y + LD.RISE;
+    strip([P(XL, T, Z), P(XR, T, Z), P(XR, Y, Z), P(XL, Y, Z)], '#120d0b', [0, T, Z], 0.75);
+    strip([P(-0.3, T, Z - 0.001), P(0.3, T, Z - 0.001), P(0.3, Y, Z - 0.001), P(-0.3, Y, Z - 0.001)], '#2a0f0d', [0, T, Z], 0.8);
+    if (T < LD.cam.eye) {
+      const pale = i === 3 ? 0.4 : 0;
+      strip([P(XL, T, Z + LD.RUN), P(XR, T, Z + LD.RUN), P(XR, T, Z), P(XL, T, Z)], mix('#1c1511', '#4a3a2c', pale), [0, T, Z + 0.1], 1);
+      strip([P(-0.3, T, Z + LD.RUN), P(0.3, T, Z + LD.RUN), P(0.3, T, Z), P(-0.3, T, Z)], mix('#33110e', '#5a2a20', pale * 1.5), [0, T, Z + 0.1], 1);
+    }
+    const n1 = P(XL, T, Z), n2 = P(XR, T, Z);
+    ctx.strokeStyle = light ? rgba('#ffd090', 0.55 * LD.litP(0, T, Z)) : rgba('#3a2a1c', 0.6);
+    ctx.lineWidth = Math.max(1.5, (f * 0.014) / Z);
+    ctx.beginPath();
+    ctx.moveTo(n1[0], n1[1]);
+    ctx.lineTo(n2[0], n2[1]);
+    ctx.stroke();
+  }
+  // banister: the rail climbing on the left, spindles, then turning along the landing edge
+  const rail = [];
+  for (let i = -1; i <= 13; i++) rail.push(P(XL, (i + 1) * LD.RISE + 0.92, LD.Z0 + i * LD.RUN));
+  ctx.strokeStyle = light ? rgba('#ffc080', 0.45) : '#070504';
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  rail.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+  for (let i = 12; i >= 0; i--)
+    for (const off of [0.06, 0.17]) {
+      const Z = LD.Z0 + i * LD.RUN + off;
+      const g = (i + 1) * LD.RISE;
+      const a = P(XL + 0.02, g, Z), b = P(XL + 0.02, g + 0.88, Z);
+      ctx.strokeStyle = sh('#0d0806', XL, g + 0.5, Z, 0.8);
+      ctx.lineWidth = Math.max(2, (f * 0.026) / Z);
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+  // the pendant: cord, shade; its bulb only burns in the light pass
+  {
+    const { X, Y, Z } = LD.pend;
+    const c0 = P(X, CEIL, Z), c1 = P(X, Y + 0.18, Z);
+    ctx.strokeStyle = light ? 'rgba(255,200,140,0.25)' : '#060504';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(c0[0], c0[1]);
+    ctx.lineTo(c1[0], c1[1]);
+    ctx.stroke();
+    const s = f / Z;
+    const [px, py] = P(X, Y, Z);
+    ctx.fillStyle = light ? lg(ctx, px - 0.2 * s, 0, px + 0.2 * s, 0, [[0, '#6a4a2a'], [0.5, '#f0d2a0'], [1, '#6a4a2a']]) : '#0b0807';
+    fillPoly(ctx, [[px - 0.06 * s, py - 0.16 * s], [px + 0.06 * s, py - 0.16 * s], [px + 0.19 * s, py + 0.03 * s], [px - 0.19 * s, py + 0.03 * s]], ctx.fillStyle);
+    if (light) {
+      glow(ctx, px, py + 0.05 * s, 0.1 * s, '#fff4dc', 1);
+      glow(ctx, px, py + 0.1 * s, 0.6 * s, '#ffb866', 0.5);
+      glow(ctx, px, py + 0.6 * s, 2.6 * s, '#ff9c50', 0.22, 'lighter', 0.8);
+    }
+  }
+  if (light) bloom(ctx, 14, 0.45, 0.45);
+  else {
+    texture(ctx, contrast(fbm(W, H, { scale: 18, octaves: 3, seed: 92 }), 1.8), 'overlay', 0.08);
+  }
+  dither(ctx, 5, light ? 71 : 72);
+}
+
+/** The shadow of whoever crosses the landing in front of the slit (multiply). */
+function landingFigure(ctx, w, h) {
+  blurred(ctx, 14, (x) => {
+    x.fillStyle = 'rgba(6,3,2,0.95)';
+    x.beginPath();
+    x.ellipse(w * 0.5, h * 0.2, w * 0.17, h * 0.12, 0, 0, TAU);
+    x.fill();
+    x.beginPath();
+    x.moveTo(w * 0.12, h * 1.05);
+    x.quadraticCurveTo(w * 0.1, h * 0.38, w * 0.5, h * 0.33);
+    x.quadraticCurveTo(w * 0.9, h * 0.38, w * 0.88, h * 1.05);
+    x.fill();
+  });
+}
+
+/** Foreground: the newel post and the end of the rail, right by the lens on the right. */
+function landingNewel(ctx, w, h) {
+  const x = w * 0.97;
+  ctx.fillStyle = lg(ctx, x - 80, 0, x + 80, 0, [[0, '#020101'], [0.3, '#24140a'], [0.42, '#0e0805'], [1, '#010101']]);
+  ctx.fillRect(x - 80, h * 0.5, 160, h);
+  ctx.fillRect(x - 100, h * 0.47, 200, 50);
+  ctx.beginPath();
+  ctx.ellipse(x, h * 0.46, 60, 34, 0, 0, TAU);
+  ctx.fill();
+  blurAll(ctx, 11);
+}
+
+Object.assign(LAYERS, {
+  sp_cs_landing: { w: W, h: H, paint: (ctx) => landingScene(ctx, 'dark') },
+  sp_cs_landing_light: { w: W, h: H, paint: (ctx) => landingScene(ctx, 'light') },
+  sp_cs_landing_figure: { w: 300, h: 520, paint: landingFigure },
+  sp_cs_landing_banister: { w: W / 2, h: H / 2, paint: landingNewel },
+});
+
+/* ------------------------------------------------------------------ office (last shot: Saturday, 21:40) */
+
+// The detective's office, two nights later: a tall window on the river city in rain (bridges, lights in the
+// water), a plain desk in the dark, the phone face up. Nothing personal. The phone's screen is its own layer.
+const OF = { phone: { cx: 640, cy: 1560, w: 250, h: 500, rot: 0.12 }, deskY: 1250 };
+
+function officeWindow(ctx) {
+  // night sky low and heavy, lit from below by the city
+  ctx.fillStyle = lg(ctx, 0, 0, 0, H, [[0, '#05070d'], [0.35, '#0c1220'], [0.5, '#1c2032'], [0.56, '#2a2630'], [0.6, '#0a0c12'], [1, '#05060a']]);
+  ctx.fillRect(0, 0, W, H);
+  const r = rng(808);
+  const sky = contrast(fbm(W, H * 0.6, { scale: 260, octaves: 5, seed: 81, stretch: [2.2, 1] }), 1.5);
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.drawImage(tintMask(sky, '#2a3048', 0.6, 1.4), 0, 0);
+  ctx.restore();
+  const horizon = H * 0.56;
+  // far skyline: three ranks of blocks, the farther lost in rain haze
+  for (const [rank, col, hmax, lights] of [[0, '#1a1c28', 260, 0.12], [1, '#11131c', 380, 0.2], [2, '#0a0b11', 470, 0.3]]) {
+    let x = -30;
+    while (x < W + 30) {
+      const bw = 40 + r() * 110;
+      const bh = 60 + r() * hmax * (0.4 + 0.6 * Math.abs(Math.sin(x * 0.004 + rank)));
+      ctx.fillStyle = col;
+      ctx.fillRect(x, horizon - bh, bw, bh + 4);
+      // lit windows
+      for (let y = horizon - bh + 12; y < horizon - 8; y += 16)
+        for (let xx = x + 6; xx < x + bw - 6; xx += 13)
+          if (r() < lights) {
+            ctx.fillStyle = rgba(r() < 0.8 ? '#ffc27a' : '#cfe0ff', 0.25 + r() * 0.4 - rank * 0.05);
+            ctx.fillRect(xx, y, 5, 7);
+          }
+      x += bw + r() * 8;
+    }
+  }
+  // the river: black water, broken reflections of the lights
+  ctx.fillStyle = '#04050a';
+  ctx.fillRect(0, horizon, W, H * 0.12);
+  for (let k = 0; k < 140; k++) {
+    const x = r() * W, y = horizon + 10 + r() * H * 0.1;
+    ctx.fillStyle = rgba(r() < 0.75 ? '#ffb468' : '#9fb8ff', 0.08 + r() * 0.2);
+    ctx.fillRect(x, y, 2 + r() * 10, 2);
+  }
+  // a bridge across the river: a low arch and its chain of lamps
+  ctx.strokeStyle = '#0c0d14';
+  ctx.lineWidth = 16;
+  ctx.beginPath();
+  ctx.moveTo(-40, horizon + 40);
+  ctx.quadraticCurveTo(W * 0.5, horizon - 30, W + 40, horizon + 30);
+  ctx.stroke();
+  for (let k = 0; k <= 18; k++) {
+    const t = k / 18, x = lerp(-40, W + 40, t), y = (1 - t) ** 2 * (horizon + 40) + 2 * (1 - t) * t * (horizon - 30) + t * t * (horizon + 30) - 14;
+    glow(ctx, x, y, 14, '#ffd08a', 0.7);
+    glow(ctx, x, y + 70, 10, '#ffb060', 0.18, 'lighter', 4);
+  }
+  // window frame: mullions and transom, dark
+  ctx.fillStyle = '#07080b';
+  for (const x of [0, W * 0.5 - 14, W - 28]) ctx.fillRect(x, 0, 28, H);
+  ctx.fillRect(0, H * 0.24, W, 22);
+  ctx.fillRect(0, OF.deskY - 70, W, 70);
+  // rain on the glass: runs, beads, a fogged lower pane
+  for (let k = 0; k < 160; k++) {
+    const x = r() * W, y = r() * (OF.deskY - 80), len = 20 + r() * 140;
+    ctx.strokeStyle = `rgba(200,212,240,${0.05 + r() * 0.15})`;
+    ctx.lineWidth = 1 + r() * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + (r() - 0.5) * 10, y + len / 2, x + (r() - 0.5) * 8, y + len);
+    ctx.stroke();
+    if (r() < 0.5) glow(ctx, x, y + len, 4 + r() * 5, '#dfe6ff', 0.35);
+  }
+  ctx.fillStyle = lg(ctx, 0, H * 0.4, 0, OF.deskY, [[0, 'rgba(60,70,90,0)'], [1, 'rgba(60,70,90,0.22)']]);
+  ctx.fillRect(0, H * 0.4, W, OF.deskY - H * 0.4);
+  // the room's dark wall below the sill
+  ctx.fillStyle = '#040405';
+  ctx.fillRect(0, OF.deskY - 8, W, H);
+  dither(ctx, 5, 83);
+}
+
+function officeDesk(ctx) {
+  const y = OF.deskY;
+  // desk top seen from above at a low angle: dark wood, cold window light on its far edge
+  fillPoly(ctx, [[-60, y + 10], [W + 60, y + 10], [W + 200, H + 40], [-200, H + 40]], lg(ctx, 0, y, 0, H, [[0, '#2a2628'], [0.15, '#17140f'], [1, '#070605']]));
+  texture(ctx, contrast(fbm(W, H, { scale: 140, octaves: 5, seed: 84, stretch: [4, 0.12] }), 1.6), 'overlay', 0.25);
+  ctx.strokeStyle = 'rgba(150,170,210,0.35)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-60, y + 11);
+  ctx.lineTo(W + 60, y + 11);
+  ctx.stroke();
+  // reflection of the window's lights in the desk varnish
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const r = rng(85);
+  for (let k = 0; k < 40; k++) glow(ctx, r() * W, y + 40 + r() * 120, 14 + r() * 20, '#ffb468', 0.05, 'lighter', 0.3);
+  ctx.restore();
+  // closed laptop, left
+  fillPoly(ctx, [[60, y + 150], [470, y + 130], [520, y + 330], [40, y + 360]], '#121317');
+  ctx.strokeStyle = 'rgba(160,175,210,0.3)';
+  ctx.lineWidth = 2;
+  path(ctx, [[60, y + 150], [470, y + 130], [520, y + 330], [40, y + 360]]);
+  ctx.stroke();
+  // a notebook and pen, right of it
+  fillPoly(ctx, [[820, y + 160], [1100, y + 175], [1130, y + 420], [800, y + 410]], '#2a2720');
+  ctx.strokeStyle = '#0a0908';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(840, y + 300);
+  ctx.lineTo(1080, y + 340);
+  ctx.stroke();
+  // a cold coffee in a plain white cup, far right
+  ctx.fillStyle = lg(ctx, 960, 0, 1070, 0, [[0, '#8a8c94'], [0.35, '#c9c6c0'], [0.7, '#5a5a60'], [1, '#202024']]);
+  ctx.fillRect(960, y + 30, 110, 120);
+  ctx.beginPath();
+  ctx.ellipse(1015, y + 30, 55, 14, 0, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#1a120c';
+  ctx.beginPath();
+  ctx.ellipse(1015, y + 32, 46, 10, 0, 0, TAU);
+  ctx.fill();
+  // the phone face up, dark glass, its shadow
+  const { cx, cy, w, h, rot } = OF.phone;
+  ctx.save();
+  ctx.translate(cx + 14, cy + 20);
+  ctx.rotate(rot);
+  ctx.scale(1, 0.55);
+  ctx.filter = 'blur(18px)';
+  ctx.fillStyle = 'rgba(0,0,0,0.8)';
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.scale(1, 0.55);
+  roundRect(ctx, -w / 2, -h / 2, w, h, 36);
+  ctx.fillStyle = '#16171c';
+  ctx.fill();
+  roundRect(ctx, -w / 2 + 10, -h / 2 + 10, w - 20, h - 20, 28);
+  ctx.fillStyle = '#050507';
+  ctx.fill();
+  ctx.restore();
+  // the far side of the room sinks into black
+  ctx.fillStyle = lg(ctx, 0, y, 0, H, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.6)']]);
+  ctx.fillRect(0, y, W, H - y);
+  dither(ctx, 5, 86);
+}
+
+function officeScreen(ctx) {
+  const { cx, cy, w, h, rot } = OF.phone;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  // its light on the desk
+  glow(ctx, cx, cy, 420, '#9fb4ff', 0.22, 'lighter', 0.5);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.scale(1, 0.55);
+  roundRect(ctx, -w / 2 + 10, -h / 2 + 10, w - 20, h - 20, 28);
+  ctx.clip();
+  ctx.fillStyle = lg(ctx, 0, -h / 2, 0, h / 2, [[0, '#2a3350'], [1, '#141828']]);
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.textAlign = 'center';
+  ctx.font = `500 20px ${UI}`;
+  ctx.fillText('incoming call', 0, -h / 2 + 60);
+  ctx.fillStyle = '#7a5cff';
+  ctx.beginPath();
+  ctx.arc(0, -h / 2 + 130, 44, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = `600 34px ${UI}`;
+  ctx.fillText('AM', 0, -h / 2 + 142);
+  ctx.font = `600 34px ${UI}`;
+  ctx.fillText('Agnes Mbeki', 0, -h / 2 + 225);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = `400 22px ${UI}`;
+  ctx.fillText('Lamplight', 0, -h / 2 + 260);
+  for (const [x, col] of [[-62, '#ff453a'], [62, '#30d158']]) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(x, h / 2 - 90, 34, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+  bloom(ctx, 10, 0.4, 0.5);
+}
+
+Object.assign(LAYERS, {
+  sp_cs_office_window: { w: W, h: H, paint: officeWindow },
+  sp_cs_office_desk: { w: W, h: H, paint: officeDesk },
+  sp_cs_office_screen: { w: W, h: H, paint: officeScreen },
+});

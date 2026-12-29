@@ -4,7 +4,7 @@
  * Nothing here names a case.
  */
 import type { CaseSession } from '../engine/session';
-import type { CaseSave, ThreadDef, WebPage } from '../engine/types';
+import type { AlbumDef, CaseSave, ThreadDef, WebPage } from '../engine/types';
 import type { BlockContext } from '../blocks/types';
 
 /** Where a feed entry lives on the phone: a Messages thread, another app (calls → "phone"), or nowhere (cues, overlays). */
@@ -25,7 +25,7 @@ export interface PhoneSetup {
   carrier: string;
   threads: Record<string, ThreadDef>;
   defaultThread?: string;
-  albums: { id: string; title: string; photos: string[]; lock?: string }[];
+  albums: AlbumDef[];
   /** Locks over apps (app id → evidence id) and app renames, from case.json "phone". */
   locks: Record<string, string>;
   names: Record<string, string>;
@@ -90,10 +90,16 @@ export interface PhoneApi {
   liveFrom: number;
   /** Whether a feed entry arrived live in an open thread this visit (animate it, autoplay a voice note). */
   isLive(index: number): boolean;
-  /** For hold blocks (voice notes): the feed may move on. */
+  /** For hold blocks (voice notes): the player has played it, the feed may move on (a tap action, see act). */
   release(index: number): void;
-  /** Skips the current delivery delay. */
+  /** Skips the current reading / typing delay (never the player's turn). */
   skip(): void;
+  /** What the story waits for from the player, if anything (turn-taking, docs/pacing-v5.md). */
+  waiting: Waiting | null;
+  /** The player made a tap action (played a voice note, opened a photo, examined...): their turn is taken. */
+  act(): void;
+  /** Opens the control panel (volume, mute, text speed, full screen, back to the library). */
+  controls(open: boolean): void;
   /** Opens a takeover (replay or call back) for a feed index. */
   openTakeover(index: number, replay?: boolean): void;
   /** Plays a story block's takeover outside the feed (e.g. a cutscene replay). */
@@ -118,3 +124,17 @@ export interface AppProps {
 
 /** What an app's badge() gets. */
 export type BadgeProps = Omit<AppProps, 'params'>;
+
+/** What the story waits for from the player (src/engine/pacing.ts mayDeliver). */
+export interface Waiting {
+  /** "turn": the other side has sent its two; "hold": a voice note waits to be played. */
+  reason: 'turn' | 'hold';
+  /** Feed index of the item the wait follows. */
+  at: number;
+  /** Feed index of an item the player can tap to go on (voice note, photo, evidence), if any. */
+  action?: number;
+  /** Thread of that item (where the phone shows the nudge). */
+  thread?: string;
+  /** What to say, e.g. "Play the voice note". */
+  nudge?: string;
+}

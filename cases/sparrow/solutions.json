@@ -1,6 +1,54 @@
 {
-  "item3": [6, 7, 4, 5, 2],
+  "item3": [
+    6,
+    7,
+    4,
+    5,
+    2
+  ],
   "archive": "a25",
-  "last_photo": { "$any": ["23:19", "23:20"] },
-  "mug": ["shard"]
+  "last_photo": {
+    "$any": [
+      "23:19",
+      "23:20"
+    ]
+  },
+  "mug": [
+    "shard"
+  ],
+  "gull": "VASS",
+  "doorbell": "22:24",
+  "lights": [
+    "hall_0004",
+    "hall_2331"
+  ],
+  "as_found": [
+    "workphone"
+  ],
+  "backup": "0203",
+  "stool": [
+    "stool"
+  ],
+  "knew": "05/11",
+  "pointers": "a22",
+  "tin": [
+    "old_tin"
+  ],
+  "recorder": [
+    "fall"
+  ],
+  "casefile": {
+    "who": "Daniel",
+    "room": "bedroom",
+    "word": "definately",
+    "fell": "23:34",
+    "phone": "work phone",
+    "carried": "mug",
+    "glass": "wine glass",
+    "sent": "23:47",
+    "opened": "23:48",
+    "day": "Saturday",
+    "friend": "Marek",
+    "proof": "blue tin"
+  }
 }

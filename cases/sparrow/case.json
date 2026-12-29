@@ -17,7 +17,7 @@
     "cover": "sp_cover",
     "order": 0,
     "chapters": 4,
-    "released": 1
+    "released": 4
   },
   "me": "You",
   "characters": {
@@ -44,6 +44,51 @@
       "role": "No caller ID",
       "color": "#b9a6ff",
       "contact": false
+    },
+    "Gull": {
+      "name": "Teodor Vass",
+      "art": "sp_gull",
+      "role": "Lamplight caller · 'Gull'",
+      "color": "#a8c0d0",
+      "contact": false
+    },
+    "Noor": {
+      "name": "Noor Haddad",
+      "art": "sp_noor",
+      "role": "Neighbour, 16 Wren Steps",
+      "color": "#e0b0c8",
+      "contact": false
+    },
+    "Marek": {
+      "name": "Marek Lind",
+      "art": "sp_marek",
+      "role": "Ruth's ex-partner",
+      "color": "#d0b48a",
+      "contact": false
+    },
+    "Lena": {
+      "name": "Lena",
+      "role": "Office group",
+      "color": "#c9d6a3",
+      "thread": "cake"
+    },
+    "Tomas": {
+      "name": "Tomas",
+      "role": "Office group",
+      "color": "#a3c9d6",
+      "thread": "cake"
+    },
+    "Ama": {
+      "name": "Ama",
+      "role": "Office group",
+      "color": "#d6b3a3",
+      "thread": "cake"
+    },
+    "Dental": {
+      "name": "Harbour Dental",
+      "role": "Appointments",
+      "color": "#c0c8d0",
+      "contact": false
     }
   },
   "voices": {
@@ -53,7 +98,14 @@
       "speed": 0.96
     },
     "Agnes": "older_woman",
-    "Okafor": "man_deep"
+    "Okafor": "man_deep",
+    "Gull": "older_man",
+    "Marek": "man_rough",
+    "Noor": "woman_soft",
+    "Unknown": {
+      "voice": "bm_fable",
+      "speed": 0.96
+    }
   },
   "openingCutscene": "opening",
   "phone": {
@@ -62,6 +114,7 @@
       "phone",
       "archive",
       "browser",
+      "social",
       "notes",
       "evidence",
       "photos",
@@ -235,6 +288,68 @@
               "text": "Ruth Achterberg was a ward clerk at the city hospital. Her husband, Daniel, a music teacher, said: \"She heard everyone. That was Ruth.\""
             }
           ]
+        },
+        {
+          "url": "rivercourier.example/letters",
+          "site": "The River Courier",
+          "title": "Letters · The River Courier",
+          "indexed": false,
+          "keywords": [
+            "letters",
+            "courier",
+            "readers"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Your letters"
+            },
+            {
+              "type": "text",
+              "text": "Every letter we print runs with the writer's photo. Write to us at the Courier office, Ferry Steps."
+            },
+            {
+              "type": "image",
+              "art": "sp_ev_letters",
+              "caption": "This week's letters."
+            }
+          ]
+        },
+        {
+          "url": "cloud.example/ruth",
+          "site": "Cloud backup",
+          "title": "Ruth Achterberg's backup",
+          "indexed": false,
+          "keywords": [
+            "backup",
+            "ruth",
+            "cloud"
+          ],
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Ruth's backup"
+            },
+            {
+              "type": "text",
+              "text": "Last backed up Thu 10 Dec, 21:00. Deleted items are kept for 30 days."
+            },
+            {
+              "type": "image",
+              "art": "sp_bk_marek",
+              "caption": "Messages with Marek · deleted 7 Dec, restored"
+            },
+            {
+              "type": "image",
+              "art": "sp_bk_search",
+              "caption": "Screenshot"
+            },
+            {
+              "type": "image",
+              "art": "sp_bk_room",
+              "caption": "Photo · Sun 6 Dec"
+            }
+          ]
         }
       ]
     },
@@ -243,6 +358,21 @@
     },
     "icons": {
       "archive": "sp_lamplight_icon"
+    },
+    "threads": {
+      "cake": {
+        "name": "Sami's birthday 🎂",
+        "members": [
+          "Lena",
+          "Tomas",
+          "Ama"
+        ],
+        "ambient": true
+      },
+      "Dental": {
+        "name": "Harbour Dental",
+        "ambient": true
+      }
     }
   },
   "terms": [
@@ -282,11 +412,6 @@
       "kind": "object"
     },
     {
-      "id": "step",
-      "text": "step that sings",
-      "kind": "object"
-    },
-    {
       "id": "t2336",
       "text": "23:36",
       "kind": "time"
@@ -295,6 +420,81 @@
       "id": "t2348",
       "text": "23:48",
       "kind": "time"
+    },
+    {
+      "id": "step",
+      "text": "step that sings",
+      "kind": "word"
+    },
+    {
+      "id": "definately",
+      "text": "definately",
+      "kind": "word"
+    },
+    {
+      "id": "dead_slow",
+      "text": "dead slow",
+      "kind": "word"
+    },
+    {
+      "id": "teodor",
+      "text": "Teodor",
+      "kind": "person"
+    },
+    {
+      "id": "bedroom",
+      "text": "bedroom",
+      "kind": "place"
+    },
+    {
+      "id": "box_room",
+      "text": "box room",
+      "kind": "place"
+    },
+    {
+      "id": "t2224",
+      "text": "22:24",
+      "kind": "time"
+    },
+    {
+      "id": "t2334",
+      "text": "23:34",
+      "kind": "time"
+    },
+    {
+      "id": "t2347",
+      "text": "23:47",
+      "kind": "time"
+    },
+    {
+      "id": "mug",
+      "text": "mug",
+      "kind": "object"
+    },
+    {
+      "id": "blue_tin",
+      "text": "blue tin",
+      "kind": "object"
+    },
+    {
+      "id": "recorder",
+      "text": "voice recorder",
+      "kind": "object"
+    },
+    {
+      "id": "saturday",
+      "text": "Saturday",
+      "kind": "day"
+    },
+    {
+      "id": "friday",
+      "text": "Friday",
+      "kind": "day"
+    },
+    {
+      "id": "thursday",
+      "text": "Thursday",
+      "kind": "day"
     }
   ],
   "archives": {
@@ -682,6 +882,114 @@
       "title": "Tea, not wine",
       "text": "A piece of Ruth's violet Lamplight mug lay under the second step, among the wine glass. She went down with tea.",
       "fact": "A piece of her violet mug lay under the wine glass: she went down with tea; the wine was set after."
+    },
+    {
+      "id": "gull_is_vass",
+      "title": "Gull is Teodor Vass",
+      "text": "The man outside Lamplight on 17 Nov wore a cap with a brass gull badge, a two-stripe scarf and a gull-head stick: T. Vass of Ferry Steps, who writes to the Courier.",
+      "fact": "Gull is Teodor Vass: the man who waited outside Lamplight on 17 Nov."
+    },
+    {
+      "id": "listen",
+      "title": "Ruth's words to Gull",
+      "text": "Teodor: on 17 Nov Ruth told him, \"If anything happens to me, it won't be an accident. Tell Agnes to listen to me.\"",
+      "fact": "Ruth told Gull: if anything happens to me, it won't be an accident. Tell Agnes to listen to me."
+    },
+    {
+      "id": "gull_clear",
+      "title": "Gull was on the line",
+      "text": "Pim's log has Gull on the line from 23:25 to 23:58 on Thursday night.",
+      "fact": "Gull was on the line with Pim from 23:25 to 23:58 on Thursday."
+    },
+    {
+      "id": "marek_left",
+      "title": "Marek left at 22:24",
+      "text": "Noor's doorbell says 21:24, but the church clock in the same frame says twenty-four minutes past ten: her camera runs an hour behind.",
+      "fact": "Marek left Ruth's step at 22:24; Noor's doorbell runs an hour behind."
+    },
+    {
+      "id": "marek_clear",
+      "title": "Marek was on the water",
+      "text": "The ferry gate logged Marek's car at 22:31; he clocked on at 22:55 and was on the water until six.",
+      "fact": "Marek was at the ferry gate at 22:31 and on the water until six."
+    },
+    {
+      "id": "saturday",
+      "title": "Leaving on Saturday",
+      "text": "Marek: Ruth asked him to keep a bag for her from Saturday. She had a room at a friend's, and said she needed proof first.",
+      "fact": "Ruth was leaving Daniel on Saturday, with a bag at Marek's."
+    },
+    {
+      "id": "hall_lit",
+      "title": "The hall light",
+      "text": "The hall bulb was on 23:31-23:50 on 10 Dec, and her usual trip down at 00:04 never happened.",
+      "fact": "The hall light was on 23:31-23:50, and her midnight trip down never happened."
+    },
+    {
+      "id": "held_arm",
+      "title": "Somebody held her arm",
+      "text": "Okafor: no alcohol in her blood; fingertip bruises on her left wrist.",
+      "fact": "No alcohol in her blood; fingertip bruises on her left wrist."
+    },
+    {
+      "id": "phone_by_hand",
+      "title": "Her phone by her hand",
+      "text": "The crew's camera at 07:18: her violet work phone lay by her hand at the foot of the stairs. The phone on the landing table had a black case.",
+      "fact": "At 07:18 her work phone lay by her hand at the foot of the stairs, not on the landing table."
+    },
+    {
+      "id": "went_down",
+      "title": "Daniel went down",
+      "text": "Daniel: he heard a noise from the bedroom, went down, read Sparrow's message beside her, put the phone back and went upstairs.",
+      "fact": "Daniel admits he went down and read Sparrow's message beside her."
+    },
+    {
+      "id": "backup_open",
+      "title": "Ruth's backup",
+      "text": "Ruth's cloud backup: deleted texts asking Marek to keep a bag from Saturday, and a screenshot of a search of Daniel's texts for \"definately\".",
+      "fact": "Her backup: deleted texts with Marek, and a search of Daniel's texts for \"definately\"."
+    },
+    {
+      "id": "sparrow_phone",
+      "title": "The third plug",
+      "text": "In Daniel's music room a white cable runs from the third plug, along the skirting, into the shut piano stool.",
+      "fact": "A white cable ran from the third plug into the shut piano stool."
+    },
+    {
+      "id": "sparrow_is_daniel",
+      "title": "Sparrow is Daniel",
+      "text": "From Sparrow's number, in Daniel's voice: \"I made him to hear her. I never touched her.\" Okafor found the phone in the piano stool, logged in as Sparrow.",
+      "fact": "Sparrow is Daniel: his phone was in the piano stool, logged in to Lamplight."
+    },
+    {
+      "id": "knew_5nov",
+      "title": "She knew from the first week",
+      "text": "Ruth searched Daniel's texts for \"definately\" on Thursday 5 Nov at 22:41, eleven minutes after Sparrow first wrote it.",
+      "fact": "Ruth knew Sparrow was Daniel from Thu 5 Nov."
+    },
+    {
+      "id": "old_voices",
+      "title": "Old voices",
+      "text": "Ruth to Sparrow, 26 Nov: \"Mine's an old blue tin by the door. A thing you never open.\" Then: \"Buttons. Keys. Old voices.\"",
+      "fact": "Ruth told Sparrow she kept an old blue tin by the door: \"Old voices.\""
+    },
+    {
+      "id": "the_tin",
+      "title": "The tin",
+      "text": "In the old blue tin by the front door, lid rusted on: buttons, a key, and a voice recorder that records the hall every night.",
+      "fact": "In the old blue tin: buttons, a key, and a voice recorder."
+    },
+    {
+      "id": "fell_2334",
+      "title": "She fell at 23:34",
+      "text": "Thursday's file: the light at 23:31, two voices, the fall at 23:34. The glass breaks alone at 23:41. A phone buzzes at 23:47. The light goes off at 23:50 and someone climbs thirteen steps.",
+      "fact": "Ruth fell at 23:34, right after two voices; the glass broke alone at 23:41."
+    },
+    {
+      "id": "closed",
+      "title": "Case file",
+      "text": "Daniel was Sparrow. He pulled at her work phone on the landing at 23:34, staged a wine glass, sent his own last message at 23:47 and opened it beside her at 23:48. Ruth knew from 5 Nov, and left the proof in her tin.",
+      "fact": "Daniel sent Sparrow's last message himself, standing over her."
     }
   ],
   "evidence": [
@@ -980,6 +1288,1007 @@
         "Under the lip of the second step: violet, with a white painted line."
       ],
       "wrongFeedback": "Look closer."
+    },
+    {
+      "id": "gull",
+      "kind": "riddle-board",
+      "title": "The letters page",
+      "prompt": "The River Courier's letters page. Gull writes to it every week.",
+      "thumb": "sp_ev_letters",
+      "requires": {
+        "evidence": [
+          "mug"
+        ]
+      },
+      "presentation": {
+        "page": "rivercourier.example/letters",
+        "lock": false,
+        "marker": "Letters",
+        "note": "Agnes's door camera saw him from above."
+      },
+      "config": {
+        "scene": "@art:sp_ev_letters",
+        "question": "Which of these writers is Gull?",
+        "format": "_ _ _ _",
+        "keys": "letters",
+        "wants": "His surname (4 letters)",
+        "rules": [
+          "Not all details will be important.",
+          "Exactly one answer fits.",
+          "Words can mislead. Things are harder to fake."
+        ],
+        "compare": {
+          "title": "Compare",
+          "items": [
+            {
+              "id": "kerr",
+              "label": "M. Kerr, Ferry Steps",
+              "crop": [
+                50,
+                190,
+                240,
+                240
+              ]
+            },
+            {
+              "id": "lund",
+              "label": "J. Lund, Harbour Row",
+              "crop": [
+                50,
+                580,
+                240,
+                240
+              ]
+            },
+            {
+              "id": "vass",
+              "label": "T. Vass, Ferry Steps",
+              "crop": [
+                50,
+                970,
+                240,
+                240
+              ]
+            },
+            {
+              "id": "ruiz",
+              "label": "R. Ruiz, North Bank",
+              "crop": [
+                50,
+                1360,
+                240,
+                240
+              ]
+            },
+            {
+              "id": "doorcam",
+              "label": "Door camera, 17 Nov",
+              "svg": "@art:sp_doorcam"
+            }
+          ]
+        },
+        "feedback": {
+          "KERR": "He wrote 'dead slow'. Is that what the camera saw?",
+          "LUND": "Lamplight, yes. Look at his cap and his stick.",
+          "RUIZ": "Gulls on the bins. Look at what the camera saw.",
+          "GULL": "That's his name on the line. What does the paper call him?"
+        },
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 2,
+        "cooldownLine": "Look at the camera still again before you answer."
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "ad81f5f0cd6975db67de9483b61f9132ed34fe88bf07feb7a8fa2129702b4105",
+      "clues": [
+        "gull_is_vass"
+      ],
+      "hints": [
+        "Agnes's door camera saw Gull from above. What was he wearing and carrying?",
+        "Every letter runs with the writer's photo. Ignore the words for a moment.",
+        "A badge on the cap, a scarf, a stick. Only one writer has all three, exactly as the camera saw them.",
+        "The cap badge is a gull, not an anchor; the stick's handle is a brass gull's head."
+      ],
+      "wrongFeedback": "Look at the camera still again."
+    },
+    {
+      "id": "doorbell",
+      "kind": "riddle-board",
+      "title": "Noor's doorbell",
+      "prompt": "Noor's doorbell camera, Thursday night: Marek leaving Ruth's step.",
+      "thumb": "sp_ev_doorbell",
+      "requires": {
+        "evidence": [
+          "gull"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_ev_doorbell",
+        "note": "Noor's camera says 21:24. Does the street agree?"
+      },
+      "config": {
+        "scene": "@art:sp_ev_doorbell",
+        "question": "When did Marek leave her step?",
+        "format": "_ _ : _ _",
+        "keys": "digits",
+        "rules": [
+          "Not all details will be important.",
+          "Exactly one answer fits.",
+          "24-hour clock."
+        ],
+        "feedback": {
+          "1024": "At night?",
+          "2124": "That's what Noor's camera says. Is her camera right?",
+          "2230": "That's when Daniel says he locked up.",
+          "2324": "Look at the hour hand again."
+        },
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 2,
+        "cooldownLine": "Look at the photo again before you answer."
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "6cbbf8daf92749c64af95c68311b2fb49359b40117d5f4a23912272915e01e00",
+      "clues": [
+        "marek_left"
+      ],
+      "hints": [
+        "Noor's camera stamps 21:24 on it. Cheap cameras are often wrong.",
+        "Is there another clock in the picture?",
+        "The church tower across the steps. Read its hands, and remember it was night.",
+        "The church says twenty-four past ten. Noor's camera has the minutes right and the hour wrong."
+      ],
+      "wrongFeedback": "Look at the photo again."
+    },
+    {
+      "id": "lights",
+      "kind": "compare",
+      "title": "The hall light",
+      "prompt": "The hall bulb's history from its app: two Thursday nights, a week apart.",
+      "thumb": "sp_ev_lights_10",
+      "requires": {
+        "evidence": [
+          "doorbell"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_ev_lights_10",
+        "note": "Same bulb, same night of the week. One week apart."
+      },
+      "config": {
+        "pictures": [
+          {
+            "art": "@art:sp_ev_lights_03",
+            "label": "Thu 3 Dec"
+          },
+          {
+            "art": "@art:sp_ev_lights_10",
+            "label": "Thu 10 Dec"
+          }
+        ],
+        "modes": [
+          "side",
+          "slider",
+          "onion",
+          "flicker"
+        ],
+        "question": "What was different about the night she died?",
+        "regions": [
+          {
+            "id": "hall_2331",
+            "label": "hall, 23:31-23:50",
+            "x": 720,
+            "y": 585,
+            "w": 100,
+            "h": 90
+          },
+          {
+            "id": "hall_0004",
+            "label": "hall, 00:04",
+            "x": 850,
+            "y": 585,
+            "w": 50,
+            "h": 90
+          },
+          {
+            "id": "evening",
+            "label": "hall, evening",
+            "x": 100,
+            "y": 585,
+            "w": 400,
+            "h": 90,
+            "response": "On till 22:35 both nights."
+          },
+          {
+            "id": "porch",
+            "label": "porch",
+            "x": 100,
+            "y": 785,
+            "w": 505,
+            "h": 90,
+            "response": "The porch timer. The same both nights."
+          },
+          {
+            "id": "axis",
+            "label": "hours",
+            "x": 80,
+            "y": 680,
+            "w": 1040,
+            "h": 45,
+            "response": "The same hours on both."
+          },
+          {
+            "id": "date",
+            "label": "date",
+            "x": 100,
+            "y": 110,
+            "w": 1000,
+            "h": 130,
+            "response": "A week apart. That is the point. What changed in the light?"
+          },
+          {
+            "id": "setting",
+            "label": "warm white",
+            "x": 300,
+            "y": 970,
+            "w": 600,
+            "h": 60,
+            "response": "The same setting both nights."
+          },
+          {
+            "id": "bulb",
+            "label": "bulb",
+            "cx": 600,
+            "cy": 1220,
+            "r": 130,
+            "response": "The same bulb."
+          }
+        ],
+        "count": 2,
+        "miss": "Nothing there.",
+        "rules": [
+          "Not all details will be important.",
+          "Exactly one answer fits.",
+          "What is missing can matter as much as what is there."
+        ],
+        "tries": 3,
+        "cooldown": 20,
+        "growth": 2,
+        "cooldownLine": "Flick between the two nights again."
+      },
+      "door": {
+        "kind": "call"
+      },
+      "answerHash": "c2691d5e2d7ed981b35f9d9304f496f4171d9477b4607b4ca2d8eb7a1e6d45a9",
+      "clues": [
+        "hall_lit"
+      ],
+      "hints": [
+        "Her shifts end at midnight. What did she usually do then?",
+        "Flick between the two nights. Watch the hall row, not the porch.",
+        "One thing appears on the 10th, and one thing disappears.",
+        "On the 10th the hall is lit from 23:31 to 23:50, and there is no light at 00:04."
+      ],
+      "wrongFeedback": "That looks the same on both nights."
+    },
+    {
+      "id": "as_found",
+      "kind": "inspect",
+      "title": "The crew's camera",
+      "prompt": "The ambulance crew's body camera, Friday 07:18, from the top of the stairs.",
+      "thumb": "sp_ev_bodycam",
+      "requires": {
+        "evidence": [
+          "lights"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_ev_bodycam",
+        "note": "Daniel says it was buzzing on the landing table."
+      },
+      "config": {
+        "picture": "@art:sp_ev_bodycam",
+        "question": "Where was her work phone at 07:18?",
+        "regions": [
+          {
+            "id": "workphone",
+            "label": "violet phone",
+            "cx": 656,
+            "cy": 409,
+            "r": 45
+          },
+          {
+            "id": "blackphone",
+            "label": "black phone",
+            "x": 240,
+            "y": 1225,
+            "w": 130,
+            "h": 78,
+            "response": "A black case. Whose is that?"
+          },
+          {
+            "id": "cuff",
+            "label": "cardigan cuff",
+            "x": 470,
+            "y": 370,
+            "w": 115,
+            "h": 70,
+            "response": "Her sleeve. Look beside it."
+          },
+          {
+            "id": "tablets",
+            "label": "tablets",
+            "x": 110,
+            "y": 1160,
+            "w": 120,
+            "h": 70,
+            "response": "Her sleeping tablets, where Daniel put them."
+          },
+          {
+            "id": "chip",
+            "label": "coin",
+            "cx": 415,
+            "cy": 1192,
+            "r": 30,
+            "response": "A coin. Okafor kept it for the file."
+          },
+          {
+            "id": "lamp",
+            "label": "lamp",
+            "x": 120,
+            "y": 950,
+            "w": 130,
+            "h": 195,
+            "response": "The landing lamp, off."
+          },
+          {
+            "id": "glass",
+            "label": "glass",
+            "x": 420,
+            "y": 470,
+            "w": 160,
+            "h": 60,
+            "response": "The wine glass."
+          },
+          {
+            "id": "door",
+            "label": "front door",
+            "x": 800,
+            "y": 60,
+            "w": 200,
+            "h": 420,
+            "response": "The chain is off now. Daniel took it off for the crew."
+          },
+          {
+            "id": "stamp",
+            "label": "time",
+            "x": 30,
+            "y": 20,
+            "w": 720,
+            "h": 60,
+            "response": "07:18. Before anyone moved anything."
+          }
+        ],
+        "count": 1,
+        "zoom": 5,
+        "miss": "Nothing there.",
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 3,
+        "cooldownLine": "Step back and look again."
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "be87dbdc1fbf461e6d505efb8435766d4d82fbebd5027f2b04971823c5e94f4b",
+      "clues": [
+        "phone_by_hand"
+      ],
+      "hints": [
+        "Daniel says her work phone was buzzing on the landing table.",
+        "There is a phone on the landing table. What colour is its case?",
+        "Ruth's work phone is in a violet case, in every photo of it.",
+        "Look at the foot of the stairs, beside her sleeve."
+      ],
+      "wrongFeedback": "Look again."
+    },
+    {
+      "id": "backup",
+      "kind": "visual-unlock",
+      "title": "Ruth's backup",
+      "prompt": "Ruth's cloud backup. It asks her own question.",
+      "thumb": "sp_ev_chip",
+      "requires": {
+        "evidence": [
+          "as_found"
+        ]
+      },
+      "presentation": {
+        "page": "cloud.example/ruth",
+        "note": "Her question: the day I came back.",
+        "marker": "Locked"
+      },
+      "config": {
+        "lock": "pin",
+        "length": 4,
+        "picture": "@art:sp_ev_chip",
+        "pictureLabel": "Okafor's photo · Item 7",
+        "owner": "Ruth Achterberg",
+        "title": "Cloud backup · Security question",
+        "hint": "The day I came back (DDMM)",
+        "rules": [
+          "Her day, in her own words.",
+          "Not every number is a date."
+        ],
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 2,
+        "cooldownLine": "Too many tries. The backup will let you try again in a moment."
+      },
+      "door": {
+        "kind": "open"
+      },
+      "answerHash": "8babbe6e82fcc364dfa769e9e914c2339004d85e945e4a97d8e3f9700303942c",
+      "clues": [
+        "backup_open"
+      ],
+      "hints": [
+        "\"The day I came back.\" Agnes said she was six years sober.",
+        "Okafor photographed her six-year coin, both sides.",
+        "The back of the coin carries a date, with the month in Roman numerals. Daniel said when she baked for the line.",
+        "Day first, then the month: two digits each."
+      ],
+      "wrongFeedback": "The backup says no."
+    },
+    {
+      "id": "stool",
+      "kind": "inspect",
+      "title": "Daniel's music room",
+      "prompt": "Daniel's photo from his music room, Monday night.",
+      "thumb": "sp_ev_music",
+      "requires": {
+        "evidence": [
+          "backup"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_ev_music",
+        "note": "Six weeks of typing. That phone was charged somewhere."
+      },
+      "config": {
+        "picture": "@art:sp_ev_music",
+        "question": "Where is Sparrow's phone?",
+        "regions": [
+          {
+            "id": "stool",
+            "label": "piano stool",
+            "x": 450,
+            "y": 1050,
+            "w": 350,
+            "h": 200
+          },
+          {
+            "id": "tablet",
+            "label": "tablet",
+            "x": 480,
+            "y": 560,
+            "w": 240,
+            "h": 170,
+            "response": "His music app. Its cable runs into the piano."
+          },
+          {
+            "id": "socket",
+            "label": "socket",
+            "x": 100,
+            "y": 1270,
+            "w": 160,
+            "h": 70,
+            "response": "Three plugs. Follow each one."
+          },
+          {
+            "id": "cable",
+            "label": "white cable",
+            "x": 270,
+            "y": 1345,
+            "w": 470,
+            "h": 30,
+            "response": "A white cable along the skirting. Where does it end?"
+          },
+          {
+            "id": "lamp",
+            "label": "lamp",
+            "x": 40,
+            "y": 300,
+            "w": 180,
+            "h": 950,
+            "response": "The lamp. That is the first plug."
+          },
+          {
+            "id": "piano",
+            "label": "piano",
+            "x": 250,
+            "y": 740,
+            "w": 700,
+            "h": 300,
+            "response": "The piano. That is the thick cable."
+          },
+          {
+            "id": "sheet",
+            "label": "sheet music",
+            "x": 300,
+            "y": 580,
+            "w": 160,
+            "h": 140,
+            "response": "Choir parts."
+          },
+          {
+            "id": "frame",
+            "label": "photo",
+            "x": 320,
+            "y": 400,
+            "w": 120,
+            "h": 110,
+            "response": "Ruth, on their wedding day."
+          },
+          {
+            "id": "metronome",
+            "label": "metronome",
+            "x": 800,
+            "y": 420,
+            "w": 90,
+            "h": 100,
+            "response": "Clockwork. No plug."
+          },
+          {
+            "id": "chair",
+            "label": "her chair",
+            "x": 960,
+            "y": 850,
+            "w": 220,
+            "h": 450,
+            "response": "Her chair, her cardigan."
+          },
+          {
+            "id": "window",
+            "label": "window",
+            "x": 940,
+            "y": 80,
+            "w": 240,
+            "h": 500,
+            "response": "Night outside."
+          }
+        ],
+        "count": 1,
+        "zoom": 5,
+        "miss": "Nothing there.",
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 3,
+        "cooldownLine": "Step back and look again."
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "f86ab67905015909cebcf0662f6ddac5107a6131872638d98187709a7bc629ac",
+      "clues": [
+        "sparrow_phone"
+      ],
+      "hints": [
+        "Sparrow typed for six weeks. That phone needed charging every night.",
+        "Look at the socket by the floor. How many plugs?",
+        "Follow each cable: the lamp, the piano, and one more.",
+        "The white cable runs along the skirting and into something that is shut."
+      ],
+      "wrongFeedback": "Look again."
+    },
+    {
+      "id": "knew",
+      "kind": "riddle-board",
+      "title": "Ruth's screenshot",
+      "prompt": "A screenshot in Ruth's backup: she searched Daniel's texts for one word.",
+      "thumb": "sp_bk_search",
+      "requires": {
+        "evidence": [
+          "stool"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_bk_search",
+        "note": "She searched his texts for one word. When?"
+      },
+      "config": {
+        "scene": "@art:sp_bk_search",
+        "question": "When did Ruth know?",
+        "format": "_ _ / _ _",
+        "keys": "digits",
+        "wants": "A date (DD/MM)",
+        "rules": [
+          "Not all details will be important.",
+          "Exactly one answer fits.",
+          "A screenshot keeps the moment it was taken."
+        ],
+        "feedback": {
+          "1011": "That's when she told him. She knew before that.",
+          "1012": "She knew long before she died.",
+          "1402": "That's when Daniel sent it. When did she search for it?",
+          "2107": "That's when Daniel sent it. When did she search for it?",
+          "0109": "That's when Daniel sent it. When did she search for it?",
+          "0312": "Sparrow wrote it then too. But by the 10th she was already telling him something."
+        },
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 2,
+        "cooldownLine": "Look at her log again before you answer."
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "7470dfa0425b305c574608a46564dd1604a41a16d7e40e3dfb7c1fcc6a8f27bf",
+      "clues": [
+        "knew_5nov"
+      ],
+      "hints": [
+        "The dates beside the messages are when Daniel sent them. The screenshot was taken later.",
+        "Read the bottom of the screenshot: a Thursday, at 22.41.",
+        "Sparrow wrote \"definately\" on two Thursday nights, both before 22:41. Search her log.",
+        "On Tuesday the 10th she told Sparrow she would know his voice anywhere, even when he types."
+      ],
+      "wrongFeedback": "Look at her log again."
+    },
+    {
+      "id": "pointers",
+      "kind": "search",
+      "title": "What she kept safe",
+      "prompt": "Sparrow once asked Ruth what she keeps safe. Find her answer in her log.",
+      "thumb": "sp_ev_archive",
+      "requires": {
+        "evidence": [
+          "knew"
+        ]
+      },
+      "config": {
+        "archive": "lamplight",
+        "cap": 5,
+        "title": "What she kept safe",
+        "placeholder": "Search words in messages and replies"
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "61a70f3b5988197d82b8e79057be12b8be7d49bdddc645c61d9dcec1d7c0de17",
+      "clues": [
+        "old_voices"
+      ],
+      "hints": [
+        "Search the words of his question: what do you keep safe.",
+        "His question was on the 26th of November. Her answer came two minutes later.",
+        "Her answer starts with a word from his question.",
+        "Search: everyone."
+      ],
+      "wrongFeedback": "That is not her answer."
+    },
+    {
+      "id": "tin",
+      "kind": "inspect",
+      "title": "The hall shelf",
+      "prompt": "Okafor's photo of the shelf by Ruth's front door.",
+      "thumb": "sp_ev_shelf",
+      "requires": {
+        "evidence": [
+          "pointers"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_ev_shelf",
+        "note": "\"An old blue tin by the door. A thing you never open.\""
+      },
+      "config": {
+        "picture": "@art:sp_ev_shelf",
+        "question": "Where did Ruth keep what she wanted us to find?",
+        "regions": [
+          {
+            "id": "old_tin",
+            "label": "old blue tin",
+            "x": 180,
+            "y": 725,
+            "w": 140,
+            "h": 155
+          },
+          {
+            "id": "key_bowl",
+            "label": "bowl of keys",
+            "x": 340,
+            "y": 785,
+            "w": 130,
+            "h": 95,
+            "response": "Keys, yes. But she said a tin."
+          },
+          {
+            "id": "coin_jar",
+            "label": "jar of coins",
+            "x": 490,
+            "y": 705,
+            "w": 100,
+            "h": 175,
+            "response": "Coins, in glass."
+          },
+          {
+            "id": "basket",
+            "label": "basket of gloves",
+            "x": 610,
+            "y": 745,
+            "w": 150,
+            "h": 135,
+            "response": "Gloves."
+          },
+          {
+            "id": "shoebox",
+            "label": "shoebox",
+            "x": 780,
+            "y": 755,
+            "w": 120,
+            "h": 125,
+            "response": "Receipts and batteries."
+          },
+          {
+            "id": "plant",
+            "label": "plant",
+            "x": 910,
+            "y": 685,
+            "w": 80,
+            "h": 195,
+            "response": "A plant."
+          },
+          {
+            "id": "new_tin",
+            "label": "new blue tin",
+            "x": 1000,
+            "y": 725,
+            "w": 120,
+            "h": 155,
+            "response": "Blue, and a tin. Is it old? Is it by the door?"
+          },
+          {
+            "id": "chain",
+            "label": "door chain",
+            "x": 50,
+            "y": 590,
+            "w": 100,
+            "h": 60,
+            "response": "The chain, back on its hook."
+          }
+        ],
+        "count": 1,
+        "zoom": 4,
+        "miss": "Nothing there.",
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 3,
+        "cooldownLine": "Read her words again."
+      },
+      "door": {
+        "kind": "call"
+      },
+      "answerHash": "c09d0b8c0b7953e275ba463b165935e42465bae4ea6095504b620df21b66f605",
+      "clues": [
+        "the_tin"
+      ],
+      "hints": [
+        "Her words: an old blue tin, by the door, a thing you never open.",
+        "There are two blue tins on the shelf.",
+        "Which one is old? Which one is nearest the front door?",
+        "The dented one with the rusted lid, at the door end."
+      ],
+      "wrongFeedback": "Read her words again."
+    },
+    {
+      "id": "recorder",
+      "kind": "inspect",
+      "title": "Thursday's recording",
+      "prompt": "The recorder's Thursday file, 23:28 to 23:52, as a waveform.",
+      "thumb": "sp_ev_wave",
+      "requires": {
+        "evidence": [
+          "tin"
+        ]
+      },
+      "presentation": {
+        "photo": "sp_ev_wave",
+        "note": "Okafor cut the half hour around 23:36."
+      },
+      "config": {
+        "picture": "@art:sp_ev_wave",
+        "question": "When did Ruth fall?",
+        "regions": [
+          {
+            "id": "click1",
+            "label": "a click",
+            "x": 868,
+            "y": 230,
+            "w": 44,
+            "h": 200,
+            "response": "A switch. The hall light going on."
+          },
+          {
+            "id": "voices",
+            "label": "voices",
+            "x": 136,
+            "y": 450,
+            "w": 474,
+            "h": 200,
+            "response": "Two voices. What comes right after them?"
+          },
+          {
+            "id": "fall",
+            "label": "knocks",
+            "x": 628,
+            "y": 450,
+            "w": 57,
+            "h": 200
+          },
+          {
+            "id": "kitchen",
+            "label": "small sounds",
+            "x": 503,
+            "y": 670,
+            "w": 399,
+            "h": 200,
+            "response": "Small sounds, further off. A drawer, a bottle."
+          },
+          {
+            "id": "glass",
+            "label": "one spike",
+            "x": 410,
+            "y": 890,
+            "w": 44,
+            "h": 200,
+            "response": "The loudest thing on the tape. And it is alone."
+          },
+          {
+            "id": "buzz",
+            "label": "buzzing",
+            "x": 1003,
+            "y": 1110,
+            "w": 57,
+            "h": 200,
+            "response": "A phone buzzing on the floor."
+          },
+          {
+            "id": "click2",
+            "label": "a click",
+            "x": 651,
+            "y": 1330,
+            "w": 44,
+            "h": 200,
+            "response": "A switch. The light going off."
+          },
+          {
+            "id": "climb",
+            "label": "steps",
+            "x": 711,
+            "y": 1330,
+            "w": 107,
+            "h": 200,
+            "response": "Thirteen even steps, going up. The fourth one sings."
+          },
+          {
+            "id": "watch",
+            "label": "23:36",
+            "x": 132,
+            "y": 670,
+            "w": 60,
+            "h": 200,
+            "response": "Her watch stopped here. Is anything on the tape?"
+          }
+        ],
+        "count": 1,
+        "zoom": 5,
+        "miss": "Only the rain.",
+        "rules": [
+          "Not all details will be important.",
+          "Exactly one answer fits.",
+          "Some sounds come twice."
+        ],
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 3,
+        "cooldownLine": "Listen with your eyes again."
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "04837d677e22b69459df1d2335cf2e62f6aa37645752e2f31d1a4fca318fe77c",
+      "clues": [
+        "fell_2334"
+      ],
+      "hints": [
+        "Not every loud sound is a fall, and her watch stopped a little after.",
+        "She went down to make tea. Somebody met her on the landing.",
+        "There are two runs of knocks. One is even and slow, with one step louder. Which way is that going?",
+        "Right after the two voices."
+      ],
+      "wrongFeedback": "Look again."
+    },
+    {
+      "id": "casefile",
+      "kind": "casefile",
+      "final": true,
+      "title": "Case file: Ruth Achterberg",
+      "prompt": "Write it down for her: who Sparrow was, how she fell, what he did after, and how she meant to leave.",
+      "thumb": "sp_ev_page1",
+      "app": "notes",
+      "requires": {
+        "evidence": [
+          "recorder"
+        ]
+      },
+      "config": {
+        "title": "Case file · Ruth Achterberg",
+        "typing": false,
+        "wrongLine": "Not all of these are right.",
+        "groups": [
+          {
+            "id": "sparrow",
+            "title": "Sparrow",
+            "sentences": [
+              "Sparrow was {who:person}, typing from the {room:place} next to her desk.",
+              "Ruth knew from the night he wrote {word:word}."
+            ]
+          },
+          {
+            "id": "fall",
+            "title": "The fall",
+            "sentences": [
+              "At {fell:time} on the landing, Daniel grabbed for her {phone:object}.",
+              "She fell with her {carried:object} in her hand."
+            ]
+          },
+          {
+            "id": "after",
+            "title": "After",
+            "sentences": [
+              "He broke a {glass:object} on the stairs.",
+              "At {sent:time} he sent Sparrow's last message, and at {opened:time} he opened it beside her."
+            ]
+          },
+          {
+            "id": "leaving",
+            "title": "Her way out",
+            "sentences": [
+              "She was leaving him on {day:day}, with a bag at {friend:person}'s.",
+              "The proof was in the {proof:object} by the door."
+            ]
+          }
+        ],
+        "tries": 3,
+        "cooldown": 30,
+        "growth": 2,
+        "cooldownLine": "Read your clues again before you check.",
+        "groupHashes": {
+          "sparrow": "85f6bf9c5b2221bd8c64854ea34e2cc9915f30d478e676dd25bb188f32c1f166",
+          "fall": "655d0bc3533ec0bf98e25b1c7d79ba170bbff3f8661371dc0ed106aee38ce88a",
+          "after": "a29c1340bf558eea3e66b8287115a0f0df5d6b18eb01f52ae950371832a08928",
+          "leaving": "d89ed2aa6bd334616ea78fd16baa59c2bed1bb3d89b03f41dfe04887ea4a2a34"
+        }
+      },
+      "door": {
+        "kind": "voice"
+      },
+      "answerHash": "7aadfb2a5d13f30d46f2e5bc2385845a45a339efcba6c2e35da47190be7f1f70",
+      "clues": [
+        "closed"
+      ],
+      "hints": [
+        "Sparrow wrote \"shes in the next room\" while Ruth was at her desk. Which room is next to the box room?",
+        "Her fall is on the recorder; what she carried is on the stairs.",
+        "Sparrow was Daniel. So who sent \"are you still there ruth\" at 23:47, and from where?",
+        "Marek kept her bag. Her tin held the recorder."
+      ],
+      "wrongFeedback": "Not all of these are right."
     }
   ],
   "leads": [
@@ -995,13 +2304,369 @@
     },
     {
       "id": "last_picture",
-      "text": "Daniel's last picture of Ruth. Her screen is in the shot.",
-      "evidence": "last_photo"
+      "text": "Daniel's post: his last picture of Ruth. Her screen is in the shot.",
+      "evidence": "last_photo",
+      "open": {
+        "app": "social",
+        "params": {
+          "post": "p_daniel_last"
+        }
+      }
     },
     {
       "id": "the_stairs",
       "text": "Okafor's photo of the stairs. She was going to make tea.",
       "evidence": "mug"
+    },
+    {
+      "id": "gull",
+      "text": "The Courier's letters page. Agnes's camera saw Gull from above.",
+      "evidence": "gull"
+    },
+    {
+      "id": "doorbell",
+      "text": "Noor's doorbell photo. When did Marek really leave?",
+      "evidence": "doorbell"
+    },
+    {
+      "id": "lights",
+      "text": "The hall bulb's history. Two Thursdays, side by side.",
+      "evidence": "lights"
+    },
+    {
+      "id": "as_found",
+      "text": "The ambulance crew's still, from the top of the stairs.",
+      "evidence": "as_found"
+    },
+    {
+      "id": "backup",
+      "text": "Ruth's cloud backup. The day she came back.",
+      "evidence": "backup"
+    },
+    {
+      "id": "music_room",
+      "text": "Daniel's photo of his music room.",
+      "evidence": "stool"
+    },
+    {
+      "id": "knew",
+      "text": "Ruth's screenshot of Daniel's texts. When did she know?",
+      "evidence": "knew"
+    },
+    {
+      "id": "keeps_safe",
+      "text": "What did Ruth tell Sparrow she keeps safe? Her log has it.",
+      "evidence": "pointers"
+    },
+    {
+      "id": "tin",
+      "text": "Okafor's photo of the shelf by her front door.",
+      "evidence": "tin"
+    },
+    {
+      "id": "recorder",
+      "text": "Thursday night on her recorder. Find the moment she fell.",
+      "evidence": "recorder"
+    },
+    {
+      "id": "the_file",
+      "text": "Write it down for her: the case file, in Notes.",
+      "evidence": "casefile"
     }
-  ]
+  ],
+  "social": {
+    "accounts": {
+      "ruth.achterberg": {
+        "name": "Ruth Achterberg",
+        "art": "sp_web_ruth",
+        "bio": "Ward clerk by day. Tuesday and Thursday nights I answer Lamplight, the night line. Terrible singer.",
+        "followers": 214,
+        "following": 190
+      },
+      "daniel.achterberg": {
+        "name": "Daniel Achterberg",
+        "character": "Daniel",
+        "bio": "Music teacher. I run the school choir. Forty-one voices, one piano.",
+        "followers": 388,
+        "following": 240
+      },
+      "lamplight.line": {
+        "name": "Lamplight",
+        "art": "sp_lamplight_icon",
+        "bio": "A night line for anyone who's lonely. Type or talk, 8 pm to midnight, and a volunteer answers by voice. Not a crisis service.",
+        "followers": 2310,
+        "following": 12,
+        "verified": true
+      },
+      "agnes.mbeki": {
+        "name": "Agnes Mbeki",
+        "character": "Agnes",
+        "bio": "I started Lamplight at my kitchen table.",
+        "followers": 402,
+        "following": 300
+      },
+      "deadslow": {
+        "name": "Gull",
+        "bio": "Forty years on the river. Retired now. Dead slow.",
+        "followers": 9,
+        "following": 31
+      },
+      "marek.lind": {
+        "name": "Marek Lind",
+        "character": "Marek",
+        "bio": "Engineer, night ferry.",
+        "followers": 57,
+        "following": 44
+      },
+      "noor.h": {
+        "name": "Noor Haddad",
+        "character": "Noor",
+        "bio": "16 Wren Steps. Plants, bad sleep.",
+        "followers": 130,
+        "following": 210
+      },
+      "ines.varga": {
+        "name": "Ines Varga",
+        "bio": "Night nurse. Too many plants. Spare room.",
+        "followers": 176,
+        "following": 160
+      },
+      "pim.nightowl": {
+        "name": "Pim",
+        "bio": "Night owl, day sleeper, cat person. Lamplight on Mondays and Thursdays.",
+        "followers": 95,
+        "following": 120
+      },
+      "harbourbakery": {
+        "name": "Harbour Bakery",
+        "bio": "Bread from 6. Cake to order.",
+        "followers": 1880,
+        "following": 40
+      },
+      "rivercityweather": {
+        "name": "River City Weather",
+        "bio": "Rain, mostly.",
+        "followers": 15400,
+        "following": 3,
+        "verified": true
+      }
+    },
+    "posts": [
+      {
+        "id": "p_daniel_last",
+        "account": "daniel.achterberg",
+        "photo": "sp_last_photo",
+        "caption": "The last picture I took of her. Thursday, half ten, when I said goodnight. I don't know how to do any of this without you, Ruth.",
+        "time": "Fri 21:05",
+        "location": "Wren Steps",
+        "likes": 188,
+        "likedBy": [
+          "agnes.mbeki",
+          "noor.h",
+          "pim.nightowl"
+        ],
+        "tags": [
+          "ruth.achterberg"
+        ],
+        "hidden": true,
+        "comments": [
+          {
+            "account": "lamplight.line",
+            "text": "We are holding you in our hearts, Daniel. The whole line is.",
+            "time": "Fri 21:20",
+            "likes": 40
+          },
+          {
+            "account": "noor.h",
+            "text": "So sorry, Daniel. Anything you need, we're at 16.",
+            "time": "Fri 21:41",
+            "likes": 12
+          },
+          {
+            "account": "deadslow",
+            "text": "The kindest voice on the river. Dead slow, Ruth. G.",
+            "time": "Fri 23:02",
+            "likes": 3
+          },
+          {
+            "account": "marek.lind",
+            "text": "She deserved better.",
+            "time": "Sat 09:12",
+            "likes": 0
+          }
+        ]
+      },
+      {
+        "id": "p_lamplight_vigil",
+        "account": "lamplight.line",
+        "caption": "Tonight at 18:00: a vigil for Ruth at the Lamplight office. Bring a candle. Daniel will say a few words. The line opens at eight as usual.",
+        "time": "Mon 09:00",
+        "likes": 204,
+        "hidden": true,
+        "comments": [
+          {
+            "account": "pim.nightowl",
+            "text": "I'll film it for anyone who can't come.",
+            "time": "Mon 09:30",
+            "likes": 18
+          }
+        ]
+      },
+      {
+        "id": "p_bakery",
+        "account": "harbourbakery",
+        "caption": "Lemon drizzle is back for the winter. Chocolate fudge, as ever, for the stubborn. Order a whole cake by noon for the next day.",
+        "time": "Sat 09:00",
+        "likes": 58,
+        "ambient": true
+      },
+      {
+        "id": "p_weather",
+        "account": "rivercityweather",
+        "caption": "Rain all weekend on the north bank. Dry by Tuesday. Probably.",
+        "time": "Sat 07:15",
+        "likes": 301,
+        "ambient": true
+      },
+      {
+        "id": "p_noor_fri",
+        "account": "noor.h",
+        "caption": "Ambulance on our steps at seven this morning. Thinking of everyone at number 14.",
+        "time": "Fri 08:30",
+        "location": "Wren Steps",
+        "likes": 34
+      },
+      {
+        "id": "p_lamplight_ruth",
+        "account": "lamplight.line",
+        "photo": "sp_web_lamplight",
+        "caption": "Our friend Ruth answered this line for three years, every Tuesday and Thursday night. She died on Thursday. We are heartbroken, and we are still here: the line opens at eight.",
+        "time": "Fri 18:00",
+        "likes": 341,
+        "likedBy": [
+          "agnes.mbeki",
+          "pim.nightowl",
+          "ines.varga"
+        ],
+        "comments": [
+          {
+            "account": "pim.nightowl",
+            "text": "Thursdays won't be the same. 💜",
+            "time": "Fri 18:12",
+            "likes": 22
+          },
+          {
+            "account": "ines.varga",
+            "text": "She was going to be fine. She was nearly there.",
+            "time": "Fri 19:40",
+            "likes": 5
+          }
+        ]
+      },
+      {
+        "id": "p_ruth_linenight",
+        "account": "ruth.achterberg",
+        "caption": "Line night. Kettle on, rain on the skylight. If you can't sleep, someone's still up. 💜",
+        "time": "Thu 19:52",
+        "location": "Wren Steps",
+        "likes": 23,
+        "likedBy": [
+          "daniel.achterberg",
+          "agnes.mbeki",
+          "pim.nightowl"
+        ],
+        "comments": [
+          {
+            "account": "daniel.achterberg",
+            "text": "Don't stay up too late. x",
+            "time": "Thu 20:01",
+            "likes": 1
+          },
+          {
+            "account": "deadslow",
+            "text": "Mind the steps on Wren hill tonight, dear lady. Dead slow. G.",
+            "time": "Thu 20:14",
+            "likes": 0
+          }
+        ]
+      },
+      {
+        "id": "p_daniel_choir",
+        "account": "daniel.achterberg",
+        "caption": "Winter concert in two weeks. Forty-one children, one piano, no mercy.",
+        "time": "3 Dec",
+        "location": "Wren Steps School",
+        "likes": 72,
+        "ambient": true,
+        "comments": [
+          {
+            "account": "ruth.achterberg",
+            "text": "Front row, as always.",
+            "time": "3 Dec",
+            "likes": 4
+          }
+        ]
+      },
+      {
+        "id": "p_ruth_three",
+        "account": "ruth.achterberg",
+        "caption": "Three years on the night line. Strangers at midnight are the kindest people I know.",
+        "time": "2 Nov",
+        "likes": 88,
+        "likedBy": [
+          "lamplight.line",
+          "agnes.mbeki"
+        ],
+        "comments": [
+          {
+            "account": "lamplight.line",
+            "text": "We'd be lost without you, Ruth.",
+            "time": "2 Nov",
+            "likes": 9
+          }
+        ]
+      },
+      {
+        "id": "p_ruth_anniv",
+        "account": "ruth.achterberg",
+        "caption": "Seven years married to a man who sings in the kitchen. Still my favourite noise.",
+        "time": "14 Sep",
+        "likes": 61,
+        "tags": [
+          "daniel.achterberg"
+        ],
+        "comments": [
+          {
+            "account": "agnes.mbeki",
+            "text": "Happy anniversary, you two!",
+            "time": "14 Sep",
+            "likes": 3
+          },
+          {
+            "account": "daniel.achterberg",
+            "text": "Seven years. I'd do every day again.",
+            "time": "14 Sep",
+            "likes": 6
+          }
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "id": "s_ines_room",
+        "account": "ines.varga",
+        "text": "Made up the spare room this week. Fresh sheets, a lamp, a lock on the door. She isn't coming now.",
+        "time": "Sat 20:10",
+        "until": "clue:saturday"
+      },
+      {
+        "id": "s_pim_candle",
+        "account": "pim.nightowl",
+        "text": "A candle in the night room for Ruth. Back on the line tonight.",
+        "time": "Sat 19:30",
+        "until": "clue:marek_key",
+        "ambient": true
+      }
+    ]
+  }
 }

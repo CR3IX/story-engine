@@ -13,6 +13,7 @@ import { BoardApp, EvidenceApp, boardBadge, evidenceBadge } from './evidence/Evi
 import { CutscenesApp } from './cutscenes/Cutscenes';
 import { SettingsApp } from './settings/Settings';
 import { HostedEvidenceApp, hostedBadge } from './archive/Archive';
+import { registerSocialApp } from './social';
 import { ArchiveIcon, BoardIcon, BrowserIcon, CutscenesIcon, EvidenceIcon, MessagesIcon, NotesIcon, PhoneIcon, PhotosIcon, SettingsIcon, TILE } from './icons';
 
 export function registerPhoneApps(r: Registry) {
@@ -28,9 +29,14 @@ export function registerPhoneApps(r: Registry) {
   // Holds evidence that opens in it (every `search` by default): a call archive, a mail backup, a drive.
   r.registerApp('archive', { name: 'Archive', icon: ArchiveIcon, tint: TILE.indigo, View: HostedEvidenceApp, badge: hostedBadge });
 
+  // Blocks v6: the social app (feed, profiles, posts, stories) and its tags #post, #story, #share.
+  registerSocialApp(r);
+
   // Story tags the phone reads: #thread:<id> routes a line, #time:HH:MM sets the in-game clock.
   r.registerModifier('thread');
   r.registerModifier('time');
+  // #date:<text> sets the in-game date (the lock screen's date line) from that line on: a new chapter's day.
+  r.registerModifier('date');
   // #link:<url>: a link preview in a message that opens the page in the Browser.
-  r.registerStoryBlock('link', LinkBlock, { pace: () => 1100, indicator: 'is sending a link' });
+  r.registerStoryBlock('link', LinkBlock, { pace: () => 1100, indicator: 'is sending a link', turn: 'action', nudge: 'Open the link' });
 }

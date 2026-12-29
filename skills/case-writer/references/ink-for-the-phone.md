@@ -32,12 +32,55 @@ Evidence: <title> #evidence:<id>
 ## One line at a time
 
 - One ink line = one bubble, delivered with a typing indicator and reading-time pacing. 4-18 words. People
-  send two short messages rather than one long one.
+  send two short messages rather than one long one, and then wait for an answer (see Human pace).
 - Narration (no `#speaker`, no `#me`) is a centred caption: use it for place and time cuts ("Sunday, 09:10.
   Agnes's office.") and to describe a photo's arrival, sparingly. It never lies.
 - `#me` is the detective. Keep the detective terse, curious, never emotional about themselves (it is not
   personal). The player's name is `{name}`.
 - Before the first evidence of the case: about 120 words at most.
+
+## Human pace (the owner's rule)
+
+> "one more major opinion, which will turn a 4 out of 10 to a 8 out of 10 is, so I was being overloaded with
+> information... a human texts with me. He doesn't rapidly send like a bunch of texts autoplay the voice notes and
+> stuff. So there should be zero autoplay... it should be written in a way that I have to do something so that I'm
+> engaged in it. Let's say one text comes from there. I respond to that. Then the next comes. Maximum of two from
+> the other side. Or with a note. So it should be in the speed of human... And apply it everywhere. I shouldn't be
+> context overloaded at any point in the game." (the owner, Dec 29, 2026; docs/pacing-v5.md)
+
+The rule, as the engine enforces it (src/engine/pacing.ts; `npm run validate` fails a case that breaks it and
+names the knot and the story.ink line):
+
+- **At most 2 incoming lines in a row from the other side, then the player acts.** Counts: a `#speaker` line,
+  narration, a photo, a voice note, a document, a link, an evidence card. Doesn't count: `#me` lines, cue-only
+  lines (`#music`, `#sfx`, `#pause` alone). The player's turn: a choice, a tap action (a voice note, photo,
+  document, link or evidence card is one: the player taps it, and the story waits until they do once the 2 are
+  in), a call, a chapter card, a cutscene, a solve.
+- Quick acknowledgements are good choices: `* [Go on.]`, `* [Send it.]`, `* [Show me.]`. Two of them in a row
+  read as one conversation, not a quiz.
+- A voice note always holds the story until the player plays it (zero autoplay), then a longer pause.
+- Reading time is the engine's job: about 230 words a minute plus a beat (at least 1.8 s), and after the player's
+  reply a short pause and typing time proportional to the line. Don't pad with `#pause`.
+- One new thing at a time: don't send a line to a second thread while the first still waits for the player;
+  notifications stack quietly, but two threads pinging at once is overload.
+- `#burst` opts one line out (it neither counts nor waits). Only for a cutscene-like rush, and say why in the bible.
+
+```ink
+// Wrong: four from Agnes before the player does anything (validate: item 3 and 4)
+Ruth worked nights on the line. #speaker:Agnes
+For six weeks a caller wrote to her. #speaker:Agnes
+He calls himself Sparrow. #speaker:Agnes
+Then she fell. #speaker:Agnes
+
+// Right: two, a turn, two, a tap
+Ruth worked nights on the line. #speaker:Agnes
+For six weeks a caller wrote to her. #speaker:Agnes
+* [Who?]
+  Who? #me
+- He calls himself Sparrow. #speaker:Agnes
+Listen to her last shift. #speaker:Agnes #voice:agnes_02
+Then she fell. #speaker:Agnes
+```
 
 ## Routing on the phone
 
@@ -56,8 +99,8 @@ Evidence: <title> #evidence:<id>
 
 ## Voice notes
 
-`Line text #speaker:Agnes #voice:agnes_01` - a voice note with a transcript (the line's text). It holds the
-feed until it ends. Use for feeling, confession, the sound of a room. 1-3 sentences, 5-15 seconds; write for the
+`Line text #speaker:Agnes #voice:agnes_01` - a voice note with a transcript (the line's text). It never plays by
+itself: it holds the feed until the player taps play and it ends (it is the player's turn). Use for feeling, confession, the sound of a room. 1-3 sentences, 5-15 seconds; write for the
 ear (contractions, a pause marked with "..."). Clip ids: `<speaker>_<nn>` lower case, unique; never reuse a
 clip for different text. Use `#say:` to fix pronunciation (numbers, names).
 
@@ -114,3 +157,12 @@ Tell me about Thursday night. #incall #me
 - Global English. No regional slang that marks a country. Money without currency symbols, or a neutral one.
 - Times in 24-hour form in logs and metadata (23:48); people may say "quarter to twelve".
 - Read every chapter aloud. Cut every line that repeats what the player saw.
+
+## Blocks v6 tags (details: references/lived-in-phone.md)
+
+- `#thread:<ambient id>` or `#ambient`: a lived-in line (quiet, no turn, never a clue).
+- `#post:<id>` / `#story:<id>` reveal a hidden social post or story on any line; `#share:<id>` sends a post in a
+  message (a tap action, like a link).
+- `* [Reply. #tone:<Name>+1]` inside the brackets, `VAR tone_<Name> = 0`, and `{tone_<Name> < 0:...|...}` for wording
+  only. `#mood:cold|warm` forces the cue on one line (rarely needed).
+- `#recap:<one line>` on the first line of a knot that changes the picture (the recap card after a break).

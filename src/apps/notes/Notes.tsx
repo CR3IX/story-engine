@@ -11,10 +11,13 @@ import { TermText } from '../../blocks/ui/Terms';
 import { hostApp } from '../evidence/Evidence';
 import type { TermDef } from '../../engine/types';
 import { leadPlace, visibleLeads } from '../../engine/visual';
+import { chaptersSeen } from '../../engine/chapters';
+import { readInThread } from '../../phone/read';
 
 export const notesBadge = (p: BadgeProps) => {
   const from = p.phone.seen('notes');
-  return Object.values(p.save.clues).filter((at) => at >= from && at < p.save.delivered).length;
+  // A story clue read in its conversation is not new here (badges must clear once everything has been seen).
+  return Object.values(p.save.clues).filter((at) => at >= from && at < p.save.delivered && !readInThread(p.phone, at)).length;
 };
 
 /**
@@ -84,7 +87,8 @@ export function NotesApp(props: AppProps) {
   useEffect(() => {
     if (onTop) phone.markSeen('notes');
   });
-  const chapters = save.feed.slice(0, save.delivered).filter((e) => e.k === 'beat' && def.registry.storyBlock(e.block)?.interstitial && e.tags.recap) as { text: string; tags: Record<string, string> }[];
+  // Chapter cards seen, with their recap and burning question (case.json "questions").
+  const chapters = chaptersSeen(def, save).filter((c) => c.recap || c.question);
   const fin = finalEvidence(def);
   const open = def.evidence.filter((e) => status(e, save) === 'open' && e.id !== fin?.id);
   const finOpen = !!fin && status(fin, save) === 'open';
@@ -177,8 +181,9 @@ export function NotesApp(props: AppProps) {
           <h3>The case so far</h3>
           {chapters.map((c, i) => (
             <div key={i} className="recapitem">
-              <strong>{c.text}</strong>
-              <p>{c.tags.recap}</p>
+              <strong>{c.title}</strong>
+              {c.question && <p className="burning">{c.question}</p>}
+              {c.recap && <p>{c.recap}</p>}
             </div>
           ))}
         </section>

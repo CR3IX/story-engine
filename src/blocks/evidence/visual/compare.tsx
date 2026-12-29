@@ -75,7 +75,7 @@ export const CompareView: FC<EvidenceViewProps<CompareKindConfig>> = (props) => 
   let stage;
   if (mode === 'side')
     stage = (
-      <div className="vcompare-side">
+      <div className={`vcompare-side ${h > w ? 'tall' : ''}`}>
         {[pair[0], pair[1]].map((i) => (
           <div key={i} className="vcompare-cell">
             {legend(pics[i].label)}

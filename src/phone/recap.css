@@ -1,0 +1,23 @@
+/* The recap card (blocks v6): one line over a dimmed, blurred phone. Generic: no case names here. */
+.recapcard {
+  position: absolute; inset: 0; z-index: 70;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  padding: calc(var(--sat, 40px) + 20px) 30px calc(var(--sab, 20px) + 26px);
+  border: 0; border-radius: 0; background: radial-gradient(90% 60% at 50% 45%, #1b1622f2 0%, #060509fa 100%); color: #fff; text-align: center;
+  backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  animation: recapIn .45s cubic-bezier(.2, .8, .25, 1);
+  cursor: pointer;
+}
+.recapcard-inner {
+  display: grid; justify-items: center; gap: 10px; max-width: 320px;
+  padding: 26px 24px 28px; border-radius: 26px;
+  background: linear-gradient(170deg, #26222d, #19171e); box-shadow: inset 0 0 0 .5px #ffffff1f, 0 24px 60px #000c;
+}
+.recapcard-kicker { font: 600 12px var(--sysfont); letter-spacing: .14em; text-transform: uppercase; color: #f0b24a; }
+.recapcard-title { font: 600 15px var(--sysfont); color: #c7c2cc; }
+.recapcard-rule { width: 36px; height: 1.5px; border-radius: 1px; background: #ffffff33; margin: 4px 0; }
+.recapcard-line { font: 600 20px/1.36 var(--sysfont); color: #f6f1e7; letter-spacing: -.005em; text-wrap: balance; }
+.recapcard-tap { font: 500 14px var(--sysfont); color: #8e8e93; animation: recapPulse 2.4s ease-in-out infinite; }
+@keyframes recapIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes recapPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .recapcard, .recapcard-tap { animation: none; } }

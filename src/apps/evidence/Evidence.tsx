@@ -11,6 +11,7 @@ import type { CaseDef, EvidenceDef } from '../../engine/types';
 import { AppScreen } from '../../phone/AppScreen';
 import { finalEvidence, status, visibleClues } from '../../engine/runtime';
 import { Art } from '../../blocks/ui/Art';
+import { TermText } from '../../blocks/ui/Terms';
 import { DoorStamp, Hints, useDoor, useLock, useSubmit, viewProps } from './shared';
 import { VisualDetail } from './VisualDetail';
 import { presentationApp } from '../../engine/visual';
@@ -96,7 +97,9 @@ function SolvedCard({ session, id, ctx, onDone }: { session: CaseSession; id: st
         <article key={c.id} className="cluecard live">
           {c.art && <Art src={ctx.art(c.art)} className="clueart" />}
           <strong>{c.title}</strong>
-          <span className="cluetext">{c.text}</span>
+          <span className="cluetext">
+            <TermText text={c.text} />
+          </span>
         </article>
       ))}
       {!ev.final && gives.length > 0 && <p className="muted">Saved to Notes.</p>}

@@ -7,9 +7,13 @@ import type { Beat, CaseDef, CaseSave, Entry, EvidenceDef } from './types';
 import { applySolve, autoUnlock, chapterInfo, chapterOf, evidenceById, gateHolds, giveClue, giveTerm, newSave, openedRecord, revealHint } from './runtime';
 import { isCorrect } from './answers';
 import { afterMiss, lockedFor, type Lockout } from './guard';
+import { claimBlock } from './pacing';
 import { StoryRunner, type StoryStep } from '../story/storyRunner';
 import { doorOf, giveLead, presentedOnPhoto, reachPresentations } from './visual';
 import { migrate, type SaveStore } from '../storage/saveStore';
+import { withAmbient } from './ambient';
+import { applyTone, withMood } from './tone';
+import { reachSocial, socialLineFound } from './social';
 
 export interface SubmitResult {
   correct: boolean;
@@ -25,6 +29,7 @@ export const ENGINE_TAGS = { evidence: 'evidence', clue: 'clue', cutscene: 'cuts
 function unlockAll(def: CaseDef, save: CaseSave): string[] {
   const opened = autoUnlock(def, save);
   reachPresentations(def, save);
+  reachSocial(def, save); // blocks v6: a post on show presents its evidence
   return opened;
 }
 
@@ -95,6 +100,8 @@ export class CaseSession {
       },
       solved: (id: string) => !!this.save.solved[id],
       has: (c: string) => this.save.clues[c] !== undefined,
+      // Blocks v6: #tone:<Name>+1 on a choice or a line moves that character's attitude (mirrored into ink at once).
+      tags: (t: Record<string, string>) => void applyTone(this.def, this.save, t, (n, v) => this.story.setVar(n, v)),
     };
   }
 
@@ -132,10 +139,12 @@ export class CaseSession {
         }
         this.collector = null;
       }
-      const block = keys.find((k) => reg.storyBlock(k)?.kind !== 'cue' && reg.storyBlock(k)) ?? '';
+      const block = claimBlock(reg, beat.tags);
       const hasCue = keys.some((k) => reg.storyBlock(k)?.kind === 'cue');
       if (!block && !beat.text && !hasCue && !keys.some((k) => k in ENGINE_TAGS)) continue;
-      const entry: Entry & { k: 'beat' } = { k: 'beat', block: block || (beat.text ? 'text' : ''), text: beat.text, tags: beat.tags };
+      // Blocks v6: lines of ambient threads carry #ambient; a cold or warm character's lines carry #mood.
+      const tags = withMood(this.def, this.save, withAmbient(this.def, beat.tags));
+      const entry: Entry & { k: 'beat' } = { k: 'beat', block: block || (beat.text ? 'text' : ''), text: beat.text, tags };
       const def = block ? reg.storyBlock(block) : undefined;
       if (def?.collect) {
         entry.lines = [];
@@ -168,6 +177,8 @@ export class CaseSession {
     const lead = beat.tags[ENGINE_TAGS.lead];
     if (lead) for (const l of lead.split(/[\s,]+/).filter(Boolean)) giveLead(this.save, l, at);
     // A photo that carries a visual evidence item (presentation.photo) hands it over when it arrives.
+    // Blocks v6: #post / #share reveal a social post; the evidence it presents is handed over with it.
+    socialLineFound(this.def, this.save, beat.tags, at);
     const pic = beat.tags.photo ?? beat.tags.doc;
     if (pic) for (const e of presentedOnPhoto(this.def, pic)) if (this.save.found[e.id] === undefined) this.save.found[e.id] = at;
     // #chapter:<n> for a chapter this build doesn't release yet is the release stop.
@@ -234,8 +245,19 @@ export class CaseSession {
     const first = step.beats[0];
     if (first && 'me' in first.tags && first.text.trim() === text.trim()) step.beats.shift();
     this.absorb(step);
+    this.runQueued();
     unlockAll(this.def, this.save);
     this.changed();
+  }
+
+  /** Once the conversation has no reply open, the knots a solve owed (see submit) run in order. */
+  private runQueued() {
+    while (!this.save.choices.length && this.save.queued?.length) {
+      const [knot, ...rest] = this.save.queued;
+      this.save.queued = rest.length ? rest : undefined;
+      this.collector = null;
+      this.absorb(this.story.run(knot));
+    }
   }
 
   evidence(id: string): EvidenceDef {
@@ -293,8 +315,14 @@ export class CaseSession {
     applySolve(this.def, this.save, ev, answer);
     // The door may hand over leads at once (shown in Notes > Open leads and as a badge on their app).
     for (const l of doorOf(this.def, ev).leads) giveLead(this.save, l, -1);
-    this.collector = null;
-    this.absorb(this.story.run(ev.final ? 'finale' : `after_${id}`));
+    // A reply still open (the player hasn't answered yet): the story's reaction waits until that conversation
+    // ends, instead of jumping away and dropping the choice (and every line after it).
+    const knot = ev.final ? 'finale' : `after_${id}`;
+    if (this.save.choices.length) this.save.queued = [...(this.save.queued ?? []), knot];
+    else {
+      this.collector = null;
+      this.absorb(this.story.run(knot));
+    }
     const opened = unlockAll(this.def, this.save);
     this.changed();
     void this.persist();

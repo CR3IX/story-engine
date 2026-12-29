@@ -13,6 +13,11 @@ export interface StoryHost {
   flag(name: string): void;
   solved(evidence: string): boolean;
   has(clue: string): boolean;
+  /**
+   * Blocks v6: the tags of every line as it comes out, and of a choice as it is picked (before the story goes on),
+   * so a tag can change ink state the very next lines read (e.g. #tone sets tone_<name>).
+   */
+  tags?(tags: Record<string, string>): void;
 }
 
 export interface StoryStep {
@@ -33,9 +38,11 @@ export function parseTags(tags: string[]): Record<string, string> {
 
 export class StoryRunner {
   private story: Story;
+  private host: StoryHost;
 
   constructor(json: string, host: StoryHost, saved?: string) {
     this.story = new Story(json);
+    this.host = host;
     const s = this.story;
     const bind = (name: string, fn: (...a: any[]) => any, lookaheadSafe: boolean) => {
       try {
@@ -73,6 +80,8 @@ export class StoryRunner {
   }
 
   choose(index: number): StoryStep {
+    const picked = this.story.currentChoices[index];
+    if (picked?.tags?.length) this.host.tags?.(parseTags(picked.tags));
     this.story.ChooseChoiceIndex(index);
     return this.continue();
   }
@@ -82,6 +91,7 @@ export class StoryRunner {
     while (this.story.canContinue) {
       const text = (this.story.Continue() ?? '').trim();
       const tags = this.story.currentTags ?? [];
+      if (tags.length) this.host.tags?.(parseTags(tags));
       if (text || tags.length) beats.push({ text, tags: parseTags(tags) });
     }
     const choices = this.story.currentChoices.map((c) => ({ index: c.index, text: c.text }));

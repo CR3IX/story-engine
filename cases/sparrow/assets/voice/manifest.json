@@ -11,6 +11,46 @@
       "seconds": 5.64,
       "bytes": 34365
     },
+    "agnes_02": {
+      "hash": "3f54f25582657487",
+      "speaker": "Agnes",
+      "voice": "bf_emma",
+      "speed": 0.9,
+      "phone": false,
+      "text": "I listened to every reply she ever sent him. All night.",
+      "seconds": 3.68,
+      "bytes": 22701
+    },
+    "agnes_03": {
+      "hash": "1209acb6ca579a95",
+      "speaker": "Agnes",
+      "voice": "bf_emma",
+      "speed": 0.9,
+      "phone": false,
+      "text": "Five weeks. She knew for five weeks, and she kept answering him.",
+      "seconds": 3.49,
+      "bytes": 21549
+    },
+    "agnes_04": {
+      "hash": "6ef5b0fc2a1ca7ad",
+      "speaker": "Agnes",
+      "voice": "bf_emma",
+      "speed": 0.9,
+      "phone": false,
+      "text": "And she told Gull to make me listen. She was leaving us a trail.",
+      "seconds": 3.87,
+      "bytes": 23853
+    },
+    "agnes_05": {
+      "hash": "f0edc2dd837c1596",
+      "speaker": "Agnes",
+      "voice": "bf_emma",
+      "speed": 0.9,
+      "phone": false,
+      "text": "She was still here. All that time.",
+      "seconds": 2.19,
+      "bytes": 13773
+    },
     "cs_agnes_01": {
       "hash": "b67a27cc82b84a49",
       "speaker": "Agnes",
@@ -30,6 +70,36 @@
       "text": "I don't think she did.",
       "seconds": 1.68,
       "bytes": 10605
+    },
+    "cs_daniel_01": {
+      "hash": "f6d816f474c5bd17",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "Ruth heard everyone. Strangers, at midnight, for three years.",
+      "seconds": 4.38,
+      "bytes": 26877
+    },
+    "cs_daniel_02": {
+      "hash": "f243acda774ebf54",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "Every March she baked for the whole line. Her day, she called it.",
+      "seconds": 4.22,
+      "bytes": 25869
+    },
+    "cs_daniel_03": {
+      "hash": "ac007f26a7701cff",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "She heard everyone. She even heard me.",
+      "seconds": 2.86,
+      "bytes": 17805
     },
     "cs_ruth_01": {
       "hash": "d3c2576faf84bf64",
@@ -121,6 +191,56 @@
       "seconds": 5.05,
       "bytes": 30909
     },
+    "daniel_07": {
+      "hash": "eaa0d1168ab8a9b2",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "I heard a noise from the bedroom. I went down. She wasn't breathing.",
+      "seconds": 4.38,
+      "bytes": 26877
+    },
+    "daniel_08": {
+      "hash": "5e3d6604e8ace51d",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "Her phone was buzzing by her hand. I picked it up. I read him. Right there, next to her.",
+      "seconds": 5.26,
+      "bytes": 32205
+    },
+    "daniel_09": {
+      "hash": "35895119e2e34aee",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "I put it back where it was and went upstairs. I don't know why. I'm not a brave man.",
+      "seconds": 5.06,
+      "bytes": 30909
+    },
+    "daniel_10": {
+      "hash": "32ac207dfbc39a37",
+      "speaker": "Unknown",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "I made him to hear her. That's all. I never touched her.",
+      "seconds": 3.77,
+      "bytes": 23277
+    },
+    "daniel_11": {
+      "hash": "c73e02190180e694",
+      "speaker": "Unknown",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": false,
+      "text": "She gave strangers four hours a night. I wanted to know what she gave them.",
+      "seconds": 4.56,
+      "bytes": 27885
+    },
     "daniel_call_01": {
       "hash": "2fa6a5d2b5c1bdc4",
       "speaker": "Daniel",
@@ -211,6 +331,116 @@
       "seconds": 1.97,
       "bytes": 12477
     },
+    "gull_01": {
+      "hash": "2d202e2541476f5a",
+      "speaker": "Gull",
+      "voice": "bm_george",
+      "speed": 0.92,
+      "phone": false,
+      "text": "Teodor Vass. Yes, I am Gull. Agnes gave me your number.",
+      "seconds": 4.42,
+      "bytes": 27165
+    },
+    "gull_02": {
+      "hash": "789aedcfa561ab25",
+      "speaker": "Gull",
+      "voice": "bm_george",
+      "speed": 0.92,
+      "phone": false,
+      "text": "I only wanted to see her face once. She came out and walked me to the corner. She was kind about it.",
+      "seconds": 6.59,
+      "bytes": 40125
+    },
+    "gull_03": {
+      "hash": "d10a8532d969b985",
+      "speaker": "Gull",
+      "voice": "bm_george",
+      "speed": 0.92,
+      "phone": false,
+      "text": "She said: if anything happens to me, it won't be an accident. Tell Agnes to listen to me.",
+      "seconds": 6.24,
+      "bytes": 37965
+    },
+    "gull_04": {
+      "hash": "d633bc9ff4df5696",
+      "speaker": "Gull",
+      "voice": "bm_george",
+      "speed": 0.92,
+      "phone": false,
+      "text": "I thought she was being dramatic. Dead slow, I told her. It's an old pilots' joke.",
+      "seconds": 5.64,
+      "bytes": 34365
+    },
+    "marek_01": {
+      "hash": "ecd100b9d3a5cf2c",
+      "speaker": "Marek",
+      "voice": "am_fenrir",
+      "speed": 1,
+      "phone": false,
+      "text": "Okafor says you think I hurt her.",
+      "seconds": 1.79,
+      "bytes": 11325
+    },
+    "marek_02": {
+      "hash": "9790f996b4fd40bc",
+      "speaker": "Marek",
+      "voice": "am_fenrir",
+      "speed": 1,
+      "phone": false,
+      "text": "She asked me to keep a bag for her. From Saturday. She had a room at a friend's.",
+      "seconds": 4.47,
+      "bytes": 27453
+    },
+    "marek_03": {
+      "hash": "8d56c4d72bea0d47",
+      "speaker": "Marek",
+      "voice": "am_fenrir",
+      "speed": 1,
+      "phone": false,
+      "text": "On Saturday. She made me swear not to tell anyone. Not even your lot.",
+      "seconds": 4.08,
+      "bytes": 25005
+    },
+    "marek_04": {
+      "hash": "e54639a3d1824898",
+      "speaker": "Marek",
+      "voice": "am_fenrir",
+      "speed": 1,
+      "phone": false,
+      "text": "She said she needed proof first. Proof of what, she wouldn't say.",
+      "seconds": 3.43,
+      "bytes": 21117
+    },
+    "noor_01": {
+      "hash": "66cf77e882be0eb2",
+      "speaker": "Noor",
+      "voice": "af_nicole",
+      "speed": 1,
+      "phone": false,
+      "text": "I heard a thump on Thursday, about half eleven. I thought it was the bins.",
+      "seconds": 6.4,
+      "bytes": 38973
+    },
+    "okafor_02": {
+      "hash": "506511899b5bb1b6",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": false,
+      "text": "Then it fits. The ferry gate logged his car at 22:31. He clocked on at 22:55.",
+      "seconds": 6.6,
+      "bytes": 40125
+    },
+    "okafor_03": {
+      "hash": "8e8f2a4638ae138b",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": false,
+      "text": "On the water till six. Whatever happened in that house, Marek wasn't there.",
+      "seconds": 4.64,
+      "bytes": 28461
+    },
     "okafor_call_01": {
       "hash": "e14b1c1b44ce4872",
       "speaker": "Okafor",
@@ -260,6 +490,126 @@
       "text": "Don't go near that house without me.",
       "seconds": 2.71,
       "bytes": 16797
+    },
+    "okafor_call_06": {
+      "hash": "bff694a47308159b",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "I see it. 23:31 to 23:50. And she never made her midnight trip down.",
+      "seconds": 6,
+      "bytes": 36525
+    },
+    "okafor_call_07": {
+      "hash": "17b7253841970a83",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "Never mind the landing. The hall was lit for nineteen minutes, right under him.",
+      "seconds": 4.77,
+      "bytes": 29181
+    },
+    "okafor_call_08": {
+      "hash": "889c065a2fed473d",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "They came back. No alcohol. None.",
+      "seconds": 2.8,
+      "bytes": 17373
+    },
+    "okafor_call_09": {
+      "hash": "3f3af22ce0211274",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "And there are bruises on her left wrist. Fingertips. Somebody held her arm.",
+      "seconds": 4.56,
+      "bytes": 27885
+    },
+    "okafor_call_10": {
+      "hash": "739e596cecc248f1",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "Which leaves one man in that house.",
+      "seconds": 2.73,
+      "bytes": 16941
+    },
+    "okafor_call_11": {
+      "hash": "a006d2224822b68b",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "I'm in the music room. The stool was locked. He gave me the key.",
+      "seconds": 3.99,
+      "bytes": 24573
+    },
+    "okafor_call_12": {
+      "hash": "5c9c3fb345641143",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "An old phone, on charge. Lamplight is open on it. Logged in as Sparrow.",
+      "seconds": 4.79,
+      "bytes": 29325
+    },
+    "okafor_call_13": {
+      "hash": "491b69265fe39da9",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "He's saying nothing else. I'm taking him in for lying to me. It's all I have that'll hold tonight.",
+      "seconds": 5.42,
+      "bytes": 33069
+    },
+    "okafor_call_14": {
+      "hash": "8785e86bb8a2823f",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "I've got it open. The old one. The lid was rusted on.",
+      "seconds": 3.81,
+      "bytes": 23421
+    },
+    "okafor_call_15": {
+      "hash": "683cd9c87d9277a0",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "Buttons. A key. And a little voice recorder, still running.",
+      "seconds": 3.62,
+      "bytes": 22269
+    },
+    "okafor_call_16": {
+      "hash": "3eb3be0d2595f131",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "It records on a loop. A file a night. Thursday's is here.",
+      "seconds": 3.97,
+      "bytes": 24429
+    },
+    "okafor_call_17": {
+      "hash": "4dd75ae96d18fd8e",
+      "speaker": "Okafor",
+      "voice": "am_onyx",
+      "speed": 0.97,
+      "phone": true,
+      "text": "I've cut out the half hour around her watch time. I'm sending you what it looks like.",
+      "seconds": 5.03,
+      "bytes": 30765
     },
     "ruth_log_a02": {
       "hash": "3ebfc624d4217087",
@@ -460,6 +810,116 @@
       "text": "Every day, Sparrow. I'm going to make some tea. Stay with me. I'm not going anywhere tonight.",
       "seconds": 5.06,
       "bytes": 30909
+    },
+    "tape_hall_daniel_01": {
+      "hash": "918b552d2c678009",
+      "speaker": "Daniel",
+      "voice": "bm_fable",
+      "speed": 0.96,
+      "phone": true,
+      "text": "Give me the phone.",
+      "seconds": 1.69,
+      "bytes": 10749
+    },
+    "tape_hall_ruth_01": {
+      "hash": "d072bc76d2bde9cf",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": true,
+      "text": "I know it's you, Daniel.",
+      "seconds": 1.41,
+      "bytes": 9021
+    },
+    "tape_hall_ruth_02": {
+      "hash": "3b653800d48bb791",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": true,
+      "text": "It's all on the server. Every word.",
+      "seconds": 2.07,
+      "bytes": 13053
+    },
+    "tape_hall_ruth_03": {
+      "hash": "fde2cfb8f8be13c7",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": true,
+      "text": "No. Let go of my arm.",
+      "seconds": 1.54,
+      "bytes": 9885
+    },
+    "tape_last_ruth_01": {
+      "hash": "2aa5f0e1623fb880",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Testing. It's the twenty-sixth. Ten to eleven.",
+      "seconds": 2.86,
+      "bytes": 17805
+    },
+    "tape_last_ruth_02": {
+      "hash": "bf4cfe99cef24b1e",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "If you're hearing this, I hope it's Agnes. Or someone she trusts.",
+      "seconds": 3.51,
+      "bytes": 21693
+    },
+    "tape_last_ruth_03": {
+      "hash": "f7eb0d7117b4f524",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Sparrow is Daniel. I've known since the fifth.",
+      "seconds": 2.64,
+      "bytes": 16365
+    },
+    "tape_last_ruth_04": {
+      "hash": "41c5587f810f0632",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "He can't delete the line. So I keep him talking. Every word he types is kept.",
+      "seconds": 4.76,
+      "bytes": 29181
+    },
+    "tape_last_ruth_05": {
+      "hash": "be5b239049934b2a",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "Everything I said to him, I was saying to you.",
+      "seconds": 2.55,
+      "bytes": 15933
+    },
+    "tape_last_ruth_06": {
+      "hash": "26a72311f5b3dc7b",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "I'm leaving on Saturday. And if I don't, listen to me.",
+      "seconds": 3.05,
+      "bytes": 18957
+    },
+    "tape_last_ruth_07": {
+      "hash": "ec176d0ef828dfbe",
+      "speaker": "Ruth",
+      "voice": "af_heart",
+      "speed": 1,
+      "phone": false,
+      "text": "I'm not going anywhere.",
+      "seconds": 1.42,
+      "bytes": 9165
     },
     "tape_ruth_01": {
       "hash": "d935ac62861e837a",

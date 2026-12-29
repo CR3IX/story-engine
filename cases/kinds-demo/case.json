@@ -19,6 +19,9 @@
     "cover": "kd_cover",
     "order": 90
   },
+  "pacing": {
+    "check": false
+  },
   "me": "You",
   "characters": {
     "Agnes": {
@@ -48,6 +51,14 @@
       "art": "kd_iris",
       "role": "Scene photographer",
       "color": "#ffcf6b"
+    },
+    "Bea": {
+      "name": "Bea Morton",
+      "color": "#b8457a"
+    },
+    "Tom": {
+      "name": "Tom Price",
+      "color": "#4b7fa6"
     }
   },
   "voices": {
@@ -59,6 +70,7 @@
       "archive",
       "browser",
       "photos",
+      "social",
       "notes",
       "evidence",
       "settings"
@@ -126,7 +138,166 @@
           ]
         }
       ]
+    },
+    "threads": {
+      "bookclub": {
+        "name": "Book club",
+        "members": [
+          "Bea",
+          "Tom"
+        ],
+        "ambient": true
+      }
     }
+  },
+  "social": {
+    "accounts": {
+      "ruth.hale": {
+        "name": "Ruth Hale",
+        "bio": "Night line volunteer, Tuesdays and Thursdays. Book club at mine on Saturdays.",
+        "followers": 212,
+        "following": 188
+      },
+      "daniel.hale": {
+        "name": "Daniel Hale",
+        "character": "Daniel",
+        "bio": "Piano teacher. Bad sleeper.",
+        "followers": 96,
+        "following": 140
+      },
+      "iris.lens": {
+        "name": "Iris Okoro",
+        "character": "Iris",
+        "bio": "Scene photographer. Coffee, then light.",
+        "followers": 530,
+        "following": 61
+      },
+      "bea.reads": {
+        "name": "Bea Morton",
+        "character": "Bea",
+        "bio": "Book club, cake committee.",
+        "followers": 143,
+        "following": 201
+      },
+      "lindencourt": {
+        "name": "Linden Court",
+        "bio": "Residents' page. Bins on Tuesdays.",
+        "followers": 64,
+        "following": 2,
+        "verified": true
+      }
+    },
+    "posts": [
+      {
+        "id": "p_quiet",
+        "account": "ruth.hale",
+        "photo": "kd_kitchen",
+        "caption": "Kettle on. Quiet night in, for once.",
+        "time": "Thu 23:30",
+        "location": "Linden Court",
+        "likes": 11,
+        "likedBy": [
+          "bea.reads"
+        ],
+        "hidden": true,
+        "comments": [
+          {
+            "account": "bea.reads",
+            "text": "Save me a biscuit for Saturday!",
+            "time": "Thu 23:34",
+            "likes": 1
+          }
+        ]
+      },
+      {
+        "id": "p_daniel",
+        "account": "daniel.hale",
+        "photo": "kd_stairs",
+        "caption": "Couldn't sleep. Went down for water.",
+        "time": "Thu 23:52",
+        "location": "Linden Court",
+        "likes": 3,
+        "tags": [
+          "ruth.hale"
+        ],
+        "hidden": true,
+        "comments": [
+          {
+            "account": "bea.reads",
+            "text": "Hope you got some rest x",
+            "time": "Fri 07:10"
+          },
+          {
+            "account": "lindencourt",
+            "text": "Reminder: the stair light on the second floor is out.",
+            "time": "Fri 08:02"
+          }
+        ]
+      },
+      {
+        "id": "p_list",
+        "account": "ruth.hale",
+        "photo": "kd_list",
+        "caption": "Shopping for Saturday. Book club votes lemon.",
+        "time": "Wed 18:20",
+        "likes": 19,
+        "likedBy": [
+          "bea.reads"
+        ],
+        "ambient": true,
+        "comments": [
+          {
+            "account": "bea.reads",
+            "text": "Lemon forever.",
+            "time": "Wed 18:31",
+            "likes": 2
+          }
+        ]
+      },
+      {
+        "id": "p_bins",
+        "account": "lindencourt",
+        "caption": "Bins go out on Tuesday this week, not Monday.",
+        "time": "Mon 09:00",
+        "likes": 7,
+        "ambient": true
+      }
+    ],
+    "stories": [
+      {
+        "id": "s_bea",
+        "account": "bea.reads",
+        "text": "Lemon or chocolate? Vote in the group.",
+        "time": "Thu 21:10",
+        "until": "evidence:night",
+        "ambient": true
+      },
+      {
+        "id": "s_daniel",
+        "account": "daniel.hale",
+        "photo": "kd_hall_thu",
+        "text": "Long night.",
+        "time": "Thu 23:58",
+        "location": "Linden Court",
+        "hidden": true,
+        "minutes": 45
+      }
+    ]
+  },
+  "tone": {
+    "range": [
+      -2,
+      2
+    ],
+    "cold": {
+      "delay": 1.6
+    },
+    "warm": {
+      "delay": 0.85
+    }
+  },
+  "recap": {
+    "after": 20
   },
   "terms": [
     {

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { AppProps, BadgeProps } from '../../phone/types';
 import { AppScreen } from '../../phone/AppScreen';
 import { appOf } from '../../phone/routing';
+import { unheard } from '../../engine/runtime';
 import { Avatar } from '../../blocks/story/messages';
 
 const callsOf = (p: BadgeProps) => {
@@ -14,7 +15,7 @@ const callsOf = (p: BadgeProps) => {
   return out.reverse();
 };
 
-export const phoneBadge = (p: BadgeProps) => callsOf(p).filter((i) => p.save.takeovers[i] === 'declined').length;
+export const phoneBadge = (p: BadgeProps) => callsOf(p).filter((i) => unheard(p.save.takeovers[i])).length;
 
 export function PhoneApp(props: AppProps) {
   const { phone, ctx, save } = props;
@@ -51,7 +52,7 @@ export function PhoneApp(props: AppProps) {
             const name = e.tags[e.block] ?? '';
             const ch = ctx.character(name);
             const o = save.takeovers[i];
-            const missed = o === 'declined';
+            const missed = unheard(o);
             return (
               <li key={i}>
                 <div className={`callrow ${missed ? 'missed' : ''}`}>
@@ -60,7 +61,7 @@ export function PhoneApp(props: AppProps) {
                     <strong>{ch.name}</strong>
                     <span className="muted">
                       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 5L5 11M5 11h5M5 11V6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-                      {missed ? 'Missed' : o ? 'Incoming' : 'Ringing'}
+                      {o === 'cut' ? 'Ended early' : missed ? 'Missed' : o ? 'Incoming' : 'Ringing'}
                       {ch.role ? ` · ${ch.role}` : ''}
                     </span>
                   </span>

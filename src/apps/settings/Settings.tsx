@@ -3,12 +3,10 @@ import { useState, useSyncExternalStore } from 'react';
 import type { AppProps } from '../../phone/types';
 import { AppScreen } from '../../phone/AppScreen';
 import { audio } from '../../audio/audio';
+import { TEXT_SPEEDS } from '../../phone/ControlPanel';
 
-const SPEEDS: [string, number][] = [
-  ['Slow', 1.5],
-  ['Normal', 1],
-  ['Fast', 0.55],
-];
+// The same choices as the control panel (pull down the status bar).
+const SPEEDS = TEXT_SPEEDS;
 
 export function SettingsApp({ phone, ctx }: AppProps) {
   useSyncExternalStore(

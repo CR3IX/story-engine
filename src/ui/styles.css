@@ -123,6 +123,8 @@ button.danger { background: #7a1f2a; border-color: #a33; }
 .chapter { text-align: center; margin: 18px 0 8px; padding: 22px 18px; border-top: 1px solid #ffffff22; border-bottom: 1px solid #ffffff22; background: linear-gradient(90deg, transparent, #ffffff08, transparent); }
 .chapter h2 { font-size: clamp(28px, 8vw, 38px); letter-spacing: -.01em; }
 .chapter.live h2 { animation: titlein 1.1s ease-out; }
+.chapter .burning { margin-top: 10px; font-weight: 600; }
+.chapter .burning .kicker, .chapter .chapterdate { font-size: 11px; opacity: .75; }
 .chapter .kicker { display: block; margin-bottom: 6px; letter-spacing: .14em; text-transform: uppercase; }
 @keyframes titlein { from { opacity: 0; letter-spacing: .2em; filter: blur(6px); } }
 .recap { margin: 8px auto 0; font-size: 14px; color: #c9b6bf; font-style: italic; max-width: 34ch; }
@@ -210,6 +212,8 @@ button.small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
 .callwave { display: flex; gap: 4px; height: 22px; align-items: center; }
 .callwave span { width: 4px; height: 100%; border-radius: 2px; background: var(--good); animation: eq .9s ease-in-out infinite; }
 @keyframes eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+.callcontinue { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; padding: 10px 16px 10px 12px; border: 0; border-radius: 999px; background: #ffffff22; color: #fff; font: inherit; font-size: 15px; }
+.callcontinue svg { width: 22px; height: 22px; fill: currentColor; padding: 6px; border-radius: 50%; background: var(--good); box-sizing: content-box; }
 .callactions { display: flex; justify-content: space-around; align-items: center; padding: 0 10px; }
 button.round { width: 72px; height: 72px; border-radius: 50%; padding: 0; border: 0; display: grid; place-items: center; position: relative; color: #fff; }
 button.round svg { width: 32px; height: 32px; fill: currentColor; }
@@ -430,3 +434,20 @@ button.big { min-height: 54px; font-size: 18px; }
 .scenepick > button.primary, .pick > button.primary, .order > button.primary { position: sticky; bottom: 10px; z-index: 6; box-shadow: 0 6px 18px #0009; }
 /* On a phone the first case card shows on the first screen. */
 @media (max-width: 759px) { .heroart { display: none; } .hero { padding: 6px 0 16px; gap: 8px; } .hero h1 { font-size: 40px; } .hero p { font-size: 15px; margin-top: 6px; } }
+
+/* ---------- full screen: Add to Home Screen (iPhone Safari) ---------- */
+.a2hs { position: fixed; inset: 0; z-index: 120; display: grid; align-items: end; justify-items: center; background: #000a; animation: fade .2s; }
+.stage .a2hs { position: absolute; }
+.a2hs-sheet {
+  width: 100%; max-width: 520px; display: grid; gap: 14px; padding: 12px 22px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0; background: #1c1c1e; color: #fff; font-family: -apple-system, system-ui, sans-serif; animation: rise .3s ease-out;
+}
+.a2hs-grab { justify-self: center; width: 40px; height: 5px; border-radius: 3px; background: #ffffff44; }
+.a2hs-sheet h2 { margin: 4px 0 0; font-size: 22px; }
+.a2hs-sheet p { margin: 0; line-height: 1.4; }
+.a2hs-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+.a2hs-steps li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #2c2c2e; font-size: 15.5px; }
+.a2hs-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #3a3a3c; color: #0a84ff; }
+.a2hs-ico svg { width: 24px; height: 24px; }
+.a2hs-ico.app { background: #1f1119; color: #f4c24f; font-weight: 800; font-size: 20px; }
+.linkbtn { display: block; margin: 10px auto 0; padding: 8px 12px; border: 0; background: none; color: #f4c24f; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }

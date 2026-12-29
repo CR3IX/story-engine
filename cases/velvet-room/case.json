@@ -19,6 +19,9 @@
     "cover": "cover",
     "order": 1
   },
+  "pacing": {
+    "check": false
+  },
   "me": "You",
   "characters": {
     "Rosa": {

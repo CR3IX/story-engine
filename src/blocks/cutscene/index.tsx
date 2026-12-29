@@ -60,7 +60,7 @@ export function CutsceneCard({ value, index, ctx }: StoryBlockProps) {
  * the shell treats as complete, so the story moves on whether it was watched or skipped.
  */
 export function CutsceneTakeover({ entry, ctx, close, replay }: TakeoverProps) {
-  return <CutscenePlayer def={ctx.def} id={entry.tags.cutscene} replay={replay} onEnd={() => close('answered')} />;
+  return <CutscenePlayer def={ctx.def} id={entry.tags.cutscene} replay={replay} gate={!replay} onEnd={() => close('answered')} />;
 }
 
 /** Registers the block in a registry (the core registry does this in src/blocks/index.ts). */

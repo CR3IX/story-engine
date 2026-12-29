@@ -128,7 +128,7 @@ function RecordView({ record, ctx, onClose }: { record: ArchiveRecord; ctx: Evid
           <strong>{record.title ?? who?.name ?? 'Record'}</strong>
           <span className="muted">
             {who && record.title ? `${who.name} · ` : ''}
-            {record.date}
+            {record.date && <TermText text={record.date} />}
           </span>
         </div>
       </header>

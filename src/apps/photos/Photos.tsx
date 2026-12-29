@@ -7,6 +7,9 @@ import type { AppProps, BadgeProps } from '../../phone/types';
 import { AppScreen, CoverArt } from '../../phone/AppScreen';
 import { examineOnPhoto, examinesAt } from '../../engine/visual';
 import { status } from '../../engine/runtime';
+import { albumShown } from '../../engine/chapters';
+import type { AlbumDef } from '../../engine/types';
+import { readInThread } from '../../phone/read';
 import { ExamineCard, ExamineMark } from '../../blocks/ui/Examine';
 
 interface Pic {
@@ -30,7 +33,7 @@ export function received(p: BadgeProps): Pic[] {
   return out.reverse();
 }
 
-export const photosBadge = (p: BadgeProps) => received(p).filter((x) => x.index >= p.phone.seen('photos')).length;
+export const photosBadge = (p: BadgeProps) => received(p).filter((x) => x.index >= p.phone.seen('photos') && !readInThread(p.phone, x.index)).length;
 
 export function PhotosApp(props: AppProps) {
   const { phone, ctx } = props;
@@ -44,8 +47,10 @@ export function PhotosApp(props: AppProps) {
   useEffect(() => {
     if (onTop) phone.markSeen('photos');
   });
-  const albums = [{ id: '__recents', title: 'Recents', photos: recents.map((r) => r.art) }, ...phone.setup.albums];
-  const shown = album ? (albums.find((a) => a.id === album)?.photos ?? []).map((art) => recents.find((r) => r.art === art) ?? { art, title: '', index: -1 }) : recents;
+  // An album with `requires` stays hidden until they hold (a later chapter's album); a lock shows it locked.
+  const albums = [{ id: '__recents', title: 'Recents', photos: recents.map((r) => r.art) } as AlbumDef, ...phone.setup.albums.filter((a) => albumShown(a, props.save))];
+  const openAlbum = albums.find((a) => a.id === album);
+  const shown = album ? (openAlbum && !(openAlbum.lock && !props.save.solved[openAlbum.lock]) ? openAlbum.photos : []).map((art) => recents.find((r) => r.art === art) ?? { art, title: '', index: -1 }) : recents;
   return (
     <AppScreen className="photosapp" large={album ? albums.find((a) => a.id === album)?.title : 'Library'} back={album ? 'Albums' : undefined} onBack={() => setAlbum(null)}>
       {!album && albums.length > 1 && (

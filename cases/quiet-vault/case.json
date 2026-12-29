@@ -20,6 +20,9 @@
     "cover": "cover",
     "order": 2
   },
+  "pacing": {
+    "check": false
+  },
   "characters": {
     "Kapoor": {
       "name": "Mr Kapoor",

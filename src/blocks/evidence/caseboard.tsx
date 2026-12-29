@@ -23,7 +23,7 @@ interface BoardDraft {
 export const boardDraft = (draft: unknown): BoardDraft =>
   typeof draft === 'string' ? { text: draft } : draft && typeof draft === 'object' ? (draft as BoardDraft) : {};
 
-export const CaseboardView: FC<EvidenceViewProps<CaseboardConfig>> = ({ evidence, solved, answer, draft, setDraft, submit, clues, ctx }) => {
+export const CaseboardView: FC<EvidenceViewProps<CaseboardConfig>> = ({ evidence, solved, answer, draft, setDraft, submit, clues, ctx, attempts }) => {
   const c = evidence.config;
   const keys = riddleKeys(c);
   const { fmt } = useAnswerSlots(c.format, keys);
@@ -108,7 +108,7 @@ export const CaseboardView: FC<EvidenceViewProps<CaseboardConfig>> = ({ evidence
         </>
       )}
       <h3 className="finalq">{c.question}</h3>
-      <AnswerSlots format={c.format} keys={keys} value={text} onChange={(v) => set({ text: v })} onSubmit={tryIt} solved={solved} label="Your answer" />
+      <AnswerSlots format={c.format} keys={keys} value={text} onChange={(v) => set({ text: v })} onSubmit={tryIt} solved={solved} label="Your answer" resetKey={attempts} />
       {!solved && (
         <button className="primary big" disabled={text.length < fmt.count} onClick={tryIt}>
           Close the case

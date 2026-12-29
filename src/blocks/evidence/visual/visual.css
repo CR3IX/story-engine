@@ -32,6 +32,9 @@
 .vnote svg { flex: none; width: 17px; height: 17px; margin-top: 1px; color: var(--vy, #ffd60a); }
 .vq { margin: 0; font: 600 17px/1.35 var(--sysfont); color: #fff; }
 .vq.phone { font-size: 16px; color: #ebebf5; padding: 0 2px; }
+.vwants-row { margin: 0; padding: 0 2px; }
+.vrules.phone { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.vrules.phone li { padding: 5px 10px; font-size: 13px; border-radius: 999px; }
 .vbody { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .vdetail.phone .vkind { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .vdetail.phone .vpicture { flex: 1; min-height: 0; }
@@ -42,6 +45,12 @@
 .vdetail.islock .vbar-back { color: #fff; }
 .vdetail.islock .vbody { position: static; }
 .vdetail.islock .lockscreen-ev { position: static; padding: 4px 24px calc(var(--sab) + 14px); justify-content: flex-start; }
+/* A small phone: the lock scrolls under its fixed header (back, Board, ?) instead of cutting its last line off. */
+.vdetail.islock .lockscreen-ev { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (max-height: 720px) {
+  .vdetail.islock .lockpattern { max-width: 248px; }
+  .vdetail.islock .vunlock .vlockhead { margin-bottom: 12px; }
+}
 .vdetail.islock .vnote { background: #00000059; border-color: #ffffff26; color: #fff; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .vdetail.islock .vnote svg { color: #fff; }
 .vdetail.islock .lockbg::after { content: ''; position: absolute; inset: 0; background: #0000006b; }
@@ -134,6 +143,10 @@
 .vcompare-cell .vpicture, .vcompare-one .vpicture { flex: 1; }
 .vdetail.board .vcompare-side { gap: 10px; }
 .vdetail.board .vcompare-cell, .vdetail.board .vcompare-one { flex: none; }
+/* Tall pictures stacked on a phone would each get a sliver of the height: put them truly side by side. */
+.vdetail:not(.board) .vcompare-side.tall { flex-direction: row; gap: 4px; }
+.vdetail:not(.board) .vcompare-side.tall .vcompare-cell { min-width: 0; }
+.vdetail:not(.board) .vcompare-side.tall .vlegend { padding: 0 8px 6px; }
 .vpiclabel { position: absolute; top: 8px; z-index: 2; padding: 3px 9px; border-radius: 8px; background: #000000a6; color: #fff; font: 600 12px var(--sysfont); pointer-events: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .vpiclabel.l { left: 8px; }
 .vpiclabel.r { right: 8px; }

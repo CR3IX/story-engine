@@ -2,7 +2,7 @@
  * The case checker. Run by `npm run validate`, by the tests and before every build.
  * Catches authoring mistakes so a case never needs an engine change to be correct:
  * ids, kinds and tags resolve (core or the case's own plug-ins), assets exist, every #voice line has a clip,
- * every clue is obtainable, and (with solutions) the case plays from intro to finale on every choice path tried.
+ * every clue is obtainable, the story keeps a human pace (turn-taking), and (with solutions) the case plays from intro to finale on every choice path tried.
  */
 import type { CaseDef, Solutions } from '../src/engine/types';
 import { answerHash, solutionList } from '../src/engine/answers';
@@ -13,6 +13,9 @@ import { chapterInfo, meets, status } from '../src/engine/runtime';
 import { checkPhone } from '../src/phone/config';
 import { checkCutscenes } from '../src/blocks/cutscene/validate';
 import { checkVisual, placeKind, placeLocks } from '../src/engine/visual';
+import { checkChapters } from '../src/engine/chapters';
+import { checkPacing } from '../src/engine/pacing';
+import { checkV6 } from '../src/engine/checksV6';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,6 +28,8 @@ export interface CheckOptions {
   sharedMusic?: (id: string) => boolean;
   /** Whether a shared sound (public/audio/sfx/<id>.*) exists. Default: looks on disk. */
   sharedSound?: (id: string) => boolean;
+  /** The story's ink source (story.ink): pacing reports then give line numbers. */
+  inkSource?: string;
 }
 
 export interface CheckResult {
@@ -125,6 +130,13 @@ export async function checkCase(def: CaseDef, opts: CheckOptions = {}): Promise<
     if (!evIds.has(id)) errors.push(`phone.locks.${app}: no evidence "${id}"`);
   }
   for (const a of def.phone?.albums ?? []) if (a.lock && !evIds.has(a.lock)) errors.push(`phone album "${a.id}": lock names no evidence "${a.lock}"`);
+  // An album hidden until `requires` hold names real evidence and clues.
+  for (const a of def.phone?.albums ?? []) {
+    for (const x of a.requires?.evidence ?? []) if (!evIds.has(x)) errors.push(`phone album "${a.id}": requires unknown evidence "${x}"`);
+    for (const c of (Array.isArray(a.requires?.clues) ? a.requires?.clues : a.requires?.clues?.of) ?? []) if (!clueIds.has(c)) errors.push(`phone album "${a.id}": requires unknown clue "${c}"`);
+  }
+  // Burning questions per chapter (case.json "questions").
+  errors.push(...checkChapters(def));
   for (const pg of def.phone?.browser?.pages ?? []) if (pg.lock && !evIds.has(pg.lock)) errors.push(`phone.browser page "${pg.url}": lock names no evidence "${pg.lock}"`);
   const gate = (g: string, where: string) => {
     const i = g.indexOf(':');
@@ -219,6 +231,16 @@ export async function checkCase(def: CaseDef, opts: CheckOptions = {}): Promise<
   errors.push(...checkVisual(def, scanTags(def.story)));
   for (const c of def.clues) if (!given.has(c.id)) errors.push(`clue "${c.id}" is never given (no evidence lists it, no #clue tag)`);
 
+  // Human pace (docs/pacing-v5.md): at most pacing.maxIncoming incoming items in a row before the player's turn.
+  const pace = checkPacing(def, opts.inkSource);
+  errors.push(...pace.errors);
+  warnings.push(...pace.warnings);
+
+  // Blocks v6 (docs/blocks-v6.md): social, tone, recap, ambient lines; advice: lived-in, hook, clean ending.
+  const v6 = checkV6(def);
+  errors.push(...v6.errors);
+  warnings.push(...v6.warnings);
+
   // Cutscenes: format, and every art key, voice clip, sound, track, effect and motion they name.
   const cs = checkCutscenes(def, { sharedSound: opts.sharedSound ?? sharedFile('sfx'), sharedMusic: opts.sharedMusic ?? sharedFile('music') });
   errors.push(...cs.errors);
@@ -271,7 +293,8 @@ export async function playthrough(def: CaseDef, solutions: Solutions, strategy: 
   const log: string[] = [];
   for (let step = 0; step < 300; step++) {
     s.deliverAll();
-    if (s.save.finishedAt) return { session: s, log };
+    // The finale may still offer the detective a reply after the solve: play it out, then the case is closed.
+    if (s.save.finishedAt && !s.save.choices.length) return { session: s, log };
     // A case released chapter by chapter plays to its release stop ("Chapter 2 coming soon").
     if (s.save.awaiting && !s.save.choices.length) return { session: s, log, stoppedAt: s.save.awaiting.chapter };
     if (s.save.choices.length) {

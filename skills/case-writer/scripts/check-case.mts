@@ -7,7 +7,9 @@
  *
  * Run from the repo root. Exit code 1 if there are errors.
  */
-import { sourceFromDisk, loadSolutions } from '../../../tools/cases.ts';
+import { sourceFromDisk, loadSolutions, CASES_DIR } from '../../../tools/cases.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { buildCase } from '../../../src/engine/loader.ts';
 import { coreRegistry } from '../../../src/blocks/index.ts';
 import { checkCase, playthrough } from '../../../tools/checkCase.ts';
@@ -31,7 +33,8 @@ for (const c of clips) if (!files[`voice/${c}.mp3`]) (files[`voice/${c}.mp3`] = 
 
 const def = await buildCase(src, coreRegistry);
 const sol = loadSolutions(id);
-const r = await checkCase(def, { solutions: sol, sharedMusic: () => true });
+// The ink source gives pacing errors their story.ink line numbers.
+const r = await checkCase(def, { solutions: sol, sharedMusic: () => true, inkSource: readFileSync(join(CASES_DIR, id, 'story.ink'), 'utf8') });
 console.log(`${id}: ${clips.size} voice clips named, ${stand} stood in (not rendered yet)`);
 for (const e of r.errors) console.log(`  error: ${e}`);
 for (const w of r.warnings) console.log(`  warning: ${w}`);

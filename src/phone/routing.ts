@@ -13,6 +13,7 @@
  */
 import type { CaseDef, Entry, ThreadDef } from '../engine/types';
 import type { Route } from './types';
+import { isAmbient } from '../engine/ambient';
 
 type Beat = Entry & { k: 'beat' };
 
@@ -66,12 +67,17 @@ export function routeFeed(def: CaseDef, feed: Entry[]): Route[] {
       continue;
     }
     let t = ownThread(def, e);
+    // An ambient line (docs/blocks-v6.md) goes to its own thread and never becomes the conversation around it.
+    if (t && isAmbient(e)) {
+      out.push({ thread: t });
+      continue;
+    }
     if (!t) {
       // Look ahead within this story step: engine notes (clues, unlocks) don't end it; a solve or a choice does.
       for (let j = i + 1; j < feed.length; j++) {
         const n = feed[j];
         if (n.k === 'choice' || (n.k === 'sys' && n.event === 'solved')) break;
-        if (n.k !== 'beat') continue;
+        if (n.k !== 'beat' || isAmbient(n)) continue;
         const f = fixedRoute(def, n);
         if (f !== undefined) {
           if (f) break; // a call or another app's line ends the conversation
@@ -89,7 +95,7 @@ export function routeFeed(def: CaseDef, feed: Entry[]): Route[] {
 }
 
 function firstThread(def: CaseDef, feed: Entry[]): string | undefined {
-  for (const e of feed) if (e.k === 'beat' && fixedRoute(def, e) === undefined) {
+  for (const e of feed) if (e.k === 'beat' && !isAmbient(e) && fixedRoute(def, e) === undefined) {
     const t = ownThread(def, e);
     if (t) return t;
   }
@@ -107,8 +113,9 @@ function callerOf(def: CaseDef, e: Beat): string | undefined {
 export function conversationAt(def: CaseDef, feed: Entry[], routes: Route[], n: number): string | undefined {
   for (let i = Math.min(n, feed.length) - 1; i >= 0; i--) {
     const r = routes[i];
-    if (r && 'thread' in r) return r.thread;
     const e = feed[i];
+    if (isAmbient(e)) continue;
+    if (r && 'thread' in r) return r.thread;
     if (e.k === 'beat') {
       const c = callerOf(def, e);
       if (c) return speakerThread(def, c);
@@ -145,6 +152,8 @@ export interface DeliveryInput {
   burst?: number;
   /** The line is the detective's own (#me or a reply): it never notifies, it just goes out. */
   own?: boolean;
+  /** The line belongs to an ambient thread (docs/blocks-v6.md): it never notifies and never waits for the thread. */
+  ambient?: boolean;
 }
 
 export function deliveryMode(i: DeliveryInput): DeliveryMode {
@@ -152,6 +161,7 @@ export function deliveryMode(i: DeliveryInput): DeliveryMode {
   const t = threadOf(i.route);
   if (t) {
     if (t === i.viewing) return 'live';
+    if (i.ambient) return 'quiet';
     if (i.unread >= (i.burst ?? 1)) return 'wait';
     return i.own ? 'quiet' : 'notify';
   }

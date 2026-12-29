@@ -1,0 +1,348 @@
+{
+  "title": "Thursday, 23:33",
+  "blurb": "Ruth's recorder in the blue tin, by the front door.",
+  "thumb": "sp_cs_tape_wave",
+  "aspect": 0.5625,
+  "fadeOut": 1600,
+  "ambience": [
+    {
+      "id": "rain",
+      "volume": 0.45,
+      "lowpass": 650,
+      "fadeIn": 600,
+      "fadeOut": 800
+    },
+    {
+      "id": "room_tone",
+      "volume": 0.6,
+      "fadeIn": 600,
+      "fadeOut": 800
+    }
+  ],
+  "effects": [
+    {
+      "id": "grain",
+      "opacity": 0.16
+    },
+    {
+      "id": "vignette",
+      "strength": 0.75
+    }
+  ],
+  "shots": [
+    {
+      "id": "tin",
+      "duration": 5200,
+      "in": {
+        "type": "black",
+        "ms": 900
+      },
+      "camera": {
+        "from": {
+          "zoom": 1.12,
+          "y": -2
+        },
+        "to": {
+          "zoom": 1.24,
+          "y": 0
+        },
+        "ease": "push",
+        "handheld": 0.05
+      },
+      "layers": [
+        {
+          "name": "the blue tin, open",
+          "art": "sp_cs_tape_tin",
+          "depth": 0.5
+        },
+        {
+          "name": "the recorder's light",
+          "art": "sp_cs_tape_light",
+          "depth": 0.5,
+          "blend": "screen",
+          "motion": {
+            "id": "pulse",
+            "min": 0.35,
+            "period": 1600
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "grade",
+          "lift": "#070a10",
+          "tint": "#1a2030",
+          "tintOpacity": 0.25,
+          "contrast": 0.35
+        }
+      ],
+      "sfx": [
+        {
+          "id": "key_click",
+          "at": 2600,
+          "volume": 0.6,
+          "rate": 0.5
+        }
+      ],
+      "titles": [
+        {
+          "text": "Ruth's recorder",
+          "sub": "in the blue tin by the front door",
+          "at": 500,
+          "dur": 4300,
+          "style": "chapter",
+          "align": "top"
+        }
+      ]
+    },
+    {
+      "id": "wave",
+      "duration": 3400,
+      "in": {
+        "type": "crossfade",
+        "ms": 700
+      },
+      "camera": {
+        "from": {
+          "zoom": 1.0
+        },
+        "to": {
+          "zoom": 1.08
+        },
+        "ease": "creep"
+      },
+      "layers": [
+        {
+          "art": "sp_cs_tape_wave",
+          "depth": 0.3
+        }
+      ],
+      "sfx": [
+        {
+          "id": "key_click",
+          "at": 300,
+          "volume": 0.6,
+          "rate": 0.5
+        }
+      ]
+    },
+    {
+      "id": "landing",
+      "in": {
+        "type": "crossfade",
+        "ms": 900
+      },
+      "lead": 800,
+      "tail": 200,
+      "camera": {
+        "from": {
+          "zoom": 1.08,
+          "y": 2
+        },
+        "to": {
+          "zoom": 1.22,
+          "y": -6
+        },
+        "ease": "creep",
+        "handheld": 0.12
+      },
+      "layers": [
+        {
+          "art": "sp_cs_landing",
+          "depth": 0.4
+        },
+        {
+          "art": "sp_cs_landing_light",
+          "depth": 0.4,
+          "blend": "screen",
+          "motion": {
+            "id": "stutter",
+            "kind": "bulb",
+            "amount": 0.25,
+            "period": 3100,
+            "seed": 11
+          }
+        },
+        {
+          "art": "sp_cs_landing_banister",
+          "depth": 1.4
+        }
+      ],
+      "effects": [
+        {
+          "id": "grade",
+          "lift": "#06080e",
+          "tint": "#101624",
+          "tintOpacity": 0.3,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.2,
+          "contrast": 0.45
+        }
+      ],
+      "titles": [
+        {
+          "text": "The landing",
+          "sub": "recorded from the hall below",
+          "at": 300,
+          "dur": 2400,
+          "style": "place",
+          "align": "top"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "Ruth",
+          "voice": "tape_hall_ruth_01",
+          "text": "I know it's you, Daniel.",
+          "phone": true
+        },
+        {
+          "speaker": "Ruth",
+          "voice": "tape_hall_ruth_02",
+          "text": "It's all on the server. Every word.",
+          "phone": true,
+          "gap": 500
+        },
+        {
+          "speaker": "Daniel",
+          "voice": "tape_hall_daniel_01",
+          "text": "Give me the phone.",
+          "phone": true,
+          "gap": 700
+        },
+        {
+          "speaker": "Ruth",
+          "voice": "tape_hall_ruth_03",
+          "text": "No. Let go of my arm.",
+          "phone": true,
+          "gap": 300
+        }
+      ]
+    },
+    {
+      "id": "fall",
+      "duration": 3000,
+      "in": {
+        "type": "cut"
+      },
+      "camera": {
+        "from": {
+          "zoom": 1.12,
+          "rotate": -2
+        },
+        "to": {
+          "zoom": 1.25,
+          "rotate": 3,
+          "y": 4
+        },
+        "ease": "push",
+        "shake": [
+          {
+            "amp": 1.4,
+            "at": 100,
+            "dur": 1600,
+            "freq": 18
+          }
+        ]
+      },
+      "layers": [
+        {
+          "art": "sp_cs_hl_stairs",
+          "depth": 0.35,
+          "from": {
+            "blur": 0,
+            "opacity": 1
+          },
+          "to": {
+            "blur": 5,
+            "opacity": 0.5
+          },
+          "at": 200,
+          "dur": 1900
+        },
+        {
+          "art": "sp_cs_hl_light",
+          "depth": 0.35,
+          "blend": "screen",
+          "from": {
+            "opacity": 1
+          },
+          "to": {
+            "opacity": 0.2
+          },
+          "at": 200,
+          "dur": 1900,
+          "motion": {
+            "id": "sway",
+            "deg": 4,
+            "period": 900,
+            "origin": "50% -20%"
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "flash",
+          "at": 120,
+          "dur": 200
+        }
+      ],
+      "sfx": [
+        {
+          "id": "impact",
+          "at": 150,
+          "volume": 0.8
+        },
+        {
+          "id": "stair_creak",
+          "at": 500,
+          "volume": 0.9,
+          "rate": 1.3
+        },
+        {
+          "id": "floor_creak",
+          "at": 1000,
+          "volume": 0.8,
+          "rate": 1.2
+        },
+        {
+          "id": "sub_hit",
+          "at": 1700,
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "duration": 5600,
+      "in": {
+        "type": "black",
+        "ms": 1400
+      },
+      "layers": [
+        {
+          "fill": "#000"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "clock_tick",
+          "at": 0,
+          "volume": 0.35,
+          "loop": true,
+          "dur": 5400,
+          "fadeOut": 900
+        }
+      ],
+      "titles": [
+        {
+          "text": "23:34",
+          "sub": "the time Ruth fell",
+          "at": 900,
+          "dur": 3800,
+          "style": "chapter"
+        }
+      ]
+    }
+  ]
+}

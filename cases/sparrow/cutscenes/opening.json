@@ -1,6 +1,6 @@
 {
   "title": "Thirteen Steps",
-  "blurb": "Thursday, 23:41. 14 Wren Steps.",
+  "blurb": "Thursday, 23:41. 14 Wren Steps, Ruth's house.",
   "thumb": "sp_cs_ph_phone",
   "aspect": 0.5625,
   "fadeOut": 1400,
@@ -55,7 +55,7 @@
     {
       "id": "rain",
       "volume": 0.6,
-      "from": "hall",
+      "from": "room",
       "to": "landing",
       "lowpass": 650,
       "fadeIn": 60,
@@ -65,7 +65,7 @@
     {
       "id": "room_tone",
       "volume": 0.7,
-      "from": "hall",
+      "from": "room",
       "to": "landing",
       "fadeIn": 60,
       "fadeOut": 400
@@ -73,7 +73,7 @@
     {
       "id": "clock_tick",
       "volume": 0.32,
-      "from": "hall",
+      "from": "room",
       "to": "landing",
       "fadeIn": 300,
       "fadeOut": 400,
@@ -274,17 +274,27 @@
       "type": [
         {
           "text": "Thursday, 23:41",
-          "at": 4600,
-          "speed": 85,
-          "hold": 1500,
+          "at": 3000,
+          "speed": 80,
+          "hold": 4200,
           "sound": "key_click",
           "align": "top"
+        }
+      ],
+      "titles": [
+        {
+          "text": "14 Wren Steps",
+          "sub": "Ruth's house",
+          "at": 4700,
+          "dur": 3300,
+          "style": "place",
+          "align": "bottom"
         }
       ]
     },
     {
       "id": "door",
-      "beats": 5,
+      "beats": 5.5,
       "in": {
         "type": "crossfade",
         "ms": 1000
@@ -432,10 +442,111 @@
           "pan": 0.1
         }
       ],
+      "titles": [
+        {
+          "text": "Chained from the inside",
+          "at": 2300,
+          "dur": 3200,
+          "style": "place",
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "beats": 9,
+      "in": {
+        "type": "crossfade",
+        "ms": 1100
+      },
+      "camera": {
+        "keys": [
+          {
+            "at": 0,
+            "x": -1.5,
+            "y": 1.5,
+            "zoom": 1.12
+          },
+          {
+            "at": 9000,
+            "x": 0.5,
+            "y": -1,
+            "zoom": 1.26,
+            "ease": "dolly"
+          }
+        ],
+        "handheld": 0.06
+      },
+      "layers": [
+        {
+          "name": "box room",
+          "art": "sp_cs_bx_room",
+          "depth": 0.5
+        },
+        {
+          "name": "desk lamp light",
+          "art": "sp_cs_bx_light",
+          "depth": 0.5,
+          "blend": "screen",
+          "motion": {
+            "id": "stutter",
+            "kind": "bulb",
+            "amount": 0.12,
+            "period": 6100,
+            "seed": 3
+          }
+        },
+        {
+          "name": "doorframe by the lens",
+          "art": "sp_cs_bx_frame",
+          "depth": 1.7
+        }
+      ],
+      "effects": [
+        {
+          "id": "dust",
+          "opacity": 0.35,
+          "count": 22,
+          "color": "#ffd9a8",
+          "mask": "radial-gradient(ellipse 40% 30% at 36% 52%, #000 25%, transparent 75%)"
+        },
+        {
+          "id": "grade",
+          "lift": "#0a0806",
+          "tint": "#2a1a10",
+          "tintOpacity": 0.25,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.25,
+          "contrast": 0.45
+        },
+        {
+          "id": "vignette",
+          "strength": 0.85
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "Ruth",
+          "voice": "cs_ruth_01",
+          "text": "Hello. You're through to Lamplight. I'm Ruth.",
+          "at": 1300
+        }
+      ],
+      "titles": [
+        {
+          "kicker": "Lamplight",
+          "text": "A night line for lonely people",
+          "sub": "Ruth answered it from this room",
+          "at": 4300,
+          "dur": 4300,
+          "style": "chapter",
+          "align": "top"
+        }
+      ],
       "score": [
         {
           "id": "strings_rise",
-          "at": 5000,
+          "at": 9000,
           "align": "end",
           "volume": 1.0
         }
@@ -454,7 +565,7 @@
           "volume": 0.7
         }
       },
-      "lead": 1400,
+      "lead": 0,
       "camera": {
         "keys": [
           {
@@ -569,13 +680,6 @@
           "highpass": 110
         }
       ],
-      "lines": [
-        {
-          "speaker": "Ruth",
-          "voice": "cs_ruth_01",
-          "text": "Hello. You're through to Lamplight. I'm Ruth."
-        }
-      ],
       "beats": 6,
       "score": [
         {
@@ -583,11 +687,20 @@
           "at": 0,
           "volume": 0.55
         }
+      ],
+      "titles": [
+        {
+          "text": "Ruth fell down these stairs",
+          "at": 2400,
+          "dur": 3400,
+          "style": "chapter",
+          "align": "top"
+        }
       ]
     },
     {
       "id": "phone",
-      "beats": 6.5,
+      "beats": 7.5,
       "in": {
         "type": "cut"
       },
@@ -604,7 +717,7 @@
             "rotate": -1.5
           },
           {
-            "at": 6500,
+            "at": 7500,
             "zoom": 1.17,
             "rotate": 0.3,
             "y": -0.5,
@@ -736,29 +849,53 @@
       "type": [
         {
           "text": "are you still there ruth",
-          "at": 3700,
+          "at": 4300,
           "speed": 95,
-          "hold": 900,
+          "hold": 1100,
           "sound": "key_click",
           "align": "bottom"
+        }
+      ],
+      "titles": [
+        {
+          "text": "A message from Sparrow",
+          "sub": "a caller \u00b7 nicknames only",
+          "at": 1500,
+          "dur": 2700,
+          "style": "chapter",
+          "align": "top"
         }
       ]
     },
     {
       "id": "opened",
-      "duration": 5200,
+      "duration": 7200,
       "in": {
         "type": "cut"
       },
       "camera": {
-        "from": {
-          "zoom": 1.08
-        },
-        "to": {
-          "zoom": 1.22,
-          "y": 1
-        },
-        "ease": "push",
+        "keys": [
+          {
+            "at": 0,
+            "zoom": 1.02,
+            "x": 0.5,
+            "y": -1
+          },
+          {
+            "at": 1500,
+            "zoom": 1.07,
+            "x": 0,
+            "y": 0.5,
+            "ease": "push"
+          },
+          {
+            "at": 7200,
+            "zoom": 1.11,
+            "x": 0,
+            "y": 1,
+            "ease": "creep"
+          }
+        ],
         "shake": {
           "amp": 0.9,
           "at": 1500,
@@ -768,10 +905,12 @@
       },
       "layers": [
         {
+          "name": "the conversation",
           "art": "sp_cs_opened_screen",
           "depth": 0.7
         },
         {
+          "name": "Opened 23:48",
           "art": "sp_cs_opened_stamp",
           "depth": 0.7,
           "from": {
@@ -784,21 +923,22 @@
           "dur": 120
         },
         {
+          "name": "a hand's shadow",
           "art": "sp_cs_opened_shadow",
           "depth": 1.1,
           "blend": "multiply",
           "from": {
             "opacity": 0,
-            "x": 18,
-            "y": -10
+            "x": 22,
+            "y": -12
           },
           "to": {
-            "opacity": 0.85,
+            "opacity": 0.9,
             "x": 0,
             "y": 0
           },
-          "at": 200,
-          "dur": 1300,
+          "at": 150,
+          "dur": 1350,
           "ease": "out"
         }
       ],
@@ -809,10 +949,15 @@
           "dur": 380
         },
         {
-          "id": "tint",
-          "color": "#140a2a",
-          "opacity": 0.3,
-          "blend": "multiply"
+          "id": "grade",
+          "lift": "#08061a",
+          "tint": "#140a2a",
+          "tintOpacity": 0.3,
+          "contrast": 0.4
+        },
+        {
+          "id": "vignette",
+          "strength": 0.8
         }
       ],
       "sfx": [
@@ -827,35 +972,48 @@
           "loop": true,
           "volume": 0.5,
           "fadeIn": 400,
-          "dur": 3300,
-          "fadeOut": 600
+          "dur": 5300,
+          "fadeOut": 800
+        }
+      ],
+      "titles": [
+        {
+          "text": "Ruth's watch stopped at 23:36",
+          "sub": "so who opened it at 23:48?",
+          "at": 3000,
+          "dur": 4100,
+          "style": "chapter",
+          "align": "bottom"
         }
       ]
     },
     {
       "id": "landing",
-      "duration": 7400,
+      "duration": 9000,
       "in": {
         "type": "black",
         "ms": 700
       },
       "camera": {
         "from": {
-          "zoom": 1.0,
-          "y": 2
+          "zoom": 1.02,
+          "y": 3
         },
         "to": {
-          "zoom": 1.1,
+          "zoom": 1.12,
           "y": -3
         },
-        "ease": "creep"
+        "ease": "creep",
+        "handheld": 0.05
       },
       "layers": [
         {
+          "name": "stairs and landing (dark)",
           "art": "sp_cs_landing",
           "depth": 0.4
         },
         {
+          "name": "the pendant's light",
           "art": "sp_cs_landing_light",
           "depth": 0.4,
           "blend": "screen",
@@ -866,11 +1024,55 @@
             "opacity": 0
           },
           "at": 3400,
-          "dur": 120
+          "dur": 120,
+          "motion": {
+            "id": "stutter",
+            "kind": "bulb",
+            "amount": 0.15,
+            "period": 3900,
+            "seed": 5
+          }
         },
         {
+          "name": "someone crossing the landing",
+          "art": "sp_cs_landing_figure",
+          "depth": 0.4,
+          "blend": "multiply",
+          "clip": true,
+          "box": {
+            "x": 44,
+            "y": 44,
+            "w": 16,
+            "h": 24
+          },
+          "at": 5200,
+          "motion": {
+            "id": "pass",
+            "x0": 120,
+            "x1": -130,
+            "at": 5200,
+            "dur": 1500
+          }
+        },
+        {
+          "name": "newel post by the lens",
           "art": "sp_cs_landing_banister",
-          "depth": 1.3
+          "depth": 1.4
+        }
+      ],
+      "effects": [
+        {
+          "id": "grade",
+          "lift": "#06080e",
+          "tint": "#101624",
+          "tintOpacity": 0.3,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.2,
+          "contrast": 0.45
+        },
+        {
+          "id": "vignette",
+          "strength": 0.85
         }
       ],
       "sfx": [
@@ -882,16 +1084,24 @@
         },
         {
           "id": "footsteps",
-          "at": 4300,
+          "at": 4000,
           "volume": 0.35,
           "rate": 0.8,
           "pan": -0.1
         },
         {
+          "id": "stair_creak",
+          "at": 4700,
+          "volume": 0.8,
+          "rate": 1.1,
+          "pan": -0.05
+        },
+        {
           "id": "door_creak",
-          "at": 5600,
-          "volume": 0.55,
-          "rate": 1.6
+          "at": 6600,
+          "volume": 0.5,
+          "rate": 1.6,
+          "pan": -0.3
         }
       ],
       "lines": [
@@ -900,6 +1110,15 @@
           "voice": "cs_ruth_02",
           "text": "Take your time. I'm not going anywhere.",
           "at": 700
+        }
+      ],
+      "titles": [
+        {
+          "text": "Someone was still in the house",
+          "at": 5900,
+          "dur": 3000,
+          "style": "chapter",
+          "align": "top"
         }
       ]
     },
@@ -943,20 +1162,21 @@
         "type": "black",
         "ms": 900
       },
-      "lead": 2600,
-      "tail": 1800,
+      "lead": 3600,
+      "tail": 2000,
       "camera": {
         "from": {
-          "zoom": 1.0,
-          "x": 2
+          "zoom": 1.04,
+          "x": 1.5,
+          "y": -1
         },
         "to": {
-          "zoom": 1.14,
-          "x": -1.5,
-          "y": 1.5
+          "zoom": 1.22,
+          "x": -1,
+          "y": 17
         },
         "ease": "cinematic",
-        "drift": 0.2,
+        "drift": 0.15,
         "shake": [
           {
             "amp": 0.3,
@@ -968,30 +1188,68 @@
       },
       "layers": [
         {
+          "name": "window on the river city",
           "art": "sp_cs_office_window",
           "depth": 0.2
         },
         {
+          "name": "desk",
           "art": "sp_cs_office_desk",
           "depth": 0.85
         },
         {
+          "name": "phone screen: Agnes calling",
           "art": "sp_cs_office_screen",
           "depth": 0.85,
           "blend": "screen",
+          "from": {
+            "opacity": 0
+          },
+          "to": {
+            "opacity": 1
+          },
+          "at": 850,
+          "dur": 150,
           "motion": {
-            "id": "pulse",
-            "min": 0.6,
-            "period": 2000
+            "id": "buzz",
+            "times": [
+              900,
+              2100,
+              3300
+            ],
+            "dur": 500,
+            "amp": 0.25,
+            "seed": 4
           }
         }
       ],
       "effects": [
         {
           "id": "rain",
-          "intensity": 0.2,
+          "intensity": 0.18,
           "angle": 4,
-          "color": "#9fb0d8"
+          "color": "#9fb0d8",
+          "layers": 2
+        },
+        {
+          "id": "lens",
+          "count": 4,
+          "run": 1,
+          "opacity": 0.3,
+          "seed": 12
+        },
+        {
+          "id": "grade",
+          "lift": "#05080f",
+          "tint": "#1a2540",
+          "tintOpacity": 0.35,
+          "highlights": "#ffb070",
+          "highlightsOpacity": 0.12,
+          "contrast": 0.4
+        },
+        {
+          "id": "vignette",
+          "strength": 0.8
         }
       ],
       "sfx": [
@@ -1000,15 +1258,38 @@
           "at": 900,
           "volume": 0.8,
           "pan": 0.15
+        },
+        {
+          "id": "phone_buzz",
+          "at": 2100,
+          "volume": 0.7,
+          "pan": 0.15
         }
       ],
       "type": [
         {
           "text": "Saturday, 21:40",
-          "at": 300,
-          "speed": 85,
+          "at": 1200,
+          "speed": 75,
           "hold": 1400,
           "sound": "key_click",
+          "align": "top"
+        }
+      ],
+      "titles": [
+        {
+          "text": "Two days later",
+          "at": 200,
+          "dur": 2400,
+          "style": "place",
+          "align": "center"
+        },
+        {
+          "text": "Agnes Mbeki",
+          "sub": "she runs Lamplight",
+          "at": 3500,
+          "dur": 3800,
+          "style": "place",
           "align": "top"
         }
       ],
@@ -1024,7 +1305,7 @@
           "voice": "cs_agnes_02",
           "text": "I don't think she did.",
           "phone": true,
-          "gap": 700
+          "gap": 800
         }
       ]
     }

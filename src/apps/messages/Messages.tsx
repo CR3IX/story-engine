@@ -11,6 +11,14 @@ import { conversationAt, threadOf } from '../../phone/routing';
 import { shows } from '../../phone/useDelivery';
 import { Avatar } from '../../blocks/story/messages';
 import { coreSounds } from '../../audio/audio';
+import { moodClass } from '../../engine/tone';
+
+/** The name a thread uses in "… is typing" and group lines: the first name, skipping a title ("Sgt Femi Okafor" → "Femi"). */
+const TITLES = /^(sgt|sergeant|dr|mr|mrs|ms|miss|mx|det|detective|di|ds|dci|insp|inspector|prof|rev|officer|pc|cpt|capt|captain|lt|sir|dame)\.?$/i;
+function firstName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return (words.length > 1 && TITLES.test(words[0]) ? words[1] : words[0]) ?? '';
+}
 
 const toMin = (t?: string) => (t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : 0);
 
@@ -53,7 +61,7 @@ function ThreadList({ phone, ctx, save, session }: AppProps) {
               break;
             }
           const e = save.feed[last];
-          const who = info.members?.length && e?.k === 'beat' && e.tags.speaker && !('me' in e.tags) ? `${(ctx.character(e.tags.speaker).name || '').split(' ')[0]}: ` : '';
+          const who = info.members?.length && e?.k === 'beat' && e.tags.speaker && !('me' in e.tags) ? `${firstName(ctx.character(e.tags.speaker).name || '')}: ` : '';
           return (
             <li key={t}>
               <button className={`threadrow ${n ? 'unread' : ''}`} onClick={() => phone.open('messages', { thread: t })}>
@@ -102,6 +110,8 @@ function ThreadView({ phone, ctx, save, session, thread }: AppProps & { thread: 
     el.scrollTo({ top: el.scrollHeight, behavior: idx.length && phone.isLive(idx[idx.length - 1]) ? 'smooth' : 'auto' });
   }, [idx.length, !!incoming, replying, phone]);
 
+  // Turn-taking (docs/pacing-v5.md): the other side has said its piece; the story waits for the player's tap.
+  const wait = !replying && !incoming && phone.waiting?.thread === thread ? phone.waiting : null;
   const otherUnread = phone.threadList().filter((t) => t !== thread).reduce((n, t) => n + phone.unread(t), 0);
   // Opened from a notification: back goes to the thread list, as on a real phone.
   const back = () => (phone.below?.app === 'messages' || phone.below ? phone.back() : phone.replace('messages', {}));
@@ -125,6 +135,7 @@ function ThreadView({ phone, ctx, save, session, thread }: AppProps & { thread: 
     }
     prevMin = m;
     const live = phone.isLive(i);
+    const nudged = wait?.action === i ? 'nudged' : '';
     if (e.k === 'choice') {
       rows.push(
         <div key={i} className={`row ${live ? 'live' : ''}`}>
@@ -146,7 +157,7 @@ function ThreadView({ phone, ctx, save, session, thread }: AppProps & { thread: 
     const mine = prev && ('me' in (prev.k === 'beat' ? prev.tags : {}) || prev.k === 'choice') && 'me' in e.tags;
     const other = !group && e.tags.speaker && e.tags.speaker !== info.speaker;
     rows.push(
-      <div key={i} className={`row ${live ? 'live' : ''} ${same || mine ? 'cont' : ''} ${other ? 'other' : ''}`}>
+      <div key={i} className={`row ${live ? 'live' : ''} ${same || mine ? 'cont' : ''} ${other ? 'other' : ''} ${nudged} ${moodClass(def, e)}`}>
         <View entry={e} value={e.tags[e.block] ?? ''} index={i} live={live} done={() => phone.release(i)} ctx={ctx} />
       </div>,
     );
@@ -217,16 +228,26 @@ function ThreadView({ phone, ctx, save, session, thread }: AppProps & { thread: 
           <ThreadAvatar def={def} id={thread} ctx={ctx} size={64} />
           <strong>{info.name}</strong>
           {info.speaker && ctx.character(info.speaker).role && <span className="muted">{ctx.character(info.speaker).role}</span>}
-          {group && <span className="muted">{info.members!.map((m) => ctx.character(m).name.split(' ')[0]).join(', ')} and you</span>}
+          {group && <span className="muted">{info.members!.map((m) => firstName(ctx.character(m).name)).join(', ')} and you</span>}
         </div>
         {rows}
         {lastIsMine && !incoming && <p className="receipt">Delivered</p>}
+        {wait &&
+          (wait.action !== undefined && wait.nudge ? (
+            <p className="turnnudge" key={`n${wait.at}`} role="status">
+              {wait.nudge} to go on
+            </p>
+          ) : (
+            <button className="turnnudge go" key={`n${wait.at}`} onClick={() => phone.act()}>
+              Continue
+            </button>
+          ))}
         {incoming && (
           <div className="row live">
             <div className="msg them typing" aria-live="polite">
               {incoming.speaker && <Avatar name={incoming.speaker} ctx={ctx} />}
               <div className="bubble">
-                {group && incoming.who && <span className="who">{incoming.who.split(' ')[0]}</span>}
+                {group && incoming.who && <span className="who">{firstName(incoming.who)}</span>}
                 <span className="dots">
                   <i />
                   <i />
@@ -235,7 +256,7 @@ function ThreadView({ phone, ctx, save, session, thread }: AppProps & { thread: 
               </div>
             </div>
             <span className="typinglabel">
-              {incoming.who?.split(' ')[0]} {incoming.label}
+              {incoming.who ? firstName(incoming.who) : ''} {incoming.label}
             </span>
           </div>
         )}

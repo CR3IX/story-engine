@@ -151,7 +151,7 @@ export function VisualDetail({ session, id, ctx, onBack, backLabel = '', onDone,
           )}
         </span>
       </header>
-      {(note || (!isLock && question)) && (
+      {(note || (!isLock && (question || wants || cfg.rules?.length))) && (
         <div className="vnotes">
           {note && (
             <p className="vnote phone">
@@ -160,6 +160,19 @@ export function VisualDetail({ session, id, ctx, onBack, backLabel = '', onDone,
             </p>
           )}
           {!isLock && question && <p className="vq phone">{question}</p>}
+          {/* What the answer looks like, and the case's own rules for it (a 24-hour clock...), as on the board. */}
+          {!isLock && !solved && wants && (
+            <p className="vwants-row">
+              <Wants text={wants} />
+            </p>
+          )}
+          {!isLock && !solved && !!cfg.rules?.length && (
+            <ul className="vrules phone" aria-label="Rules">
+              {cfg.rules.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       <div className="vbody">{view}</div>

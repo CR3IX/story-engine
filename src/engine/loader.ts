@@ -42,7 +42,10 @@ export async function buildAssets(src: CaseSource): Promise<AssetBank> {
     Object.entries(src.svg)
       .filter(([p]) => dir(p) === 'art')
       .map(async ([p, load]) => {
-        bank.art[stem(p)] = await load();
+        const svg = await load();
+        bank.art[stem(p)] = svg;
+        // Shipped inline only: a plug-in's asset("art/x.svg") still gets a URL.
+        if (!(p in bank.files)) bank.files[p] = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
       }),
   );
   return bank;
